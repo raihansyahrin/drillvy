@@ -1,0 +1,363 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../../core/constants/app_limits.dart';
+import '../../../../core/resources/app_failure.dart';
+import '../../../../core/resources/data_state.dart';
+import '../../../../core/services/image_service.dart';
+import '../../../../core/services/sensor_service.dart';
+import '../../data/models/activity_draft_model.dart';
+import '../../data/models/drilling_activity_model.dart';
+import '../../data/models/sensor_reading_model.dart';
+import '../../data/repositories/drilling_repository.dart';
+import '../helper/activity_validator_helper.dart';
+import 'activity_form_state.dart';
+
+class ActivityFormCubit extends Cubit<ActivityFormState> {
+  ActivityFormCubit(
+    this._repo,
+    this._sensors,
+    this._images, {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now,
+       super(const ActivityFormState());
+
+  final DrillingRepository _repo;
+  final SensorService _sensors;
+  final ImageService _images;
+  final DateTime Function() _clock;
+  Timer? _autosaveTimer;
+  final Set<String> _pendingPhotoDeletions = {};
+
+  Future<void> load(int? id) async {
+    _autosaveTimer?.cancel();
+    _pendingPhotoDeletions.clear();
+    if (id == null) {
+      final now = _clock();
+      emit(
+        ActivityFormState(
+          status: ActivityFormStatus.loaded,
+          draft: ActivityDraftModel(
+            activityDate: DateTime(now.year, now.month, now.day),
+          ),
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(status: ActivityFormStatus.loading, failure: () => null),
+    );
+    final result = await _repo.getById(id);
+    if (isClosed) return;
+    switch (result) {
+      case DataSuccess(:final data):
+        emit(
+          ActivityFormState(
+            status: ActivityFormStatus.loaded,
+            draft: data.toDraft(),
+            readOnly: data.recordStatus == RecordStatus.submitted,
+            lastSavedAt: data.updatedAt,
+          ),
+        );
+      case DataFailed(:final failure):
+        addError(failure, StackTrace.current);
+        emit(
+          state.copyWith(
+            status: failure.code == FailureCode.notFound
+                ? ActivityFormStatus.empty
+                : ActivityFormStatus.error,
+            failure: () => failure,
+          ),
+        );
+    }
+  }
+
+  void setDate(DateTime date) {
+    if (state.readOnly) return;
+    final picked = DateTime(date.year, date.month, date.day);
+    final now = _clock();
+    final today = DateTime(now.year, now.month, now.day);
+    if (picked.isAfter(today)) return;
+
+    emit(
+      state.copyWith(
+        draft: state.draft.copyWith(activityDate: () => picked),
+        invalid: {...state.invalid}..remove(ActivityField.activityDate),
+        outcome: FormOutcome.none,
+        failure: () => null,
+        duplicate: () => null,
+        isDirty: true,
+      ),
+    );
+    _scheduleAutosave();
+  }
+
+  void setHoleId(String value) {
+    if (state.readOnly) return;
+    final clearNotice = value.trim().isEmpty;
+    emit(
+      state.copyWith(
+        draft: state.draft.copyWith(holeId: value),
+        invalid: {...state.invalid}..remove(ActivityField.holeId),
+        duplicateNotice: clearNotice ? () => null : null,
+        outcome: FormOutcome.none,
+        failure: () => null,
+        duplicate: () => null,
+        isDirty: true,
+      ),
+    );
+    _scheduleAutosave();
+  }
+
+  void setWorkStatus(WorkStatus status) {
+    if (state.readOnly) return;
+    emit(
+      state.copyWith(
+        draft: state.draft.copyWith(workStatus: () => status),
+        invalid: {...state.invalid}..remove(ActivityField.workStatus),
+        outcome: FormOutcome.none,
+        failure: () => null,
+        duplicate: () => null,
+        isDirty: true,
+      ),
+    );
+    _scheduleAutosave();
+  }
+
+  Future<void> capture(SensorType type) async {
+    if (state.readOnly || state.capturing.contains(type)) return;
+    emit(
+      state.copyWith(
+        capturing: {...state.capturing, type},
+        failure: () => null,
+      ),
+    );
+
+    final result = await _sensors.capture(type);
+    if (isClosed) return;
+    final nextCapturing = {...state.capturing}..remove(type);
+
+    switch (result) {
+      case DataSuccess(:final data):
+        final nextDraft = type == SensorType.accelerometer
+            ? state.draft.copyWith(accelerometer: () => data)
+            : state.draft.copyWith(gyroscope: () => data);
+        final field = type == SensorType.accelerometer
+            ? ActivityField.accelerometer
+            : ActivityField.gyroscope;
+        emit(
+          state.copyWith(
+            capturing: nextCapturing,
+            draft: nextDraft,
+            invalid: {...state.invalid}..remove(field),
+            outcome: FormOutcome.none,
+            failure: () => null,
+            isDirty: true,
+          ),
+        );
+        _scheduleAutosave();
+      case DataFailed(:final failure):
+        addError(failure, StackTrace.current);
+        emit(state.copyWith(capturing: nextCapturing, failure: () => failure));
+    }
+  }
+
+  Future<void> pickPhoto(ImageSource source) async {
+    if (state.readOnly || state.pickingPhoto) return;
+    emit(state.copyWith(pickingPhoto: true, failure: () => null));
+
+    final result = await _images.pick(source);
+    if (isClosed) return;
+
+    switch (result) {
+      case DataSuccess(:final data):
+        if (data == null) {
+          emit(state.copyWith(pickingPhoto: false));
+          return;
+        }
+        _attachPhoto(data);
+      case DataFailed(:final failure):
+        addError(failure, StackTrace.current);
+        emit(state.copyWith(pickingPhoto: false, failure: () => failure));
+    }
+  }
+
+  void restoreLostPhoto(String path) {
+    if (state.readOnly) return;
+    _attachPhoto(path);
+  }
+
+  void _attachPhoto(String path) {
+    final previous = state.draft.photoPath;
+    if (previous != null && previous != path) {
+      _pendingPhotoDeletions.add(previous);
+    }
+    _pendingPhotoDeletions.remove(path);
+
+    emit(
+      state.copyWith(
+        pickingPhoto: false,
+        draft: state.draft.copyWith(photoPath: () => path),
+        invalid: {...state.invalid}..remove(ActivityField.photo),
+        outcome: FormOutcome.none,
+        failure: () => null,
+        isDirty: true,
+      ),
+    );
+    _scheduleAutosave();
+  }
+
+  void _scheduleAutosave() {
+    _autosaveTimer?.cancel();
+    if (state.readOnly ||
+        ActivityValidatorHelper.forDraft(state.draft).isNotEmpty) {
+      return;
+    }
+    _autosaveTimer = Timer(AppLimits.autosaveDebounce, () {
+      unawaited(_persistAutosave());
+    });
+  }
+
+  Future<void> flushAutosave() async {
+    _autosaveTimer?.cancel();
+    await _persistAutosave();
+  }
+
+  Future<void> _persistAutosave() async {
+    if (isClosed || state.readOnly || state.isSaving) return;
+    if (ActivityValidatorHelper.forDraft(state.draft).isNotEmpty) return;
+
+    emit(state.copyWith(isSaving: true, failure: () => null));
+
+    DrillingActivityModel? notice;
+    final date = state.draft.activityDate;
+    if (date != null) {
+      notice = await _repo.findDuplicate(
+        holeId: state.draft.holeId,
+        activityDate: date,
+        excludeId: state.draft.id,
+      );
+      if (isClosed) return;
+    }
+
+    final result = await _repo.saveDraft(state.draft);
+    if (isClosed) return;
+
+    switch (result) {
+      case DataSuccess(:final data):
+        await _deleteReplacedPhotos(keepPath: state.draft.photoPath);
+        if (isClosed) return;
+        emit(
+          state.copyWith(
+            isSaving: false,
+            draft: state.draft.copyWith(id: () => data),
+            lastSavedAt: () => _clock(),
+            duplicateNotice: () => notice,
+            isDirty: false,
+            failure: () => null,
+          ),
+        );
+      case DataFailed(:final failure):
+        addError(failure, StackTrace.current);
+        emit(
+          state.copyWith(
+            isSaving: false,
+            duplicateNotice: () => notice,
+            failure: () => failure,
+          ),
+        );
+    }
+  }
+
+  Future<void> saveDraft({bool ignoreDuplicate = false}) =>
+      _saveExplicit(submit: false, ignoreDuplicate: ignoreDuplicate);
+
+  Future<void> submit({bool ignoreDuplicate = false}) =>
+      _saveExplicit(submit: true, ignoreDuplicate: ignoreDuplicate);
+
+  Future<void> _saveExplicit({
+    required bool submit,
+    required bool ignoreDuplicate,
+  }) async {
+    if (state.readOnly || state.isSaving) return;
+    _autosaveTimer?.cancel();
+
+    final missing = submit
+        ? ActivityValidatorHelper.forSubmit(state.draft)
+        : ActivityValidatorHelper.forDraft(state.draft);
+    if (missing.isNotEmpty) {
+      emit(state.copyWith(invalid: missing, failure: () => null));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        isSaving: true,
+        failure: () => null,
+        duplicate: () => null,
+      ),
+    );
+
+    final date = state.draft.activityDate;
+    if (!ignoreDuplicate && date != null) {
+      final dup = await _repo.findDuplicate(
+        holeId: state.draft.holeId,
+        activityDate: date,
+        excludeId: state.draft.id,
+      );
+      if (isClosed) return;
+      if (dup != null) {
+        emit(state.copyWith(isSaving: false, duplicate: () => dup));
+        return;
+      }
+    }
+
+    final result = submit
+        ? await _repo.submit(state.draft)
+        : await _repo.saveDraft(state.draft);
+    if (isClosed) return;
+
+    switch (result) {
+      case DataSuccess(:final data):
+        await _deleteReplacedPhotos(keepPath: state.draft.photoPath);
+        if (isClosed) return;
+        emit(
+          state.copyWith(
+            isSaving: false,
+            readOnly: submit ? true : state.readOnly,
+            draft: state.draft.copyWith(id: () => data),
+            lastSavedAt: () => _clock(),
+            outcome: submit ? FormOutcome.submitted : FormOutcome.savedDraft,
+            isDirty: false,
+            failure: () => null,
+          ),
+        );
+      case DataFailed(:final failure):
+        addError(failure, StackTrace.current);
+        emit(state.copyWith(isSaving: false, failure: () => failure));
+    }
+  }
+
+  void dismissDuplicate() {
+    emit(state.copyWith(duplicate: () => null));
+  }
+
+  Future<void> _deleteReplacedPhotos({String? keepPath}) async {
+    final toDelete = _pendingPhotoDeletions
+        .where((path) => path != keepPath)
+        .toList();
+    _pendingPhotoDeletions.clear();
+    for (final path in toDelete) {
+      await _images.delete(path);
+    }
+  }
+
+  @override
+  Future<void> close() {
+    _autosaveTimer?.cancel();
+    return super.close();
+  }
+}

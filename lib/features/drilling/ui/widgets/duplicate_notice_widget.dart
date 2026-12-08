@@ -1,0 +1,61 @@
+import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
+import 'package:drillvy/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+class DuplicateNoticeWidget extends StatelessWidget {
+  const DuplicateNoticeWidget({
+    super.key,
+    required this.duplicate,
+    required this.onOpenExisting,
+  });
+
+  final DrillingActivityModel duplicate;
+  final VoidCallback onOpenExisting;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = Theme.of(context).extension<AppTokens>()!;
+    final dateText = duplicate.activityDate == null
+        ? ''
+        : DateFormat.yMMMd(l10n.localeName).format(duplicate.activityDate!);
+
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: tokens.surfaceRaised,
+          border: Border.all(color: tokens.warning),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, color: tokens.warning),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.duplicateBody(duplicate.holeId, dateText),
+                    style: TextStyle(fontSize: 14, color: tokens.textPrimary),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: onOpenExisting,
+              child: Text(l10n.openExisting),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
