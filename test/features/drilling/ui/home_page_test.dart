@@ -1,0 +1,557 @@
+import 'dart:async';
+
+import 'package:drillvy/core/resources/data_state.dart';
+import 'package:drillvy/core/services/image_service.dart';
+import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
+import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
+import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/offline_notice_widget.dart';
+import 'package:drillvy/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockDrillingRepository extends Mock implements DrillingRepository {}
+
+class _MockImageService extends Mock implements ImageService {}
+
+DrillingActivityModel _activity({
+  required int id,
+  required RecordStatus status,
+  WorkStatus workStatus = WorkStatus.complete,
+}) {
+  final now = DateTime(2026, 12, 8, 10, 30);
+  return DrillingActivityModel(
+    id: id,
+    uuid: 'uuid-$id',
+    holeId: 'DH-$id',
+    activityDate: DateTime(2026, 12, 8),
+    workStatus: workStatus,
+    photoPath: null,
+    accelerometer: null,
+    gyroscope: null,
+    recordStatus: status,
+    createdAt: now,
+    updatedAt: now,
+    submittedAt: status == RecordStatus.submitted ? now : null,
+  );
+}
+
+void main() {
+  late _MockDrillingRepository repo;
+  late _MockImageService images;
+  late StreamController<List<DrillingActivityModel>> drafts;
+  late StreamController<List<DrillingActivityModel>> submitted;
+
+  final draftA = _activity(id: 1, status: RecordStatus.draft);
+  final draftB = _activity(
+    id: 2,
+    status: RecordStatus.draft,
+    workStatus: WorkStatus.notComplete,
+  );
+  final sent = _activity(id: 3, status: RecordStatus.submitted);
+
+  setUpAll(() {
+    registerFallbackValue(draftA);
+  });
+
+  setUp(() {
+    repo = _MockDrillingRepository();
+    images = _MockImageService();
+    drafts = StreamController<List<DrillingActivityModel>>.broadcast();
+    submitted = StreamController<List<DrillingActivityModel>>.broadcast();
+    when(
+      () => repo.watchByStatus(RecordStatus.draft),
+    ).thenAnswer((_) => drafts.stream);
+    when(
+      () => repo.watchByStatus(RecordStatus.submitted),
+    ).thenAnswer((_) => submitted.stream);
+    when(
+      () => repo.deleteDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess<String?>(null));
+    when(
+      () => repo.restoreDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess<int>(1));
+    when(() => images.delete(any())).thenAnswer((_) async {});
+  });
+
+  tearDown(() async {
+    await drafts.close();
+    await submitted.close();
+  });
+
+  GoRouter buildRouter() => GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const HomePage()),
+      GoRoute(
+        path: '/activity/new',
+        builder: (_, _) => const Scaffold(body: Text('route /activity/new')),
+      ),
+      GoRoute(
+        path: '/activity/:id',
+        builder: (_, state) => Scaffold(
+          body: Text('route /activity/${state.pathParameters['id']}'),
+        ),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (_, _) => const Scaffold(body: Text('route /settings')),
+      ),
+    ],
+  );
+
+  Future<void> pumpHome(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    ThemeData? theme,
+    double textScale = 1.0,
+  }) async {
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<DrillingRepository>.value(value: repo),
+          RepositoryProvider<ImageService>.value(value: images),
+        ],
+        child: MaterialApp.router(
+          routerConfig: buildRouter(),
+          locale: locale,
+          theme: theme ?? AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  AppLocalizations l10n(WidgetTester tester) =>
+      AppLocalizations.of(tester.element(find.byType(HomePage)));
+
+  Future<void> openOnlineTab(WidgetTester tester) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabBar),
+        matching: find.text(l10n(tester).tabOnline),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  String currentRoute(WidgetTester tester) =>
+      tester.widget<Text>(find.textContaining('route /')).data!;
+
+  testWidgets('shows two tabs labelled Offline and Online', (tester) async {
+    await pumpHome(tester);
+
+    final tabBar = find.byType(TabBar);
+    expect(
+      find.descendant(of: tabBar, matching: find.text('Offline')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: tabBar, matching: find.text('Online')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Offline tab lists drafts and Online tab lists submitted', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    drafts.add([draftA, draftB]);
+    submitted.add([sent]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('DH-1'), findsOneWidget);
+    expect(find.text('DH-2'), findsOneWidget);
+    expect(find.text('DH-3'), findsNothing);
+
+    await openOnlineTab(tester);
+
+    expect(find.text('DH-3'), findsOneWidget);
+    expect(find.text('DH-1'), findsNothing);
+    expect(find.text('DH-2'), findsNothing);
+  });
+
+  testWidgets('FAB opens the new activity form', (tester) async {
+    await pumpHome(tester);
+    drafts.add([draftA]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    expect(currentRoute(tester), 'route /activity/new');
+  });
+
+  testWidgets('tapping a draft card opens that activity', (tester) async {
+    await pumpHome(tester);
+    drafts.add([draftA, draftB]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('DH-2'));
+    await tester.pumpAndSettle();
+
+    expect(currentRoute(tester), 'route /activity/2');
+  });
+
+  testWidgets('tapping a submitted card opens that activity', (tester) async {
+    await pumpHome(tester);
+    drafts.add(const []);
+    submitted.add([sent]);
+    await tester.pumpAndSettle();
+    await openOnlineTab(tester);
+
+    await tester.tap(find.text('DH-3'));
+    await tester.pumpAndSettle();
+
+    expect(currentRoute(tester), 'route /activity/3');
+  });
+
+  testWidgets('draft cards have a delete button at least 56 dp tall', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    drafts.add([draftA, draftB]);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DeleteDraftButtonWidget), findsNWidgets(2));
+    final size = tester.getSize(find.byType(DeleteDraftButtonWidget).first);
+    expect(size.height, greaterThanOrEqualTo(56));
+    expect(size.width, greaterThanOrEqualTo(56));
+  });
+
+  testWidgets('tapping delete shows an undo snackbar and undo restores', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    drafts.add([draftA, draftB]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DeleteDraftButtonWidget).first);
+    await tester.pump();
+    drafts.add([draftB]);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    verify(() => repo.deleteDraft(1)).called(1);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text(l10n(tester).deleted), findsOneWidget);
+    expect(find.text(l10n(tester).undo), findsOneWidget);
+
+    await tester.tap(find.text(l10n(tester).undo));
+    await tester.pump();
+
+    verify(() => repo.restoreDraft(draftA)).called(1);
+  });
+
+  testWidgets('submitted cards have no delete button', (tester) async {
+    await pumpHome(tester);
+    drafts.add([draftA]);
+    submitted.add([sent]);
+    await tester.pumpAndSettle();
+    await openOnlineTab(tester);
+
+    expect(find.byType(ActivityCardWidget), findsOneWidget);
+    expect(find.byType(DeleteDraftButtonWidget), findsNothing);
+  });
+
+  group('renders all five states', () {
+    testWidgets('shows a progress indicator before and while loading', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(ActivityCardWidget), findsNothing);
+    });
+
+    testWidgets('shows the list when loaded', (tester) async {
+      await pumpHome(tester);
+      drafts.add([draftA, draftB]);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ActivityCardWidget), findsNWidgets(2));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('shows the empty copy and the sample button when empty', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      drafts.add(const []);
+      await tester.pumpAndSettle();
+
+      final text = l10n(tester);
+      expect(find.text(text.emptyOffline), findsOneWidget);
+      expect(find.text(text.loadSamples), findsOneWidget);
+      expect(find.byType(OfflineNoticeWidget), findsNothing);
+    });
+
+    testWidgets('shows the Online empty copy when nothing is submitted', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      drafts.add(const []);
+      submitted.add(const []);
+      await tester.pumpAndSettle();
+      await openOnlineTab(tester);
+
+      expect(find.text(l10n(tester).emptyOnline), findsOneWidget);
+    });
+
+    testWidgets('shows the error copy and a retry button on error', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      drafts.addError(Exception('stream broke'));
+      await tester.pumpAndSettle();
+
+      final text = l10n(tester);
+      expect(find.text(text.errorGeneric), findsOneWidget);
+      expect(find.text(text.retry), findsOneWidget);
+
+      await tester.tap(find.text(text.retry));
+      await tester.pump();
+
+      verify(() => repo.watchByStatus(RecordStatus.draft)).called(2);
+    });
+  });
+
+  group('offline notice', () {
+    bool hasColor(Widget widget, Color color) => switch (widget) {
+      DecoratedBox(:final decoration) =>
+        decoration is BoxDecoration && decoration.color == color,
+      Material(color: final materialColor) => materialColor == color,
+      ColoredBox(color: final boxColor) => boxColor == color,
+      Text(:final style) => style?.color == color,
+      Icon(color: final iconColor) => iconColor == color,
+      _ => false,
+    };
+
+    testWidgets('uses neutral tokens and not danger', (tester) async {
+      await pumpHome(tester);
+      drafts.add([draftA]);
+      await tester.pumpAndSettle();
+      final tokens = AppTokens.light;
+      final notice = find.byType(OfflineNoticeWidget);
+
+      expect(notice, findsOneWidget);
+      expect(
+        find.descendant(
+          of: notice,
+          matching: find.byWidgetPredicate(
+            (w) => hasColor(w, tokens.offlineChipBg),
+          ),
+        ),
+        findsWidgets,
+      );
+      expect(
+        find.descendant(
+          of: notice,
+          matching: find.byWidgetPredicate(
+            (w) => hasColor(w, tokens.offlineChipFg),
+          ),
+        ),
+        findsWidgets,
+      );
+      expect(
+        find.descendant(
+          of: notice,
+          matching: find.byWidgetPredicate((w) => hasColor(w, tokens.danger)),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('sits above the first card on the Offline tab only', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      drafts.add([draftA]);
+      submitted.add([sent]);
+      await tester.pumpAndSettle();
+
+      final noticeTop = tester.getTopLeft(find.byType(OfflineNoticeWidget)).dy;
+      final cardTop = tester.getTopLeft(find.byType(ActivityCardWidget)).dy;
+      expect(noticeTop, lessThan(cardTop));
+
+      await openOnlineTab(tester);
+      expect(find.byType(OfflineNoticeWidget), findsNothing);
+    });
+  });
+
+  testWidgets('cards show the status with an icon and text', (tester) async {
+    await pumpHome(tester);
+    drafts.add([draftA, draftB]);
+    submitted.add([sent]);
+    await tester.pumpAndSettle();
+    final text = l10n(tester);
+
+    for (final entry in {
+      'DH-1': text.statusComplete,
+      'DH-2': text.statusNotComplete,
+    }.entries) {
+      final card = find.ancestor(
+        of: find.text(entry.key),
+        matching: find.byType(ActivityCardWidget),
+      );
+      expect(
+        find.descendant(of: card, matching: find.text(entry.value)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.byType(Icon)),
+        findsWidgets,
+      );
+    }
+
+    await openOnlineTab(tester);
+    final card = find.ancestor(
+      of: find.text('DH-3'),
+      matching: find.byType(ActivityCardWidget),
+    );
+    expect(
+      find.descendant(of: card, matching: find.text(text.statusComplete)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.byType(Icon)),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('buttons and icons have accessible labels', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpHome(tester);
+    drafts.add([draftA]);
+    await tester.pumpAndSettle();
+    final text = l10n(tester);
+
+    expect(find.bySemanticsLabel(text.newActivity), findsWidgets);
+    expect(find.bySemanticsLabel(text.settings), findsWidgets);
+    expect(find.bySemanticsLabel(text.deleteDraft), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp(text.tabOffline)), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp(text.tabOnline)), findsWidgets);
+    handle.dispose();
+  });
+
+  testWidgets('deleting announces the result and undo to screen readers', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final announcements = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+      SystemChannels.accessibility,
+      (message) async {
+        final map = message as Map<Object?, Object?>;
+        if (map['type'] == 'announce') {
+          announcements.add('${(map['data']! as Map)['message']}');
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<dynamic>(
+            SystemChannels.accessibility,
+            null,
+          ),
+    );
+    await pumpHome(tester);
+    drafts.add([draftA, draftB]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DeleteDraftButtonWidget).first);
+    await tester.pump();
+    drafts.add([draftB]);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final text = l10n(tester);
+    expect(announcements.any((a) => a.contains(text.deleted)), isTrue);
+    expect(find.bySemanticsLabel(RegExp(text.undo)), findsWidgets);
+    handle.dispose();
+  });
+
+  group('has no overflow at 320 dp width and 200% text in dark Indonesian', () {
+    Future<void> pumpNarrow(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpHome(
+        tester,
+        locale: const Locale('id'),
+        theme: AppTheme.dark(),
+        textScale: 2,
+      );
+    }
+
+    testWidgets('on the Offline tab', (tester) async {
+      await pumpNarrow(tester);
+      drafts.add([draftA, draftB]);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('on the Online tab', (tester) async {
+      await pumpNarrow(tester);
+      drafts.add(const []);
+      submitted.add([sent]);
+      await tester.pumpAndSettle();
+      await openOnlineTab(tester);
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('on the empty and error states', (tester) async {
+      await pumpNarrow(tester);
+      drafts.add(const []);
+      submitted.addError(Exception('stream broke'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await openOnlineTab(tester);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('scrolls through 10000 drafts without an exception', (
+    tester,
+  ) async {
+    final many = [
+      for (var i = 1; i <= 10000; i++)
+        _activity(id: i, status: RecordStatus.draft),
+    ];
+    await pumpHome(tester);
+    drafts.add(many);
+    await tester.pumpAndSettle();
+
+    final list = find.byType(Scrollable).last;
+    for (var i = 0; i < 5; i++) {
+      await tester.fling(list, const Offset(0, -3000), 8000);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    for (var i = 0; i < 20 && find.text('DH-10000').evaluate().isEmpty; i++) {
+      final position = tester.state<ScrollableState>(list).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('DH-10000'), findsOneWidget);
+  });
+}

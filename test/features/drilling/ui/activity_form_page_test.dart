@@ -1,0 +1,875 @@
+import 'dart:async';
+
+import 'package:drillvy/core/constants/app_limits.dart';
+import 'package:drillvy/core/resources/app_failure.dart';
+import 'package:drillvy/core/resources/data_state.dart';
+import 'package:drillvy/core/services/image_service.dart';
+import 'package:drillvy/core/services/sensor_service.dart';
+import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart';
+import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
+import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
+import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
+import 'package:drillvy/features/drilling/ui/widgets/date_field_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/discard_dialog_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/duplicate_dialog_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/duplicate_notice_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/form_actions_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/sensor_axes_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/work_status_dropdown_widget.dart';
+import 'package:drillvy/l10n/generated/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+class _MockDrillingRepository extends Mock implements DrillingRepository {}
+
+class _MockSensorService extends Mock implements SensorService {}
+
+class _MockImageService extends Mock implements ImageService {}
+
+void main() {
+  late _MockDrillingRepository repo;
+  late _MockSensorService sensors;
+  late _MockImageService images;
+
+  final en = lookupAppLocalizations(const Locale('en'));
+  final now = DateTime.now();
+  final today = DateUtils.dateOnly(now);
+
+  final accelReading = SensorReadingModel(
+    x: 0.1,
+    y: 9.8,
+    z: 0.15,
+    stdDev: 0.04,
+    capturedAt: now,
+  );
+  final gyroReading = SensorReadingModel(
+    x: 0.001,
+    y: 0.002,
+    z: 0.003,
+    stdDev: 0.01,
+    capturedAt: now,
+  );
+
+  DrillingActivityModel makeActivity({
+    int id = 7,
+    String holeId = 'DH-001',
+    RecordStatus recordStatus = RecordStatus.draft,
+    String? photoPath = '/tmp/existing.jpg',
+    bool withPhoto = true,
+  }) {
+    return DrillingActivityModel(
+      id: id,
+      uuid: 'uuid-$id',
+      holeId: holeId,
+      activityDate: today,
+      workStatus: WorkStatus.complete,
+      photoPath: withPhoto ? photoPath : null,
+      accelerometer: accelReading,
+      gyroscope: gyroReading,
+      recordStatus: recordStatus,
+      createdAt: now,
+      updatedAt: now,
+      submittedAt: recordStatus == RecordStatus.submitted ? now : null,
+    );
+  }
+
+  Finder buttonWithText(String text) => find.ancestor(
+    of: find.text(text),
+    matching: find.bySubtype<ButtonStyleButton>(),
+  );
+
+  Finder holeIdInput() => find.descendant(
+    of: find.byType(HoleIdFieldWidget),
+    matching: find.byType(TextField),
+  );
+
+  void setView(WidgetTester tester, Size size) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  Future<GoRouter> pumpForm(
+    WidgetTester tester, {
+    int? id,
+    bool pushed = false,
+    ThemeData? theme,
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+    Size size = const Size(800, 3000),
+  }) async {
+    setView(tester, size);
+    final router = GoRouter(
+      initialLocation: pushed
+          ? '/'
+          : (id == null ? '/activity/new' : '/activity/$id'),
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => Scaffold(
+            body: Text('home ${state.uri.queryParameters['tab'] ?? 'none'}'),
+          ),
+        ),
+        GoRoute(
+          path: '/activity/new',
+          builder: (context, state) => const ActivityFormPage(),
+        ),
+        GoRoute(
+          path: '/activity/:id',
+          builder: (context, state) =>
+              ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<DrillingRepository>.value(value: repo),
+          RepositoryProvider<SensorService>.value(value: sensors),
+          RepositoryProvider<ImageService>.value(value: images),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: theme ?? AppTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    if (pushed) {
+      unawaited(router.push<void>('/activity/new'));
+      await tester.pumpAndSettle();
+    }
+    return router;
+  }
+
+  Future<void> settleAutosave(WidgetTester tester) =>
+      tester.pump(AppLimits.autosaveDebounce);
+
+  Future<void> chooseStatus(WidgetTester tester, String label) async {
+    await tester.tap(find.byType(DropdownButtonFormField<WorkStatus>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label).last);
+    await tester.pumpAndSettle();
+  }
+
+  List<String> recordAnnouncements(WidgetTester tester) {
+    final messages = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+      SystemChannels.accessibility,
+      (message) async {
+        final data = message['data'];
+        if (message['type'] == 'announce' && data is Map) {
+          messages.add(data['message'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<dynamic>(
+            SystemChannels.accessibility,
+            null,
+          ),
+    );
+    return messages;
+  }
+
+  setUpAll(() {
+    registerFallbackValue(ActivityDraftModel.empty);
+    registerFallbackValue(today);
+    registerFallbackValue(SensorType.accelerometer);
+    registerFallbackValue(ImageSource.camera);
+    registerFallbackValue(accelReading);
+  });
+
+  setUp(() {
+    repo = _MockDrillingRepository();
+    sensors = _MockSensorService();
+    images = _MockImageService();
+
+    when(
+      () => repo.findDuplicate(
+        holeId: any(named: 'holeId'),
+        activityDate: any(named: 'activityDate'),
+        excludeId: any(named: 'excludeId'),
+      ),
+    ).thenAnswer((_) async => null);
+    when(
+      () => repo.getById(7),
+    ).thenAnswer((_) async => DataSuccess(makeActivity()));
+    when(
+      () => repo.saveDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.submit(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
+    when(() => images.delete(any())).thenAnswer((_) async {});
+    when(
+      () => images.cameraStatus(),
+    ).thenAnswer((_) async => PermissionStatus.granted);
+    when(
+      () => images.pick(any()),
+    ).thenAnswer((_) async => const DataSuccess<String?>(null));
+    when(
+      () => sensors.capture(SensorType.accelerometer),
+    ).thenAnswer((_) async => DataSuccess(accelReading));
+    when(
+      () => sensors.capture(SensorType.gyroscope),
+    ).thenAnswer((_) async => DataSuccess(gyroReading));
+    when(() => sensors.isUnsteady(any(), any())).thenReturn(false);
+    when(() => sensors.tilt(any())).thenReturn((pitchDeg: 1.2, rollDeg: 3.4));
+  });
+
+  group('field layout', () {
+    testWidgets('shows every required field from the spec in vertical order', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      final tops = <String, double>{
+        'Date': tester.getTopLeft(find.byType(DateFieldWidget)).dy,
+        'Hole ID': tester.getTopLeft(find.byType(HoleIdFieldWidget)).dy,
+        'Accelerometer': tester.getTopLeft(find.text(en.accelerometer)).dy,
+        'Gyroscope': tester.getTopLeft(find.text(en.gyroscope)).dy,
+        'Take a Picture': tester.getTopLeft(find.text(en.takePicture)).dy,
+        'Status': tester
+            .getTopLeft(find.byType(DropdownButtonFormField<WorkStatus>))
+            .dy,
+        'Save as Draft': tester
+            .getTopLeft(
+              find.descendant(
+                of: find.byType(FormActionsWidget),
+                matching: find.text(en.saveAsDraft),
+              ),
+            )
+            .dy,
+        'Submit': tester
+            .getTopLeft(
+              find.descendant(
+                of: find.byType(FormActionsWidget),
+                matching: find.text(en.submit),
+              ),
+            )
+            .dy,
+      };
+
+      final values = tops.values.toList();
+      for (var i = 1; i < values.length; i++) {
+        expect(
+          values[i],
+          greaterThan(values[i - 1]),
+          reason:
+              '${tops.keys.elementAt(i)} must sit below '
+              '${tops.keys.elementAt(i - 1)}',
+        );
+      }
+    });
+
+    testWidgets('Save as Draft exists in the app bar and as a button', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      final inAppBar = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text(en.saveAsDraft),
+      );
+      expect(inAppBar, findsOneWidget);
+      expect(
+        tester.getCenter(inAppBar).dx,
+        greaterThan(tester.view.physicalSize.width / 2),
+      );
+      expect(tester.getCenter(inAppBar).dy, lessThan(kToolbarHeight));
+
+      expect(
+        find.descendant(
+          of: find.byType(FormActionsWidget),
+          matching: buttonWithText(en.saveAsDraft),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('date picker does not allow dates after today', (tester) async {
+      await pumpForm(tester);
+
+      await tester.tap(find.byType(DateFieldWidget));
+      await tester.pumpAndSettle();
+
+      final picker = tester.widget<CalendarDatePicker>(
+        find.byType(CalendarDatePicker),
+      );
+      expect(DateUtils.dateOnly(picker.lastDate), equals(today));
+    });
+
+    testWidgets('status dropdown offers only Complete and Not Complete', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      await tester.tap(find.byType(DropdownButtonFormField<WorkStatus>));
+      await tester.pumpAndSettle();
+
+      final values = tester
+          .widgetList<DropdownMenuItem<WorkStatus>>(
+            find.byType(DropdownMenuItem<WorkStatus>, skipOffstage: false),
+          )
+          .map((item) => item.value)
+          .toSet();
+      expect(values, equals({WorkStatus.complete, WorkStatus.notComplete}));
+      expect(find.text(en.statusComplete), findsWidgets);
+      expect(find.text(en.statusNotComplete), findsWidgets);
+    });
+  });
+
+  group('hole id field', () {
+    const accepted = {
+      'letters and numbers': 'Hole42',
+      'symbols': 'DH-01/A',
+      'emoji': '🚧🕳️ DH',
+      'Arabic text': 'حفرة ١٢',
+    };
+
+    for (final entry in accepted.entries) {
+      testWidgets('hole id accepts ${entry.key}', (tester) async {
+        await pumpForm(tester);
+
+        await tester.enterText(holeIdInput(), entry.value);
+        await tester.pump();
+
+        expect(
+          find.descendant(
+            of: find.byType(HoleIdFieldWidget),
+            matching: find.text(entry.value),
+          ),
+          findsOneWidget,
+        );
+        await settleAutosave(tester);
+      });
+    }
+
+    testWidgets('hole id stops at 50 characters and shows the counter', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      const limit = AppLimits.maxHoleIdLength;
+
+      await tester.enterText(holeIdInput(), 'A' * (limit + 10));
+      await tester.pump();
+
+      expect(find.text('A' * limit), findsOneWidget);
+      expect(find.text('$limit/$limit'), findsOneWidget);
+      await settleAutosave(tester);
+    });
+  });
+
+  group('validation', () {
+    testWidgets(
+      'submit shows required under each missing field and focuses the first',
+      (tester) async {
+        await pumpForm(tester);
+
+        await tester.tap(buttonWithText(en.submit));
+        await tester.pumpAndSettle();
+
+        expect(find.text(en.required), findsNWidgets(5));
+        for (final section in [
+          HoleIdFieldWidget,
+          PhotoPickerWidget,
+          WorkStatusDropdownWidget,
+        ]) {
+          expect(
+            find.descendant(
+              of: find.byType(section),
+              matching: find.text(en.required),
+            ),
+            findsOneWidget,
+            reason: '$section shows its own required error',
+          );
+        }
+        final holeInput = tester.widget<EditableText>(
+          find.descendant(
+            of: find.byType(HoleIdFieldWidget),
+            matching: find.byType(EditableText),
+          ),
+        );
+        expect(holeInput.focusNode.hasFocus, isTrue);
+        verifyNever(() => repo.submit(any()));
+      },
+    );
+
+    testWidgets('submit scrolls the first invalid field into view', (
+      tester,
+    ) async {
+      when(
+        () => repo.getById(7),
+      ).thenAnswer((_) async => DataSuccess(makeActivity(withPhoto: false)));
+      await pumpForm(tester, id: 7, size: const Size(400, 500));
+
+      await tester.scrollUntilVisible(
+        buttonWithText(en.submit),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(buttonWithText(en.submit));
+      await tester.pumpAndSettle();
+
+      final top = tester.getTopLeft(find.byType(PhotoPickerWidget)).dy;
+      expect(top, inInclusiveRange(0, 499));
+      expect(
+        find.descendant(
+          of: find.byType(PhotoPickerWidget),
+          matching: find.text(en.required),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('sensors', () {
+    testWidgets('shows x y z with three decimals and units after capture', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      await tester.tap(buttonWithText(en.accelerometer));
+      await tester.pumpAndSettle();
+      await tester.tap(buttonWithText(en.gyroscope));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('x 0.100  y 9.800  z 0.150'), findsOneWidget);
+      expect(find.textContaining('m/s²'), findsOneWidget);
+      expect(find.textContaining('x 0.001  y 0.002  z 0.003'), findsOneWidget);
+      expect(find.textContaining('rad/s'), findsOneWidget);
+      expect(find.textContaining('Pitch'), findsOneWidget);
+      expect(find.textContaining('approximate'), findsOneWidget);
+    });
+
+    testWidgets('shows a device axis illustration with a semantic label', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpForm(tester);
+
+      await tester.tap(buttonWithText(en.accelerometer));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SensorAxesWidget), findsWidgets);
+      expect(
+        tester.getSemantics(find.byType(SensorAxesWidget).first).label,
+        isNotEmpty,
+      );
+      handle.dispose();
+    });
+
+    testWidgets('shows the hold-still warning for an unsteady reading', (
+      tester,
+    ) async {
+      when(
+        () => sensors.isUnsteady(SensorType.accelerometer, any()),
+      ).thenReturn(true);
+      await pumpForm(tester);
+
+      expect(find.text(en.holdStill), findsNothing);
+      await tester.tap(buttonWithText(en.accelerometer));
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.holdStill), findsOneWidget);
+    });
+
+    testWidgets('shows the sensor unavailable message when capture fails', (
+      tester,
+    ) async {
+      when(() => sensors.capture(SensorType.gyroscope)).thenAnswer(
+        (_) async =>
+            const DataFailed(AppFailure(FailureCode.sensorUnavailable)),
+      );
+      await pumpForm(tester);
+
+      await tester.tap(buttonWithText(en.gyroscope));
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.sensorUnavailable), findsOneWidget);
+    });
+  });
+
+  group('photo', () {
+    testWidgets('take a picture offers camera and gallery', (tester) async {
+      await pumpForm(tester);
+
+      await tester.tap(buttonWithText(en.takePicture));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(en.camera),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(en.gallery),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a missing photo file shows a placeholder icon', (
+      tester,
+    ) async {
+      when(() => repo.getById(7)).thenAnswer(
+        (_) async => DataSuccess(
+          makeActivity(photoPath: '/definitely/missing/photo.jpg'),
+        ),
+      );
+      await pumpForm(tester, id: 7);
+
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byType(PhotoPickerWidget),
+          matching: find.byIcon(Icons.broken_image_outlined),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('duplicates', () {
+    final existing = makeActivity(id: 99, holeId: 'DH-001');
+
+    setUp(() {
+      when(
+        () => repo.getById(99),
+      ).thenAnswer((_) async => DataSuccess(existing));
+      when(
+        () => repo.findDuplicate(
+          holeId: any(named: 'holeId'),
+          activityDate: any(named: 'activityDate'),
+          excludeId: any(named: 'excludeId'),
+        ),
+      ).thenAnswer((_) async => existing);
+    });
+
+    testWidgets('duplicate dialog offers save anyway which saves', (
+      tester,
+    ) async {
+      await pumpForm(tester, id: 7);
+
+      await tester.tap(buttonWithText(en.submit));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DuplicateDialogWidget), findsOneWidget);
+      expect(find.text(en.openExisting), findsWidgets);
+      expect(find.text(en.saveAnyway), findsOneWidget);
+      verifyNever(() => repo.submit(any()));
+
+      await tester.tap(find.text(en.saveAnyway));
+      await tester.pumpAndSettle();
+
+      verify(() => repo.submit(any())).called(1);
+    });
+
+    testWidgets('duplicate dialog open existing opens the existing activity', (
+      tester,
+    ) async {
+      final router = await pumpForm(tester, id: 7);
+
+      await tester.tap(buttonWithText(en.submit));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DuplicateDialogWidget),
+          matching: find.text(en.openExisting),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        equals('/activity/99'),
+      );
+      verify(() => repo.getById(99)).called(1);
+      verifyNever(() => repo.submit(any()));
+    });
+
+    testWidgets(
+      'inline duplicate notice appears under hole id with open existing',
+      (tester) async {
+        final router = await pumpForm(tester);
+
+        expect(find.byType(DuplicateNoticeWidget), findsNothing);
+        await tester.enterText(holeIdInput(), ' dh-001 ');
+        await tester.pump(AppLimits.autosaveDebounce);
+        await tester.pumpAndSettle();
+
+        final notice = find.byType(DuplicateNoticeWidget);
+        expect(notice, findsOneWidget);
+        expect(
+          tester.getTopLeft(notice).dy,
+          greaterThanOrEqualTo(
+            tester.getBottomLeft(find.byType(HoleIdFieldWidget)).dy - 0.5,
+          ),
+        );
+        final openExisting = find.descendant(
+          of: notice,
+          matching: find.text(en.openExisting),
+        );
+        expect(openExisting, findsOneWidget);
+
+        await tester.tap(openExisting);
+        await tester.pumpAndSettle();
+
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          equals('/activity/99'),
+        );
+      },
+    );
+  });
+
+  group('leaving the form', () {
+    testWidgets('back with only the status changed asks to discard', (
+      tester,
+    ) async {
+      await pumpForm(tester, pushed: true);
+
+      await chooseStatus(tester, en.statusComplete);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DiscardDialogWidget), findsOneWidget);
+      expect(find.text(en.discardTitle), findsOneWidget);
+      expect(find.text(en.keepEditing), findsOneWidget);
+      expect(find.text(en.discard), findsOneWidget);
+
+      await tester.tap(find.text(en.keepEditing));
+      await tester.pumpAndSettle();
+      expect(find.byType(ActivityFormPage), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(en.discard));
+      await tester.pumpAndSettle();
+      expect(find.byType(ActivityFormPage), findsNothing);
+    });
+
+    testWidgets('back after hole id flushes autosave without a dialog', (
+      tester,
+    ) async {
+      await pumpForm(tester, pushed: true);
+
+      await tester.enterText(holeIdInput(), 'DH-BACK');
+      await tester.pump();
+      verifyNever(() => repo.saveDraft(any()));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      verify(() => repo.saveDraft(any())).called(1);
+      expect(find.byType(DiscardDialogWidget), findsNothing);
+      expect(find.byType(ActivityFormPage), findsNothing);
+    });
+
+    testWidgets('pausing the app flushes autosave immediately', (tester) async {
+      await pumpForm(tester);
+
+      await tester.enterText(holeIdInput(), 'DH-PAUSE');
+      await tester.pump();
+      verifyNever(() => repo.saveDraft(any()));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+
+      verify(() => repo.saveDraft(any())).called(1);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settleAutosave(tester);
+    });
+  });
+
+  group('submitted activity', () {
+    setUp(() {
+      when(() => repo.getById(7)).thenAnswer(
+        (_) async =>
+            DataSuccess(makeActivity(recordStatus: RecordStatus.submitted)),
+      );
+    });
+
+    testWidgets('shows a read-only notice and keeps inputs readable', (
+      tester,
+    ) async {
+      await pumpForm(tester, id: 7);
+
+      expect(find.text(en.readOnlySubmitted), findsOneWidget);
+      final input = tester.widget<TextField>(holeIdInput());
+      expect(input.readOnly, isTrue);
+      expect(input.enabled ?? true, isTrue);
+      expect(find.text('DH-001'), findsOneWidget);
+      expect(find.textContaining('9.800'), findsOneWidget);
+    });
+
+    testWidgets('hides sensor, photo, save and submit buttons', (tester) async {
+      await pumpForm(tester, id: 7);
+
+      expect(buttonWithText(en.accelerometer), findsNothing);
+      expect(buttonWithText(en.gyroscope), findsNothing);
+      expect(buttonWithText(en.takePicture), findsNothing);
+      expect(find.text(en.saveAsDraft), findsNothing);
+      expect(find.text(en.submit), findsNothing);
+    });
+  });
+
+  group('accessibility and sizing', () {
+    testWidgets('every button is at least 56 dp and save and submit 64 dp', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      final buttons = tester
+          .widgetList<ButtonStyleButton>(find.bySubtype<ButtonStyleButton>())
+          .toList();
+      expect(buttons.length, greaterThanOrEqualTo(6));
+      for (final button in buttons) {
+        expect(
+          tester.getSize(find.byWidget(button)).height,
+          greaterThanOrEqualTo(56),
+        );
+      }
+
+      final actionButtons = find.descendant(
+        of: find.byType(FormActionsWidget),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      );
+      expect(actionButtons, findsAtLeastNWidgets(2));
+      for (final button in tester.widgetList<ButtonStyleButton>(
+        actionButtons,
+      )) {
+        expect(
+          tester.getSize(find.byWidget(button)).height,
+          greaterThanOrEqualTo(64),
+        );
+      }
+    });
+
+    testWidgets('interactive controls carry semantic labels', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpForm(tester);
+
+      for (final label in [
+        en.accelerometer,
+        en.gyroscope,
+        en.takePicture,
+        en.saveAsDraft,
+        en.submit,
+      ]) {
+        expect(
+          find.bySemanticsLabel(RegExp(RegExp.escape(label))),
+          findsWidgets,
+          reason: '$label needs a semantic label',
+        );
+      }
+      handle.dispose();
+    });
+
+    testWidgets('a captured reading is announced to screen readers', (
+      tester,
+    ) async {
+      final messages = recordAnnouncements(tester);
+      await pumpForm(tester);
+
+      await tester.tap(buttonWithText(en.accelerometer));
+      await tester.pumpAndSettle();
+
+      expect(messages.any((m) => m.contains('9.800')), isTrue);
+    });
+
+    testWidgets('a sensor failure is announced to screen readers', (
+      tester,
+    ) async {
+      final messages = recordAnnouncements(tester);
+      when(() => sensors.capture(SensorType.gyroscope)).thenAnswer(
+        (_) async =>
+            const DataFailed(AppFailure(FailureCode.sensorUnavailable)),
+      );
+      await pumpForm(tester);
+
+      await tester.tap(buttonWithText(en.gyroscope));
+      await tester.pumpAndSettle();
+
+      expect(messages.any((m) => m.contains(en.sensorUnavailable)), isTrue);
+    });
+
+    testWidgets('saving a draft is announced to screen readers', (
+      tester,
+    ) async {
+      final messages = recordAnnouncements(tester);
+      await pumpForm(tester);
+
+      await tester.enterText(holeIdInput(), 'DH-ANNOUNCE');
+      await tester.pump();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(FormActionsWidget),
+          matching: buttonWithText(en.saveAsDraft),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(messages.any((m) => m.startsWith('Saved on device')), isTrue);
+    });
+
+    testWidgets(
+      'form has no overflow at 320 dp and 200% text in Indonesian dark',
+      (tester) async {
+        await pumpForm(
+          tester,
+          id: 7,
+          theme: AppTheme.dark(),
+          locale: const Locale('id'),
+          textScale: 2,
+          size: const Size(320, 640),
+        );
+        expect(tester.takeException(), isNull);
+
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -4000),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
+}

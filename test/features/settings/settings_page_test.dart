@@ -1,0 +1,182 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:drillvy/app/bootstrap.dart';
+import 'package:drillvy/core/database/app_database.dart';
+import 'package:drillvy/core/services/image_service.dart';
+import 'package:drillvy/core/services/sensor_service.dart';
+import 'package:drillvy/core/services/settings_service.dart';
+import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
+import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+class _MockImagePicker extends Mock implements ImagePicker {}
+
+class _Deps {
+  _Deps(this.tempRoot) {
+    db = AppDatabase(NativeDatabase.memory());
+    settings = SettingsService(SharedPreferencesAsync());
+    picker = _MockImagePicker();
+    when(picker.retrieveLostData).thenAnswer((_) async => LostDataResponse());
+    sensors = SensorService(
+      accelerometer: () {
+        accelerometerStreams += 1;
+        return const Stream.empty();
+      },
+      gyroscope: () {
+        gyroscopeStreams += 1;
+        return const Stream.empty();
+      },
+    );
+    images = ImageService(
+      picker: picker,
+      compress: (_, {required int maxSide, required int quality}) async =>
+          Uint8List(1000),
+      permission: (
+        status: () async {
+          cameraStatusCalls += 1;
+          return PermissionStatus.granted;
+        },
+        request: () async {
+          cameraRequestCalls += 1;
+          return PermissionStatus.granted;
+        },
+        openSettings: () async => true,
+      ),
+      photosDir: () async => Directory('${tempRoot.path}/photos').create(),
+    );
+  }
+
+  final Directory tempRoot;
+  late final AppDatabase db;
+  late final SettingsService settings;
+  late final _MockImagePicker picker;
+  late final SensorService sensors;
+  late final ImageService images;
+  int accelerometerStreams = 0;
+  int gyroscopeStreams = 0;
+  int cameraStatusCalls = 0;
+  int cameraRequestCalls = 0;
+}
+
+void main() {
+  late Directory tempRoot;
+  late _Deps deps;
+
+  setUp(() async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    tempRoot = await Directory.systemTemp.createTemp('app_test_');
+    deps = _Deps(tempRoot);
+  });
+
+  tearDown(() async {
+    await deps.db.close();
+    if (tempRoot.existsSync()) await tempRoot.delete(recursive: true);
+  });
+
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Widget Function(Widget app)? wrap,
+  }) async {
+    final app = (await tester.runAsync(
+      () => bootstrap(
+        db: deps.db,
+        settings: deps.settings,
+        sensors: deps.sensors,
+        images: deps.images,
+      ),
+    ))!;
+    await tester.pumpWidget(wrap == null ? app : wrap(app));
+    await tester.pumpAndSettle();
+  }
+
+  GoRouter routerOf(WidgetTester tester) =>
+      GoRouter.of(tester.element(find.byType(Scaffold).first));
+
+  Future<void> goTo(WidgetTester tester, String location) async {
+    routerOf(tester).go(location);
+    await tester.pumpAndSettle();
+  }
+
+  setUp(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (call) async => tempRoot.path,
+        );
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          null,
+        );
+  });
+
+  testWidgets('settings page switches the app to dark and Indonesian', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, '/settings');
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bahasa Indonesia'));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(Scaffold).first);
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(find.text('Pengaturan'), findsWidgets);
+    expect(await deps.settings.themeMode(), ThemeMode.dark);
+    expect(await deps.settings.locale(), const Locale('id'));
+  });
+
+  testWidgets('fill sample data adds drafts and submitted activities', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, '/settings');
+
+    await tester.tap(find.text('Fill sample data'));
+    await tester.pumpAndSettle();
+
+    final repo = RepositoryProvider.of<DrillingRepository>(
+      tester.element(find.byType(Scaffold).first),
+    );
+    final drafts = await tester.runAsync(
+      () => repo.watchByStatus(RecordStatus.draft).first,
+    );
+    final submitted = await tester.runAsync(
+      () => repo.watchByStatus(RecordStatus.submitted).first,
+    );
+    expect(drafts, hasLength(3));
+    expect(submitted, hasLength(3));
+  });
+
+  testWidgets('show guide again resets the coachmark flags', (tester) async {
+    await tester.runAsync(() => deps.settings.markCoachmarkSeen('home'));
+    await pumpApp(tester);
+    await goTo(tester, '/settings');
+
+    await tester.tap(find.text('Show guide again'));
+    await tester.pumpAndSettle();
+
+    final seen = await tester.runAsync(
+      () => deps.settings.coachmarkSeen('home'),
+    );
+    expect(seen, isFalse);
+  });
+}
