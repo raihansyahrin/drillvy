@@ -1,0 +1,4 @@
+title = "drilling-activity gitleaks config"
+
+[extend]
+useDefault = true

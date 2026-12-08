@@ -1,0 +1,211 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Drillvy';
+
+  @override
+  String get tabOffline => 'Offline';
+
+  @override
+  String get tabOnline => 'Online';
+
+  @override
+  String get newActivity => 'New activity';
+
+  @override
+  String get fieldDate => 'Date';
+
+  @override
+  String get fieldHoleId => 'Hole ID';
+
+  @override
+  String get fieldStatus => 'Status';
+
+  @override
+  String get statusComplete => 'Complete';
+
+  @override
+  String get statusNotComplete => 'Not Complete';
+
+  @override
+  String get accelerometer => 'Accelerometer';
+
+  @override
+  String get gyroscope => 'Gyroscope';
+
+  @override
+  String get takePicture => 'Take a Picture';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get saveAsDraft => 'Save as Draft';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String xyz(String x, String y, String z, String unit) {
+    return 'x $x  y $y  z $z $unit';
+  }
+
+  @override
+  String tiltApprox(String pitch, String roll) {
+    return 'Pitch $pitch° · Roll $roll° (approximate, not a survey tool)';
+  }
+
+  @override
+  String get holdStill => 'Phone moved. Retake for a steadier value.';
+
+  @override
+  String get sensorUnavailable =>
+      'This sensor is not available on this device.';
+
+  @override
+  String get photoTooLarge =>
+      'Photo could not be reduced under 100 KB. Try another photo.';
+
+  @override
+  String get photoPermissionDenied =>
+      'Allow camera or photo access in Settings.';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String savedOnDevice(String time) {
+    return 'Saved on device $time';
+  }
+
+  @override
+  String get offlineNotice => 'Drafts are saved locally on this device.';
+
+  @override
+  String get emptyOffline => 'No drafts yet. Tap + to record an activity.';
+
+  @override
+  String get emptyOnline => 'No submitted activities yet.';
+
+  @override
+  String get loadSamples => 'Fill sample data';
+
+  @override
+  String get deleteDraft => 'Delete draft';
+
+  @override
+  String get deleted => 'Draft deleted';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get duplicateTitle => 'Similar activity exists';
+
+  @override
+  String duplicateBody(String holeId, String date) {
+    return '$holeId on $date already exists.';
+  }
+
+  @override
+  String get openExisting => 'Open existing';
+
+  @override
+  String get saveAnyway => 'Save anyway';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get light => 'Light';
+
+  @override
+  String get dark => 'Dark';
+
+  @override
+  String get replayGuide => 'Show guide again';
+
+  @override
+  String get coachTabs =>
+      'Switch between Offline drafts and Online submitted activities.';
+
+  @override
+  String get coachFab => 'Tap + to record a new drilling activity.';
+
+  @override
+  String get coachSettings =>
+      'Open Settings to change language, theme, or replay this guide.';
+
+  @override
+  String get coachSensor =>
+      'Tap to capture accelerometer and gyroscope readings.';
+
+  @override
+  String get coachActions =>
+      'Save as a draft anytime, or submit when all fields are complete.';
+
+  @override
+  String get readOnlySubmitted => 'Submitted data cannot be edited.';
+
+  @override
+  String get chooseLanguage => 'Choose language';
+
+  @override
+  String get welcomePrivacy =>
+      'Data is stored only on this phone. No account needed.';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get cameraRationale =>
+      'The camera takes a photo of the drill hole as activity evidence. Photos stay on this phone.';
+
+  @override
+  String get cameraBlocked =>
+      'Camera access is off. Turn it on in Settings to take photos.';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Try again.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get errorLogs => 'Error logs';
+
+  @override
+  String get noErrorLogs => 'No errors recorded';
+}

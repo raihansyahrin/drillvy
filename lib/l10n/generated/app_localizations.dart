@@ -1,0 +1,500 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_id.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('id'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drillvy'**
+  String get appTitle;
+
+  /// No description provided for @tabOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get tabOffline;
+
+  /// No description provided for @tabOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get tabOnline;
+
+  /// No description provided for @newActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'New activity'**
+  String get newActivity;
+
+  /// No description provided for @fieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get fieldDate;
+
+  /// No description provided for @fieldHoleId.
+  ///
+  /// In en, this message translates to:
+  /// **'Hole ID'**
+  String get fieldHoleId;
+
+  /// No description provided for @fieldStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get fieldStatus;
+
+  /// No description provided for @statusComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get statusComplete;
+
+  /// No description provided for @statusNotComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Complete'**
+  String get statusNotComplete;
+
+  /// No description provided for @accelerometer.
+  ///
+  /// In en, this message translates to:
+  /// **'Accelerometer'**
+  String get accelerometer;
+
+  /// No description provided for @gyroscope.
+  ///
+  /// In en, this message translates to:
+  /// **'Gyroscope'**
+  String get gyroscope;
+
+  /// No description provided for @takePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a Picture'**
+  String get takePicture;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @saveAsDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Draft'**
+  String get saveAsDraft;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @xyz.
+  ///
+  /// In en, this message translates to:
+  /// **'x {x}  y {y}  z {z} {unit}'**
+  String xyz(String x, String y, String z, String unit);
+
+  /// No description provided for @tiltApprox.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch {pitch}° · Roll {roll}° (approximate, not a survey tool)'**
+  String tiltApprox(String pitch, String roll);
+
+  /// No description provided for @holdStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone moved. Retake for a steadier value.'**
+  String get holdStill;
+
+  /// No description provided for @sensorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This sensor is not available on this device.'**
+  String get sensorUnavailable;
+
+  /// No description provided for @photoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo could not be reduced under 100 KB. Try another photo.'**
+  String get photoTooLarge;
+
+  /// No description provided for @photoPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera or photo access in Settings.'**
+  String get photoPermissionDenied;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @savedOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on device {time}'**
+  String savedOnDevice(String time);
+
+  /// No description provided for @offlineNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts are saved locally on this device.'**
+  String get offlineNotice;
+
+  /// No description provided for @emptyOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No drafts yet. Tap + to record an activity.'**
+  String get emptyOffline;
+
+  /// No description provided for @emptyOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'No submitted activities yet.'**
+  String get emptyOnline;
+
+  /// No description provided for @loadSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill sample data'**
+  String get loadSamples;
+
+  /// No description provided for @deleteDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete draft'**
+  String get deleteDraft;
+
+  /// No description provided for @deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft deleted'**
+  String get deleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @duplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar activity exists'**
+  String get duplicateTitle;
+
+  /// No description provided for @duplicateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{holeId} on {date} already exists.'**
+  String duplicateBody(String holeId, String date);
+
+  /// No description provided for @openExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open existing'**
+  String get openExisting;
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get saveAnyway;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardTitle;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @system.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get system;
+
+  /// No description provided for @light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get light;
+
+  /// No description provided for @dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get dark;
+
+  /// No description provided for @replayGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Show guide again'**
+  String get replayGuide;
+
+  /// No description provided for @coachTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between Offline drafts and Online submitted activities.'**
+  String get coachTabs;
+
+  /// No description provided for @coachFab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to record a new drilling activity.'**
+  String get coachFab;
+
+  /// No description provided for @coachSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings to change language, theme, or replay this guide.'**
+  String get coachSettings;
+
+  /// No description provided for @coachSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to capture accelerometer and gyroscope readings.'**
+  String get coachSensor;
+
+  /// No description provided for @coachActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a draft anytime, or submit when all fields are complete.'**
+  String get coachActions;
+
+  /// No description provided for @readOnlySubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted data cannot be edited.'**
+  String get readOnlySubmitted;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose language'**
+  String get chooseLanguage;
+
+  /// No description provided for @welcomePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Data is stored only on this phone. No account needed.'**
+  String get welcomePrivacy;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @cameraRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera takes a photo of the drill hole as activity evidence. Photos stay on this phone.'**
+  String get cameraRationale;
+
+  /// No description provided for @cameraBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Turn it on in Settings to take photos.'**
+  String get cameraBlocked;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @errorLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Error logs'**
+  String get errorLogs;
+
+  /// No description provided for @noErrorLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors recorded'**
+  String get noErrorLogs;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'id'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'id':
+      return AppLocalizationsId();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

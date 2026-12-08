@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "statements": [
+    "CREATE TABLE IF NOT EXISTS \"drilling_activities\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"uuid\" TEXT NOT NULL UNIQUE, \"hole_id\" TEXT NOT NULL, \"activity_date\" TEXT NULL, \"work_status\" TEXT NULL, \"record_status\" TEXT NOT NULL, \"photo_path\" TEXT NULL, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, \"submitted_at\" INTEGER NULL, CHECK (length(trim(hole_id)) >= 1), CHECK (work_status IN ('complete', 'not_complete')), CHECK (record_status IN ('draft', 'submitted')));",
+    "CREATE TABLE IF NOT EXISTS \"sensor_readings\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"activity_id\" INTEGER NOT NULL REFERENCES drilling_activities (id) ON DELETE CASCADE, \"sensor\" TEXT NOT NULL, \"x\" REAL NOT NULL, \"y\" REAL NOT NULL, \"z\" REAL NOT NULL, \"std_dev\" REAL NOT NULL, \"captured_at\" INTEGER NOT NULL, UNIQUE (\"activity_id\", \"sensor\"), CHECK (sensor IN ('accelerometer', 'gyroscope')));",
+    "CREATE INDEX idx_activity_status_updated ON drilling_activities (record_status, updated_at DESC)",
+    "CREATE INDEX idx_activity_hole_date ON drilling_activities (lower(hole_id), activity_date)"
+  ]
+}

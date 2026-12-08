@@ -1,0 +1,89 @@
+{
+  "@@locale": "id",
+  "appTitle": "Drillvy",
+  "tabOffline": "Offline",
+  "tabOnline": "Online",
+  "newActivity": "Aktivitas baru",
+  "fieldDate": "Tanggal",
+  "fieldHoleId": "ID Lubang",
+  "fieldStatus": "Status",
+  "statusComplete": "Selesai",
+  "statusNotComplete": "Belum Selesai",
+  "accelerometer": "Akselerometer",
+  "gyroscope": "Giroskop",
+  "takePicture": "Ambil Foto",
+  "camera": "Kamera",
+  "gallery": "Galeri",
+  "saveAsDraft": "Simpan Draf",
+  "submit": "Kirim",
+  "xyz": "x {x}  y {y}  z {z} {unit}",
+  "@xyz": {
+    "placeholders": {
+      "x": { "type": "String" },
+      "y": { "type": "String" },
+      "z": { "type": "String" },
+      "unit": { "type": "String" }
+    }
+  },
+  "tiltApprox": "Pitch {pitch}° · Roll {roll}° (perkiraan, bukan alat survei)",
+  "@tiltApprox": {
+    "placeholders": {
+      "pitch": { "type": "String" },
+      "roll": { "type": "String" }
+    }
+  },
+  "holdStill": "Ponsel bergerak. Ambil ulang agar nilai lebih stabil.",
+  "sensorUnavailable": "Sensor ini tidak tersedia di perangkat ini.",
+  "photoTooLarge": "Ukuran foto gagal dikecilkan di bawah 100 KB. Coba foto lain.",
+  "photoPermissionDenied": "Izinkan akses kamera atau foto di Pengaturan.",
+  "required": "Wajib diisi",
+  "savedOnDevice": "Tersimpan di perangkat {time}",
+  "@savedOnDevice": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "offlineNotice": "Draf tersimpan lokal di perangkat ini.",
+  "emptyOffline": "Belum ada draf. Ketuk + untuk mencatat aktivitas.",
+  "emptyOnline": "Belum ada aktivitas terkirim.",
+  "loadSamples": "Isi data contoh",
+  "deleteDraft": "Hapus draf",
+  "deleted": "Draf dihapus",
+  "undo": "Urungkan",
+  "duplicateTitle": "Aktivitas serupa sudah ada",
+  "duplicateBody": "{holeId} pada {date} sudah ada.",
+  "@duplicateBody": {
+    "placeholders": {
+      "holeId": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "openExisting": "Buka yang ada",
+  "saveAnyway": "Tetap simpan",
+  "discardTitle": "Buang perubahan?",
+  "discard": "Buang",
+  "keepEditing": "Lanjut mengedit",
+  "settings": "Pengaturan",
+  "language": "Bahasa",
+  "theme": "Tema",
+  "system": "Sistem",
+  "light": "Terang",
+  "dark": "Gelap",
+  "replayGuide": "Tampilkan panduan lagi",
+  "coachTabs": "Pindah antara draf Offline dan aktivitas terkirim Online.",
+  "coachFab": "Ketuk + untuk mencatat aktivitas pengeboran baru.",
+  "coachSettings": "Buka Pengaturan untuk mengubah bahasa, tema, atau memutar ulang panduan.",
+  "coachSensor": "Ketuk untuk mengambil pembacaan akselerometer dan giroskop.",
+  "coachActions": "Simpan sebagai draf kapan saja, atau kirim jika semua kolom lengkap.",
+  "readOnlySubmitted": "Data yang sudah dikirim tidak dapat diubah.",
+  "chooseLanguage": "Pilih bahasa",
+  "welcomePrivacy": "Data tersimpan hanya di HP ini, tanpa akun.",
+  "continueLabel": "Lanjut",
+  "cameraRationale": "Kamera mengambil foto lubang bor sebagai bukti aktivitas. Foto tetap tersimpan di HP ini.",
+  "cameraBlocked": "Akses kamera mati. Aktifkan di Pengaturan untuk mengambil foto.",
+  "openSettings": "Buka Pengaturan",
+  "errorGeneric": "Terjadi kesalahan. Coba lagi.",
+  "retry": "Coba lagi",
+  "errorLogs": "Catatan kesalahan",
+  "noErrorLogs": "Belum ada kesalahan"
+}

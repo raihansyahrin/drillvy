@@ -1,0 +1,40 @@
+# Dart and Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.lock
+!pubspec.lock
+
+# IDE and local files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
+.env*
+
+# Local project notes and design
+docs/superpowers/
+docs/riset/
+docs/tugas/
+docs/testing/
+docs/konvensi/
+*.excalidraw
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+.superpowers/
+.gemini/
+
+# Signing, environment, and symbols
+build/symbols/
+*.jks
+key.properties
+env/*.json
+!env/*.json.example

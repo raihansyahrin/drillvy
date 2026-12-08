@@ -1,0 +1,89 @@
+{
+  "@@locale": "en",
+  "appTitle": "Drillvy",
+  "tabOffline": "Offline",
+  "tabOnline": "Online",
+  "newActivity": "New activity",
+  "fieldDate": "Date",
+  "fieldHoleId": "Hole ID",
+  "fieldStatus": "Status",
+  "statusComplete": "Complete",
+  "statusNotComplete": "Not Complete",
+  "accelerometer": "Accelerometer",
+  "gyroscope": "Gyroscope",
+  "takePicture": "Take a Picture",
+  "camera": "Camera",
+  "gallery": "Gallery",
+  "saveAsDraft": "Save as Draft",
+  "submit": "Submit",
+  "xyz": "x {x}  y {y}  z {z} {unit}",
+  "@xyz": {
+    "placeholders": {
+      "x": { "type": "String" },
+      "y": { "type": "String" },
+      "z": { "type": "String" },
+      "unit": { "type": "String" }
+    }
+  },
+  "tiltApprox": "Pitch {pitch}° · Roll {roll}° (approximate, not a survey tool)",
+  "@tiltApprox": {
+    "placeholders": {
+      "pitch": { "type": "String" },
+      "roll": { "type": "String" }
+    }
+  },
+  "holdStill": "Phone moved. Retake for a steadier value.",
+  "sensorUnavailable": "This sensor is not available on this device.",
+  "photoTooLarge": "Photo could not be reduced under 100 KB. Try another photo.",
+  "photoPermissionDenied": "Allow camera or photo access in Settings.",
+  "required": "Required",
+  "savedOnDevice": "Saved on device {time}",
+  "@savedOnDevice": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "offlineNotice": "Drafts are saved locally on this device.",
+  "emptyOffline": "No drafts yet. Tap + to record an activity.",
+  "emptyOnline": "No submitted activities yet.",
+  "loadSamples": "Fill sample data",
+  "deleteDraft": "Delete draft",
+  "deleted": "Draft deleted",
+  "undo": "Undo",
+  "duplicateTitle": "Similar activity exists",
+  "duplicateBody": "{holeId} on {date} already exists.",
+  "@duplicateBody": {
+    "placeholders": {
+      "holeId": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "openExisting": "Open existing",
+  "saveAnyway": "Save anyway",
+  "discardTitle": "Discard changes?",
+  "discard": "Discard",
+  "keepEditing": "Keep editing",
+  "settings": "Settings",
+  "language": "Language",
+  "theme": "Theme",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark",
+  "replayGuide": "Show guide again",
+  "coachTabs": "Switch between Offline drafts and Online submitted activities.",
+  "coachFab": "Tap + to record a new drilling activity.",
+  "coachSettings": "Open Settings to change language, theme, or replay this guide.",
+  "coachSensor": "Tap to capture accelerometer and gyroscope readings.",
+  "coachActions": "Save as a draft anytime, or submit when all fields are complete.",
+  "readOnlySubmitted": "Submitted data cannot be edited.",
+  "chooseLanguage": "Choose language",
+  "welcomePrivacy": "Data is stored only on this phone. No account needed.",
+  "continueLabel": "Continue",
+  "cameraRationale": "The camera takes a photo of the drill hole as activity evidence. Photos stay on this phone.",
+  "cameraBlocked": "Camera access is off. Turn it on in Settings to take photos.",
+  "openSettings": "Open Settings",
+  "errorGeneric": "Something went wrong. Try again.",
+  "retry": "Retry",
+  "errorLogs": "Error logs",
+  "noErrorLogs": "No errors recorded"
+}
