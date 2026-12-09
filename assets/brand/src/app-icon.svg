@@ -1,4 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="glowTop" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1231">
+      <stop offset="0%" stop-color="#FC4C02" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FC4C02" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBottom" gradientUnits="userSpaceOnUse" cx="1024" cy="1024" r="652">
+      <stop offset="0%" stop-color="#FC4C02" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FC4C02" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
   <rect width="1024" height="1024" fill="#000000"/>
+  <rect width="1024" height="1024" fill="url(#glowTop)"/>
+  <rect width="1024" height="1024" fill="url(#glowBottom)"/>
   <path fill="#FC4C02" fill-rule="evenodd" d="M270 222 H524 A290 290 0 0 1 524 802 H270 A36 36 0 0 1 234 766 V258 A36 36 0 0 1 270 222 Z M524 367 A145 145 0 1 0 524 657 A145 145 0 1 0 524 367 Z"/>
 </svg>
