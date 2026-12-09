@@ -120,6 +120,12 @@ Status: menunggu perintah pemilik. Jangan implementasi sebelum disetujui. Kata p
 
 ### Temuan T2 (2026-12-09, Samsung SM_A507FN, build profile flavor dev)
 - am start -W TotalTime: 3004, 3020, 2989 ms. Target di bawah 800 ms. GAGAL, akar penyebab belum diselidiki.
+- Akar penyebab startup (2026-12-09): Impeller via OpenGLES di Galaxy A50 (tanpa Vulkan). Android main thread macet sekitar 1,8 detik setelah surfaceCreated (Choreographer: Skipped 108 frames), jadi SharedPreferencesAsync dan pembukaan database ikut tertahan sekitar 1,95 detik. `--no-enable-impeller`: frame pertama 561 ms (Impeller 2304 ms).
+- Perbaikan: `EnableImpeller=false` di AndroidManifest.xml (commit ab8a636). am start -W TotalTime: 1366, 1395, 1608 ms (turun sekitar 53%). Target 800 ms BELUM tercapai. Sisa waktu: proses start, engine init, raster frame pertama Skia sekitar 500 ms.
+- Frame (integration_test/perf_scroll_test.dart, build profile): scroll Home p50 12,8 / p90 17,0 / p99 35 sampai 41 ms. Scroll form dengan blur header p90 27,8 / p99 56,8 ms. Tanpa blur (tint 85%, pilihan pemilik): p90 17,8 sampai 18,6 / p99 26 sampai 42 ms. Target p99 20 ms BELUM tercapai. Angka p99 berubah antar-run.
+- Header form: blur dihapus, tint 85% (pemilik memilih setelah melihat preview sebelum dan sesudah). Tes item 34 disesuaikan.
+- Splash: versi light ditambah (splash-bg-light.png), dark tetap. Dicek di HP lewat `cmd uimode night yes/no`.
+- Bug Back dari detail: belum direproduksi.
 
 ### Usulan urutan (menunggu persetujuan)
 1. Kecil, bisa jalan cepat: R7-2, R7-9, R7-4, R7-1.

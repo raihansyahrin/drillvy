@@ -136,8 +136,8 @@ void main() {
     expect(saved.right, lessThanOrEqualTo(360 - 20));
   });
 
-  testWidgets('background is transparent at offset 0, glass (no solid '
-      'surface) once content scrolls under it', (tester) async {
+  testWidgets('background is transparent at offset 0, tint (no '
+      'blur) once content scrolls under it', (tester) async {
     await pump(tester, _activity(), size: const Size(360, 400));
     double glass() => tester
         .widget<AnimatedOpacity>(
@@ -159,12 +159,13 @@ void main() {
         of: find.byKey(const ValueKey('progress-header-bg')),
         matching: find.byType(BackdropFilter),
       ),
-      findsOneWidget,
+      findsNothing,
     );
   });
 
-  testWidgets('item 34: nothing behind the header is a more than 50% opaque '
-      'colour', (tester) async {
+  testWidgets('item 34: header tint stays translucent and has no blur layer', (
+    tester,
+  ) async {
     await pump(tester, _activity(), size: const Size(360, 400));
     await tester.drag(
       find.byType(SingleChildScrollView),
@@ -181,7 +182,7 @@ void main() {
     expect(boxes, isNotEmpty);
     for (final b in boxes) {
       final c = (b.decoration as BoxDecoration).color;
-      if (c != null) expect(c.a, lessThanOrEqualTo(0.5));
+      if (c != null) expect(c.a, lessThanOrEqualTo(0.85));
     }
   });
 

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:drillvy/core/layout/window_size_helper.dart';
 import 'package:drillvy/core/resources/app_failure.dart';
@@ -1463,9 +1462,9 @@ class _FormProgressHeader extends StatelessWidget {
     final instant = MediaQuery.disableAnimationsOf(context);
     return Stack(
       children: [
-        // Glass: transparent at offset 0 (the page gradient shows through),
-        // blur + light tint once cards scroll under the header. Never a solid
-        // surface colour.
+        // Transparent at offset 0 (the page gradient shows through), a tint
+        // once cards scroll under the header. No blur: BackdropFilter took the
+        // form scroll p99 from 24 ms to 57 ms on the Galaxy A50 (T2).
         Positioned.fill(
           child: ListenableBuilder(
             listenable: scroll,
@@ -1476,15 +1475,10 @@ class _FormProgressHeader extends StatelessWidget {
                   ? Duration.zero
                   : const Duration(milliseconds: 120),
               child: ClipRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: tokens.surface.withValues(alpha: 0.35),
-                      border: Border(
-                        bottom: BorderSide(color: tokens.hairline),
-                      ),
-                    ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: tokens.surface.withValues(alpha: 0.85),
+                    border: Border(bottom: BorderSide(color: tokens.hairline)),
                   ),
                 ),
               ),
