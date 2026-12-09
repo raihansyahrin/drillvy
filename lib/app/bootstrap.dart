@@ -76,6 +76,7 @@ Future<Widget> bootstrap({
     seeder: seeder,
     log: log,
     settingsCubit: settingsCubit,
+    env: appEnv,
   );
 }
 
@@ -115,8 +116,10 @@ Widget _withProviders({
   required SampleDataSeeder seeder,
   required ErrorLogService log,
   required SettingsCubit settingsCubit,
+  required AppEnv env,
 }) => MultiRepositoryProvider(
   providers: [
+    RepositoryProvider<AppEnv>.value(value: env),
     RepositoryProvider<DrillingRepository>.value(value: repo),
     RepositoryProvider<SensorService>.value(value: sensorService),
     RepositoryProvider<ImageService>.value(value: imageService),

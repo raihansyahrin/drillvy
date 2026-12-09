@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/app_nav_bar.dart';
+import '../../../../core/config/app_env.dart';
 import '../../../../core/layout/window_size_helper.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_widgets.dart';
@@ -50,9 +51,20 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
     }
   }
 
+  // Tests and previews without an AppEnv provider behave like dev.
+  bool _allowSamples(BuildContext context) {
+    try {
+      return context.read<AppEnv>().allowSampleData;
+    } catch (_) {
+      return true;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final showSamples =
+        widget.status == RecordStatus.draft && _allowSamples(context);
     final inNestedScroll =
         context.findAncestorWidgetOfExactType<NestedScrollView>() != null;
 
@@ -87,10 +99,8 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
           message: widget.status == RecordStatus.draft
               ? l10n.emptyOffline
               : l10n.emptyOnline,
-          actionLabel: widget.status == RecordStatus.draft
-              ? l10n.loadSamples
-              : null,
-          onAction: widget.status == RecordStatus.draft
+          actionLabel: showSamples ? l10n.loadSamples : null,
+          onAction: showSamples
               ? () => unawaited(_onLoadSamples(context))
               : null,
         ),

@@ -84,21 +84,23 @@ class SettingsPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        BlocBuilder<SampleDataCubit, SampleDataState>(
-                          builder: (context, state) {
-                            if (state.status.isLoading) {
-                              return const AppSkeletonRows(rowCount: 3);
-                            }
-                            return AppButton(
-                              label: l10n.loadSamples,
-                              variant: AppButtonVariant.outline,
-                              fullWidth: true,
-                              onPressed: () =>
-                                  context.read<SampleDataCubit>().seed(),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: AppTokens.space8),
+                        if (env.allowSampleData) ...[
+                          BlocBuilder<SampleDataCubit, SampleDataState>(
+                            builder: (context, state) {
+                              if (state.status.isLoading) {
+                                return const AppSkeletonRows(rowCount: 3);
+                              }
+                              return AppButton(
+                                label: l10n.loadSamples,
+                                variant: AppButtonVariant.outline,
+                                fullWidth: true,
+                                onPressed: () =>
+                                    context.read<SampleDataCubit>().seed(),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: AppTokens.space8),
+                        ],
                         AppButton(
                           label: l10n.replayGuide,
                           variant: AppButtonVariant.outline,

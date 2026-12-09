@@ -25,6 +25,9 @@ class AppEnv extends Equatable {
 
   bool get isProd => name == 'prod';
 
+  /// Sample data buttons exist in dev builds only, never in staging or prod.
+  bool get allowSampleData => name == 'dev';
+
   @override
   List<Object?> get props => [name, appNameSuffix, showDebugTools];
 }
