@@ -210,7 +210,7 @@ void main() {
     expect(find.byType(ActivityGridCardWidget), findsNWidgets(2));
   });
 
-  testWidgets('layout toggle sits 8 dp left of the filter button', (
+  testWidgets('layout toggle sits 12 dp left of the filter button', (
     tester,
   ) async {
     await pumpHome(tester);
@@ -219,7 +219,13 @@ void main() {
 
     final toggle = tester.getRect(find.bySemanticsLabel(en.showAsGrid));
     final filter = tester.getRect(find.bySemanticsLabel(en.filterButtonLabel));
-    expect(filter.left - toggle.right, closeTo(8, 0.5));
+    // Hit areas are 48 dp with a 4 dp gap. Visible 40 dp boxes sit centred
+    // in them, so the visible gap is 4 + 4 + 4 = 12 dp.
+    expect(filter.left - toggle.right, closeTo(4, 0.5));
+    expect(toggle.width, closeTo(48, 0.5));
+    expect(filter.width, closeTo(48, 0.5));
+    final visibleGap = (filter.left + 4) - (toggle.right - 4);
+    expect(visibleGap, closeTo(12, 0.5));
     expect(toggle.center.dy, closeTo(filter.center.dy, 0.5));
   });
 

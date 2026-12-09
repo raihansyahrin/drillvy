@@ -147,7 +147,8 @@ void main() {
       sizes.add(widget.style?.fontSize);
     }
     expect(sizes, hasLength(1));
-    expect(sizes.single, greaterThanOrEqualTo(12));
+    // Owner decision: one shared size may shrink from 12 sp to a 9 sp floor.
+    expect(sizes.single, inInclusiveRange(9, 12));
   });
 
   testWidgets('no overflow at 320 dp width with 200% text scale', (
@@ -232,7 +233,9 @@ void main() {
     );
   });
 
-  testWidgets('two 1 dp dividers span the card width', (tester) async {
+  testWidgets('one 1 dp divider sits above the sensors, none between them', (
+    tester,
+  ) async {
     await _pumpCard(
       tester,
       _activity(
@@ -241,16 +244,36 @@ void main() {
       ),
     );
 
+    // Owner decision: the divider between the two sensor blocks is removed.
+    // The one under the Hole ID and date stays.
     final dividers = find.descendant(of: card, matching: find.byType(Divider));
-    expect(dividers, findsNWidgets(2));
+    expect(dividers, findsOneWidget);
     final photoWidth = tester
         .getSize(find.byKey(const ValueKey('grid-photo')))
         .width;
-    for (var i = 0; i < 2; i++) {
-      final size = tester.getSize(dividers.at(i));
-      expect(size.height, 1);
-      expect(size.width, closeTo(photoWidth, 0.5));
-    }
+    final size = tester.getSize(dividers);
+    expect(size.height, 1);
+    expect(size.width, closeTo(photoWidth, 0.5));
+    expect(
+      tester.getTopLeft(dividers).dy,
+      lessThan(tester.getTopLeft(find.text(en.accelerometer)).dy),
+    );
+  });
+
+  testWidgets('sensor blocks are 12 dp apart vertically', (tester) async {
+    await _pumpCard(
+      tester,
+      _activity(
+        accelerometer: _reading(1, 2, 9.5),
+        gyroscope: _reading(0.5, 0.5, 0.5),
+      ),
+    );
+
+    final accelRowBottom = tester
+        .getBottomLeft(find.byKey(const ValueKey('grid-axis-letter-Z')).first)
+        .dy;
+    final gyroLabelTop = tester.getTopLeft(find.text(en.gyroscope)).dy;
+    expect(gyroLabelTop - accelRowBottom, closeTo(12, 1));
   });
 
   testWidgets('date shows under the hole id in the list-card format', (
@@ -340,6 +363,119 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  group('shared axis size never clips a value', () {
+    // Widest realistic values from the owner. Each cell is X/Y/Z + value.
+    const cells = [
+      ('X', '-9.8'),
+      ('Y', '-0.2'),
+      ('Z', '10.5'),
+      ('X', '-35.1'),
+      ('Y', '-9.8'),
+      ('Z', '-35.1'),
+    ];
+    final base = const TextStyle(fontFamily: AppTheme.fontFamily);
+
+    double measure(String text, double size, TextScaler scaler, bool bold) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: base.merge(
+            TextStyle(
+              fontSize: size,
+              fontWeight: bold ? FontWeight.bold : FontWeight.w500,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    for (final cardWidth in [140.0, 150.0, 170.0]) {
+      for (final scale in [1.0, 1.3]) {
+        testWidgets('fit at card $cardWidth dp, text scale $scale', (
+          tester,
+        ) async {
+          final scaler = TextScaler.linear(scale);
+          final size = fitAxisTextSize(
+            maxWidth: cardWidth,
+            cells: cells,
+            base: base,
+            scaler: scaler,
+          );
+          // Null means the cells wrap. Only a fitted size is checked here.
+          if (size == null) return;
+
+          expect(size, inInclusiveRange(9, 12));
+          final slot = (cardWidth - 2) / 3;
+          for (final (axis, text) in cells) {
+            final letter = measure(axis, size, scaler, true);
+            final value = measure(text, size, scaler, false);
+            final cell = letter + 4 + value + 12;
+            expect(value, lessThanOrEqualTo(cell), reason: text);
+            expect(cell, lessThanOrEqualTo(slot + 0.01), reason: text);
+          }
+        });
+
+        testWidgets('widget renders at card $cardWidth dp, scale $scale', (
+          tester,
+        ) async {
+          await _pumpCard(
+            tester,
+            _activity(
+              accelerometer: _reading(-9.8, -0.2, 10.5),
+              gyroscope: _reading(-35.1, 0.5, 1.0),
+            ),
+            // The card inner width is the SizedBox width minus 24 dp padding.
+            width: 2 * (cardWidth + 24),
+            textScale: scale,
+          );
+
+          expect(tester.takeException(), isNull);
+          final inner = tester
+              .getSize(find.byKey(const ValueKey('grid-photo')))
+              .width;
+          for (final text in ['-9.8', '-0.2', '10.5', '-35.1']) {
+            expect(
+              tester.getSize(find.text(text)).width,
+              lessThanOrEqualTo(inner),
+              reason: text,
+            );
+          }
+        });
+      }
+    }
+
+    test('returns 12 sp when there is plenty of room', () {
+      expect(
+        fitAxisTextSize(
+          maxWidth: 1000,
+          cells: cells,
+          base: base,
+          scaler: TextScaler.noScaling,
+        ),
+        12,
+      );
+    });
+
+    test('returns null when even 9 sp does not fit', () {
+      expect(
+        fitAxisTextSize(
+          maxWidth: 20,
+          cells: cells,
+          base: base,
+          scaler: TextScaler.noScaling,
+        ),
+        isNull,
+      );
+    });
   });
 
   testWidgets('empty sensors show dashes', (tester) async {

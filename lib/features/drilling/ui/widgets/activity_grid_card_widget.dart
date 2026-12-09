@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -75,12 +76,12 @@ class ActivityGridCardWidget extends StatelessWidget {
               ),
             ],
             const _SectionDivider(),
-            _MiniSensor(
-              label: l10n.accelerometer,
-              reading: activity.accelerometer,
+            _SensorPair(
+              accelerometerLabel: l10n.accelerometer,
+              accelerometer: activity.accelerometer,
+              gyroscopeLabel: l10n.gyroscope,
+              gyroscope: activity.gyroscope,
             ),
-            const _SectionDivider(),
-            _MiniSensor(label: l10n.gyroscope, reading: activity.gyroscope),
           ],
         ),
       ),
@@ -88,8 +89,17 @@ class ActivityGridCardWidget extends StatelessWidget {
   }
 }
 
-/// Text size of every value and label in the card. Equal on purpose.
+/// Largest shared size of the X, Y, Z cells. Labels stay at this size.
 const double _kTextSize = 12;
+
+/// Smallest shared cell size. Below this the cells wrap onto a second line.
+const double _kMinTextSize = 9;
+
+/// Gap between an axis letter and its value.
+const double _kCellGap = 4;
+
+/// Clear space on each side of a cell, so values never touch a hairline.
+const double _kCellPad = 6;
 
 /// Above this text scale the X, Y, Z cells wrap and dividers are hidden.
 const double _kWrapTextScale = 1.5;
@@ -105,18 +115,15 @@ class _SectionDivider extends StatelessWidget {
   );
 }
 
-/// 1 dp vertical hairline between two axis cells, 8 dp clear on each side.
+/// 1 dp vertical hairline between two axis cells. The cells add the space.
 class _VerticalHairline extends StatelessWidget {
   const _VerticalHairline();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppTokens.space8),
-    child: Container(
-      key: const ValueKey('grid-vertical-divider'),
-      width: 1,
-      color: context.tokens.hairline,
-    ),
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('grid-vertical-divider'),
+    width: 1,
+    color: context.tokens.hairline,
   );
 }
 
@@ -203,66 +210,52 @@ class _GridPhoto extends StatelessWidget {
   }
 }
 
-/// Static readout of one sensor's last saved x, y, z. No live stream.
-/// X, Y, Z sit side by side with hairlines between them. At large text
-/// scale they wrap instead and the hairlines are hidden.
-class _MiniSensor extends StatelessWidget {
-  const _MiniSensor({required this.label, required this.reading});
+/// Both sensor blocks. One font size is picked for all six cells, so every
+/// number matches. A 12 dp gap keeps the two blocks apart.
+class _SensorPair extends StatelessWidget {
+  const _SensorPair({
+    required this.accelerometerLabel,
+    required this.accelerometer,
+    required this.gyroscopeLabel,
+    required this.gyroscope,
+  });
 
-  final String label;
-  final SensorReadingModel? reading;
+  final String accelerometerLabel;
+  final SensorReadingModel? accelerometer;
+  final String gyroscopeLabel;
+  final SensorReadingModel? gyroscope;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final r = reading;
-    final cells = [
-      _AxisCell(axis: 'X', color: tokens.axisX, value: r?.x),
-      _AxisCell(axis: 'Y', color: tokens.axisY, value: r?.y),
-      _AxisCell(axis: 'Z', color: tokens.axisZ, value: r?.z),
-    ];
+    final scaler = MediaQuery.textScalerOf(context);
+    final base = DefaultTextStyle.of(context).style;
     return LayoutBuilder(
       builder: (context, box) {
-        final scaler = MediaQuery.textScalerOf(context);
-        // Row needs three natural cell widths plus two hairlines with 8 dp
-        // each side. If that does not fit, wrap instead of overflowing.
-        final needed =
-            _axisCellWidth('X', r?.x, scaler) +
-            _axisCellWidth('Y', r?.y, scaler) +
-            _axisCellWidth('Z', r?.z, scaler) +
-            2 * (1 + 2 * AppTokens.space8);
-        final wrap = scaler.scale(1) > _kWrapTextScale || needed > box.maxWidth;
+        final fit = fitAxisTextSize(
+          maxWidth: box.maxWidth,
+          cells: [..._axisCells(accelerometer), ..._axisCells(gyroscope)],
+          base: base,
+          scaler: scaler,
+        );
+        // No size fits at 9 sp: wrap instead of cutting any value.
+        final wrap = fit == null || scaler.scale(1) > _kWrapTextScale;
+        final size = fit ?? _kMinTextSize;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: _kTextSize,
-                color: tokens.textSecondary,
-              ),
+            _MiniSensor(
+              label: accelerometerLabel,
+              reading: accelerometer,
+              textSize: size,
+              wrap: wrap,
             ),
-            const SizedBox(height: 2),
-            if (wrap)
-              Wrap(
-                spacing: AppTokens.space8,
-                runSpacing: AppTokens.space4,
-                children: cells,
-              )
-            else
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < cells.length; i++) ...[
-                      if (i > 0) const _VerticalHairline(),
-                      Expanded(child: Center(child: cells[i])),
-                    ],
-                  ],
-                ),
-              ),
+            const SizedBox(height: 12),
+            _MiniSensor(
+              label: gyroscopeLabel,
+              reading: gyroscope,
+              textSize: size,
+              wrap: wrap,
+            ),
           ],
         );
       },
@@ -270,75 +263,191 @@ class _MiniSensor extends StatelessWidget {
   }
 }
 
-const _letterStyle = TextStyle(
-  fontSize: _kTextSize,
-  fontWeight: FontWeight.bold,
-);
-const _valueStyle = TextStyle(
-  fontSize: _kTextSize,
-  fontWeight: FontWeight.w500,
-  fontFeatures: [FontFeature.tabularFigures()],
-);
-
-/// Natural width of one axis cell at the current text scale. Same text and
-/// spacing as _AxisCell, so the fit check and the layout agree.
-double _axisCellWidth(String axis, double? value, TextScaler scaler) {
-  double measure(String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
+/// Largest shared cell size from 12 sp down to 9 sp, in 0.5 sp steps, at
+/// which every cell fits one of three equal slots beside two 1 dp dividers.
+/// Null when even 9 sp does not fit. Measures with the same font as the
+/// cells, so the check and the paint agree.
+double? fitAxisTextSize({
+  required double maxWidth,
+  required List<(String axis, String text)> cells,
+  required TextStyle base,
+  required TextScaler scaler,
+}) {
+  for (var size = _kTextSize; size >= _kMinTextSize; size -= 0.5) {
+    final widest = cells.fold<double>(
+      0,
+      (widest, c) =>
+          math.max(widest, _cellWidth(c.$1, c.$2, base, size, scaler)),
+    );
+    if (3 * widest + 2 <= maxWidth) return size;
   }
-
-  final text = value == null ? '–' : value.toStringAsFixed(1);
-  return measure(axis, _letterStyle) + 6 + measure(text, _valueStyle);
+  return null;
 }
 
-/// Coloured axis letter followed by its value. En dash when not captured.
+List<(String, String)> _axisCells(SensorReadingModel? r) => [
+  ('X', _axisText(r?.x)),
+  ('Y', _axisText(r?.y)),
+  ('Z', _axisText(r?.z)),
+];
+
+/// One decimal place. En dash when the axis was not captured.
+String _axisText(double? value) =>
+    value == null ? '–' : value.toStringAsFixed(1);
+
+/// Natural width of one axis cell. Same weights, gap and padding as
+/// _AxisCell.
+double _cellWidth(
+  String axis,
+  String text,
+  TextStyle base,
+  double size,
+  TextScaler scaler,
+) =>
+    _measure(
+      axis,
+      base.merge(TextStyle(fontSize: size, fontWeight: FontWeight.bold)),
+      scaler,
+    ) +
+    _kCellGap +
+    _measure(
+      text,
+      base.merge(
+        TextStyle(
+          fontSize: size,
+          fontWeight: FontWeight.w500,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      scaler,
+    ) +
+    2 * _kCellPad;
+
+double _measure(String text, TextStyle style, TextScaler scaler) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+/// Static readout of one sensor's last saved x, y, z. No live stream.
+/// X, Y, Z sit side by side with hairlines between them. When [wrap] is
+/// set they wrap instead and the hairlines are hidden.
+class _MiniSensor extends StatelessWidget {
+  const _MiniSensor({
+    required this.label,
+    required this.reading,
+    required this.textSize,
+    required this.wrap,
+  });
+
+  final String label;
+  final SensorReadingModel? reading;
+  final double textSize;
+  final bool wrap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final r = reading;
+    final cells = [
+      _AxisCell(
+        axis: 'X',
+        color: tokens.axisX,
+        textSize: textSize,
+        value: r?.x,
+      ),
+      _AxisCell(
+        axis: 'Y',
+        color: tokens.axisY,
+        textSize: textSize,
+        value: r?.y,
+      ),
+      _AxisCell(
+        axis: 'Z',
+        color: tokens.axisZ,
+        textSize: textSize,
+        value: r?.z,
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: _kTextSize, color: tokens.textSecondary),
+        ),
+        const SizedBox(height: 2),
+        if (wrap)
+          Wrap(runSpacing: AppTokens.space4, children: cells)
+        else
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < cells.length; i++) ...[
+                  if (i > 0) const _VerticalHairline(),
+                  Expanded(child: Center(child: cells[i])),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Coloured axis letter followed by its value, with clear space on each
+/// side. The value is never shrunk or cut: the shared size was fitted first.
 class _AxisCell extends StatelessWidget {
-  const _AxisCell({required this.axis, required this.color, this.value});
+  const _AxisCell({
+    required this.axis,
+    required this.color,
+    required this.textSize,
+    this.value,
+  });
 
   final String axis;
   final Color color;
+  final double textSize;
   final double? value;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final text = value == null ? '–' : value!.toStringAsFixed(1);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          axis,
-          key: ValueKey('grid-axis-letter-$axis'),
-          style: TextStyle(
-            fontSize: _kTextSize,
-            fontWeight: FontWeight.bold,
-            color: color,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _kCellPad),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            axis,
+            key: ValueKey('grid-axis-letter-$axis'),
+            style: TextStyle(
+              fontSize: textSize,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           ),
-        ),
-        const SizedBox(width: 6),
-        // Flexible keeps the cell inside its box. Values are never shrunk
-        // or cut with an ellipsis; a value wider than its cell paints over.
-        Flexible(
-          child: Text(
-            text,
+          const SizedBox(width: _kCellGap),
+          Text(
+            _axisText(value),
             softWrap: false,
             style: TextStyle(
-              fontSize: _kTextSize,
+              fontSize: textSize,
               fontWeight: FontWeight.w500,
               fontFeatures: const [FontFeature.tabularFigures()],
               color: tokens.textPrimary,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

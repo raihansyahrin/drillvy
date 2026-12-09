@@ -393,7 +393,8 @@ class _ListHeader extends StatelessWidget {
             label: gridView ? l10n.showAsList : l10n.showAsGrid,
             onTap: onToggleLayout,
           ),
-          const SizedBox(width: AppTokens.space8),
+          // 4 dp here plus 4 dp of clear hit area on each button: 12 dp visible.
+          const SizedBox(width: AppTokens.space4),
           _HeaderIconButton(
             icon: AppIcons.filter,
             label: l10n.filterButtonLabel,
@@ -406,7 +407,7 @@ class _ListHeader extends StatelessWidget {
   }
 }
 
-/// 40 dp tinted box with a 56 dp hit area. Used by the list header buttons.
+/// 40 dp tinted box with a 48 dp hit area. Used by the list header buttons.
 class _HeaderIconButton extends StatelessWidget {
   const _HeaderIconButton({
     required this.icon,
@@ -430,7 +431,7 @@ class _HeaderIconButton extends StatelessWidget {
         radius: AppTokens.radius28,
         onTap: onTap,
         child: SizedBox.square(
-          dimension: 56,
+          dimension: 48,
           child: Center(
             child: Stack(
               clipBehavior: Clip.none,

@@ -235,7 +235,8 @@ void main() {
 
     final filter = find.bySemanticsLabel('Filter');
     expect(filter, findsOneWidget);
-    expect(tester.getSize(filter).width, greaterThanOrEqualTo(56));
+    // Owner decision: hit area 56 dp -> 48 dp, visible box stays 40 dp.
+    expect(tester.getSize(filter).width, greaterThanOrEqualTo(48));
     expect(
       tester.getCenter(filter).dx,
       greaterThan(tester.getCenter(find.textContaining('Draf')).dx),
