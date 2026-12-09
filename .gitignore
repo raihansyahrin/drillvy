@@ -38,3 +38,4 @@ build/symbols/
 key.properties
 env/*.json
 !env/*.json.example
+test/golden/failures/
