@@ -5,7 +5,7 @@ description: Drillvy di ponsel nyata (gelap dan terang), landscape, tablet dan p
 
 import ScreenshotStrip from '../../../../components/ui/ScreenshotStrip.astro';
 
-Gambar ponsel berasal dari Samsung Galaxy A50 (SM-A507FN), diambil dengan adb. Gambar tablet dan landscape adalah gambar golden test dari layar asli, dengan data tetap.
+Gambar ponsel berasal dari Samsung Galaxy A50 (SM-A507FN), diambil dengan adb. Gambar tablet juga nyata: ponsel yang sama dengan jendela diatur ke ukuran tablet (`wm density 200`, lebar sekitar 864 dp), jadi tata letak dua panel berjalan di perangkat nyata. Galeri "golden" di bagian akhir adalah hasil render tes dengan data tetap.
 
 ## Ponsel, gelap
 
@@ -19,11 +19,27 @@ Gambar ponsel berasal dari Samsung Galaxy A50 (SM-A507FN), diambil dengan adb. G
 
 <ScreenshotStrip items={[{"src":"/screenshots/device/light-landscape-home.png","alt":"Home"},{"src":"/screenshots/device/light-landscape-online.png","alt":"Online"},{"src":"/screenshots/device/light-landscape-form.png","alt":"Form"}]} />
 
-## Tablet, potret (iPad Pro 11)
+## Ukuran tablet di ponsel nyata, potret, gelap
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/dark-tablet-home-grid.png","alt":"Home"},{"src":"/screenshots/device/dark-tablet-draft-form.png","alt":"Draft detail"},{"src":"/screenshots/device/dark-tablet-form-new.png","alt":"New activity"},{"src":"/screenshots/device/dark-tablet-settings.png","alt":"Settings"}]} />
+
+## Ukuran tablet di ponsel nyata, potret, terang
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/light-tablet-home-grid.png","alt":"Home, grid"},{"src":"/screenshots/device/light-tablet-home-list.png","alt":"Home, list"},{"src":"/screenshots/device/light-tablet-draft-form.png","alt":"Draft detail"},{"src":"/screenshots/device/light-tablet-filter.png","alt":"Filter"},{"src":"/screenshots/device/light-tablet-detail.png","alt":"Submitted detail"},{"src":"/screenshots/device/light-tablet-form-new.png","alt":"New activity"},{"src":"/screenshots/device/light-tablet-settings.png","alt":"Settings"}]} />
+
+## Ukuran tablet di ponsel nyata, landscape, gelap
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/dark-tabletland-home.png","alt":"Home"},{"src":"/screenshots/device/dark-tabletland-draft-form.png","alt":"Draft detail"},{"src":"/screenshots/device/dark-tabletland-form-new.png","alt":"New activity"},{"src":"/screenshots/device/dark-tabletland-settings.png","alt":"Settings"}]} />
+
+## Ukuran tablet di ponsel nyata, landscape, terang
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/light-tabletland-home.png","alt":"Home"},{"src":"/screenshots/device/light-tabletland-draft-form.png","alt":"Draft detail"},{"src":"/screenshots/device/light-tabletland-detail.png","alt":"Submitted detail"},{"src":"/screenshots/device/light-tabletland-form-new.png","alt":"New activity"},{"src":"/screenshots/device/light-tabletland-theme-sheet.png","alt":"Theme sheet"},{"src":"/screenshots/device/light-tabletland-settings.png","alt":"Settings"}]} />
+
+## Render golden: tablet potret (iPad Pro 11)
 
 <ScreenshotStrip items={[{"src":"/screenshots/golden/home_list_id_ipad_pro_11_dark.png","alt":"home_list"},{"src":"/screenshots/golden/home_grid_id_ipad_pro_11_dark.png","alt":"home_grid"},{"src":"/screenshots/golden/form_top_id_ipad_pro_11_dark.png","alt":"form_top"},{"src":"/screenshots/golden/detail_id_ipad_pro_11_dark.png","alt":"detail"},{"src":"/screenshots/golden/settings_id_ipad_pro_11_dark.png","alt":"settings"}]} />
 
-## Tablet, landscape
+## Render golden: tablet landscape
 
 <ScreenshotStrip items={[{"src":"/screenshots/golden/home_list_id_tablet_landscape_dark.png","alt":"home_list"},{"src":"/screenshots/golden/home_grid_id_tablet_landscape_dark.png","alt":"home_grid"},{"src":"/screenshots/golden/form_top_id_tablet_landscape_dark.png","alt":"form_top"},{"src":"/screenshots/golden/detail_id_tablet_landscape_dark.png","alt":"detail"},{"src":"/screenshots/golden/settings_id_tablet_landscape_dark.png","alt":"settings"}]} />
 

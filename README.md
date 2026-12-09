@@ -25,7 +25,13 @@ Validation rules:
 | --- | --- | --- | --- |
 | ![Home grid](docs/screenshots/device/dark-home-grid.png) | ![Home list](docs/screenshots/device/light-home-list.png) | ![Form](docs/screenshots/device/dark-form-middle.png) | ![Detail](docs/screenshots/device/light-detail.png) |
 
-More images (dark, light, landscape, tablet) are on the Screenshots page of the docs site.
+Tablet size (the same phone with its window set to a tablet size, two panels):
+
+| Portrait, dark | Portrait, light | Landscape, dark |
+| --- | --- | --- |
+| ![Tablet portrait dark](docs/screenshots/device/dark-tablet-draft-form.png) | ![Tablet portrait light](docs/screenshots/device/light-tablet-detail.png) | ![Tablet landscape dark](docs/screenshots/device/dark-tabletland-draft-form.png) |
+
+More images (dark, light, landscape, tablet, golden renders) are on the Screenshots page of the docs site.
 
 ## Requirements
 
