@@ -938,6 +938,24 @@ abstract class AppLocalizations {
   /// **'Not captured yet'**
   String get emptySensor;
 
+  /// No description provided for @emptyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'No status yet'**
+  String get emptyStatus;
+
+  /// No description provided for @emptyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date yet'**
+  String get emptyDate;
+
+  /// No description provided for @emptyHoleId.
+  ///
+  /// In en, this message translates to:
+  /// **'No hole ID yet'**
+  String get emptyHoleId;
+
   /// No description provided for @filterSortSection.
   ///
   /// In en, this message translates to:

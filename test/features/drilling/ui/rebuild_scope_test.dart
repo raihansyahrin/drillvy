@@ -376,20 +376,16 @@ void main() {
     );
 
     testWidgets(
-      'updating submitted list preserves Offline tab count widget instance',
+      'updating submitted list preserves the Offline caption count widget instance',
       (tester) async {
         await pumpHome(tester);
         drafts.add([_activity(id: 1, status: RecordStatus.draft)]);
         submitted.add([_activity(id: 2, status: RecordStatus.submitted)]);
         await tester.pumpAndSettle();
 
-        final offlineCountFinder = find.descendant(
-          of: find.byType(TabBar),
-          matching: find.text('1'),
-        );
-        final offlineCountBefore = tester.widget<Text>(
-          offlineCountFinder.first,
-        );
+        // R7-1: the count now lives in the list caption, not in the tab.
+        final offlineCountFinder = find.text('1 Drafts');
+        final offlineCountBefore = tester.widget<Text>(offlineCountFinder);
 
         submitted.add([
           _activity(id: 2, status: RecordStatus.submitted),
@@ -397,11 +393,7 @@ void main() {
         ]);
         await tester.pumpAndSettle();
 
-        final offlineCountAfter = tester.widget<Text>(
-          find
-              .descendant(of: find.byType(TabBar), matching: find.text('1'))
-              .first,
-        );
+        final offlineCountAfter = tester.widget<Text>(offlineCountFinder);
         expect(identical(offlineCountBefore, offlineCountAfter), isTrue);
       },
     );

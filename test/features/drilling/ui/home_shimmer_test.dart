@@ -130,9 +130,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ActivityCardWidget), findsOneWidget);
+        // R7-1: the count sits in the list caption, the tabs have none.
+        expect(find.text('1 Draf'), findsOneWidget);
         expect(
           find.descendant(of: find.byType(TabBar), matching: find.text('1')),
-          findsNWidgets(2),
+          findsNothing,
         );
 
         handle.dispose();

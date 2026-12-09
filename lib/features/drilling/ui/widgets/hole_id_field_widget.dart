@@ -26,12 +26,14 @@ class HoleIdFieldWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final underline = UnderlineInputBorder(
-      borderSide: BorderSide(color: tokens.primary, width: 2),
+    // R7-11: full outline. Neutral when idle, orange only while focused.
+    OutlineInputBorder outline(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppTokens.radius12),
+      borderSide: BorderSide(color: color, width: width),
     );
-    final errorUnderline = UnderlineInputBorder(
-      borderSide: BorderSide(color: tokens.danger, width: 2),
-    );
+    final idle = outline(tokens.border, 1);
+    final focused = outline(tokens.primary, 2);
+    final error = outline(tokens.danger, 2);
 
     return AppCard(
       borderRadius: AppTokens.radius28,
@@ -64,12 +66,15 @@ class HoleIdFieldWidget extends StatelessWidget {
               ),
               errorText: errorText,
               errorStyle: TextStyle(fontSize: 14, color: tokens.danger),
-              contentPadding: const EdgeInsets.only(bottom: AppTokens.space8),
-              border: underline,
-              enabledBorder: underline,
-              focusedBorder: underline,
-              errorBorder: errorUnderline,
-              focusedErrorBorder: errorUnderline,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16,
+                vertical: AppTokens.space12,
+              ),
+              border: idle,
+              enabledBorder: idle,
+              focusedBorder: focused,
+              errorBorder: error,
+              focusedErrorBorder: error,
             ),
             buildCounter:
                 (

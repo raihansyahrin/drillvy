@@ -476,6 +476,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptySensor => 'Not captured yet';
 
   @override
+  String get emptyStatus => 'No status yet';
+
+  @override
+  String get emptyDate => 'No date yet';
+
+  @override
+  String get emptyHoleId => 'No hole ID yet';
+
+  @override
   String get filterSortSection => 'Sort';
 
   @override

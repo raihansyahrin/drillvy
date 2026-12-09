@@ -304,7 +304,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     verify(() => repo.deleteDraft(1)).called(1);
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byKey(const Key('app_snackbar')), findsOneWidget);
     expect(find.text(l10n(tester).deleted), findsOneWidget);
     expect(find.text(l10n(tester).undo), findsOneWidget);
 
@@ -443,7 +443,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final captionLeft = tester
-          .getTopLeft(find.text(l10n(tester).listCaptionDraft))
+          .getTopLeft(find.textContaining(l10n(tester).listCaptionDraft))
           .dx;
       expect(
         tester.getTopLeft(find.byType(OfflineNoticeWidget)).dx,
@@ -455,7 +455,11 @@ void main() {
       expect(
         tester.getTopLeft(find.byType(OfflineNoticeWidget)).dx,
         lessThan(
-          tester.getTopLeft(find.text(l10n(tester).listCaptionSubmitted)).dx,
+          tester
+              .getTopLeft(
+                find.textContaining(l10n(tester).listCaptionSubmitted),
+              )
+              .dx,
         ),
       );
     });

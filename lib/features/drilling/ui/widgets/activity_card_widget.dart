@@ -69,17 +69,24 @@ class ActivityCardWidget extends StatelessWidget {
                             height: 1.2,
                           ),
                         ),
-                        // Line 2: the full date on its own line, never cut.
+                        // Line 2: the full date, always one row. It shrinks
+                        // to fit when a long status pill takes the width.
                         if (activity.activityDate != null) ...[
                           const SizedBox(height: AppTokens.space4),
-                          Text(
-                            AppDateFormat.date(
-                              activity.activityDate!,
-                              l10n.localeName,
-                            ),
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: tokens.textSecondary,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              AppDateFormat.date(
+                                activity.activityDate!,
+                                l10n.localeName,
+                              ),
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: tokens.textSecondary,
+                              ),
                             ),
                           ),
                         ],

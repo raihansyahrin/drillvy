@@ -91,39 +91,43 @@ class ReadOnlyDetailBody extends StatelessWidget {
             children: [
               AppSectionLabel(l10n.fieldDate),
               const SizedBox(height: AppTokens.space4),
-              Text(
-                draft.activityDate == null
-                    ? '–'
-                    : AppDateFormat.date(draft.activityDate!, l10n.localeName),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: tokens.textPrimary,
+              if (draft.activityDate == null)
+                EmptyStateRow(icon: AppIcons.calendar, text: l10n.emptyDate)
+              else
+                Text(
+                  AppDateFormat.date(draft.activityDate!, l10n.localeName),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: tokens.textPrimary,
+                  ),
                 ),
-              ),
               Divider(color: tokens.hairline, height: AppTokens.space24),
               AppSectionLabel(l10n.fieldHoleId),
               const SizedBox(height: AppTokens.space4),
-              Text(
-                draft.holeId,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: tokens.textPrimary,
+              if (draft.holeId.isEmpty)
+                EmptyStateRow(icon: AppIcons.infoCircle, text: l10n.emptyHoleId)
+              else
+                Text(
+                  draft.holeId,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: tokens.textPrimary,
+                  ),
                 ),
-              ),
               Divider(color: tokens.hairline, height: AppTokens.space24),
               AppSectionLabel(l10n.fieldStatus),
               const SizedBox(height: AppTokens.space8),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppTokens.space8,
-                runSpacing: AppTokens.space4,
-                children: [
-                  if (workStatus != null)
-                    WorkStatusPillWidget(status: workStatus),
-                ],
-              ),
+              if (workStatus == null)
+                EmptyStateRow(icon: AppIcons.check, text: l10n.emptyStatus)
+              else
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppTokens.space8,
+                  runSpacing: AppTokens.space4,
+                  children: [WorkStatusPillWidget(status: workStatus)],
+                ),
             ],
           ),
         ),

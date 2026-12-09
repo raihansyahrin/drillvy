@@ -208,54 +208,45 @@ void main() {
   });
 
   group('S3 Underline tabs and FAB', () {
-    testWidgets(
-      'uses underline orange indicator and separate count Text widgets',
-      (tester) async {
-        await pumpHome(
-          tester,
-          locale: const Locale('en'),
-          theme: AppTheme.dark(),
-        );
-        drafts.add([
-          draftA,
-          _activity(id: 2, status: RecordStatus.draft),
-          _activity(id: 4, status: RecordStatus.draft),
-        ]);
-        submitted.add([sent, _activity(id: 5, status: RecordStatus.submitted)]);
-        await tester.pumpAndSettle();
+    testWidgets('uses underline orange indicator and no count in the tabs', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        locale: const Locale('en'),
+        theme: AppTheme.dark(),
+      );
+      drafts.add([
+        draftA,
+        _activity(id: 2, status: RecordStatus.draft),
+        _activity(id: 4, status: RecordStatus.draft),
+      ]);
+      submitted.add([sent, _activity(id: 5, status: RecordStatus.submitted)]);
+      await tester.pumpAndSettle();
 
-        final tabBarFinder = find.byType(TabBar);
-        expect(tabBarFinder, findsOneWidget);
-        final tabBar = tester.widget<TabBar>(tabBarFinder);
-        expect(tabBar.indicator, isA<UnderlineTabIndicator>());
-        final underline = tabBar.indicator! as UnderlineTabIndicator;
-        expect(underline.borderSide.color, AppTokens.dark.primary);
-        expect(underline.borderSide.width, 3);
+      final tabBarFinder = find.byType(TabBar);
+      expect(tabBarFinder, findsOneWidget);
+      final tabBar = tester.widget<TabBar>(tabBarFinder);
+      expect(tabBar.indicator, isA<UnderlineTabIndicator>());
+      final underline = tabBar.indicator! as UnderlineTabIndicator;
+      expect(underline.borderSide.color, AppTokens.dark.primary);
+      expect(underline.borderSide.width, 3);
 
-        expect(
-          find.descendant(of: tabBarFinder, matching: find.text('Offline')),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(of: tabBarFinder, matching: find.text('Online')),
-          findsOneWidget,
-        );
-        final draftCount = find.descendant(
-          of: tabBarFinder,
-          matching: find.text('3'),
-        );
-        final sentCount = find.descendant(
-          of: tabBarFinder,
-          matching: find.text('2'),
-        );
-        expect(draftCount, findsOneWidget);
-        expect(sentCount, findsOneWidget);
-        expect(
-          tester.widget<Text>(draftCount).style?.fontWeight,
-          FontWeight.w500,
-        );
-      },
-    );
+      expect(
+        find.descendant(of: tabBarFinder, matching: find.text('Offline')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: tabBarFinder, matching: find.text('Online')),
+        findsOneWidget,
+      );
+      // R7-1: counts moved from the tabs into the list caption.
+      expect(
+        find.descendant(of: tabBarFinder, matching: find.text('3')),
+        findsNothing,
+      );
+      expect(find.textContaining('3 Draf'), findsOneWidget);
+    });
 
     testWidgets(
       'FAB is 60 dp orange circle with black plus icon above nav bar',
@@ -324,7 +315,7 @@ void main() {
           find.descendant(of: draftCard, matching: find.text('DRAF')),
           findsNothing,
         );
-        expect(find.text('Draf'), findsOneWidget);
+        expect(find.textContaining('Draf'), findsOneWidget);
 
         expect(find.text('Accel'), findsNothing);
         expect(find.text('Gyro'), findsNothing);
@@ -347,7 +338,7 @@ void main() {
           find.descendant(of: sentCard, matching: find.text('TERKIRIM')),
           findsNothing,
         );
-        expect(find.text('Terkirim'), findsOneWidget);
+        expect(find.textContaining('Terkirim'), findsOneWidget);
         expect(find.byType(DeleteDraftButtonWidget), findsNothing);
       },
     );

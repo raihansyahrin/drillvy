@@ -761,7 +761,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         verify(() => repo.deleteDraft(7)).called(1);
-        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.byKey(const Key('app_snackbar')), findsOneWidget);
         expect(find.text('Urungkan'), findsOneWidget);
 
         handle.dispose();
@@ -818,7 +818,7 @@ void main() {
 
         expect(find.byType(Image), findsNothing);
         expect(find.text('Ambil foto'), findsOneWidget);
-        expect(find.byType(SnackBar), findsNothing);
+        expect(find.byKey(const Key('app_snackbar')), findsNothing);
         expect(find.text('Urungkan'), findsNothing);
       },
     );

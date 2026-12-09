@@ -159,11 +159,11 @@ void main() {
     expect(pillBoxRect.left, closeTo(360 - filterBoxRect.right, 1));
 
     // Caption (Draf) is left-aligned inside the pill, not centred on screen.
-    final caption = tester.getCenter(find.text('Draf'));
+    final caption = tester.getCenter(find.textContaining('Draf'));
     expect(caption.dx, lessThan(180));
 
     // Tapping the caption text opens the info sheet.
-    await tester.tap(find.text('Draf'));
+    await tester.tap(find.textContaining('Draf'));
     await tester.pumpAndSettle();
     expect(find.byType(AppBottomSheet), findsOneWidget);
   });

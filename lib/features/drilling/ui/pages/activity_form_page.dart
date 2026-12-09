@@ -176,7 +176,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     if (confirmed != true || !mounted) return;
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final messenger = ScaffoldMessenger.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     final removed = await _cubit.deleteDraft();
     if (!removed || !mounted) return;
     _workspaceCubit?.clearSelection();
@@ -184,8 +184,8 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     _announce('${l10n.deleted}. ${l10n.undo}');
     // Always land on the Home list, also when the detail was pushed.
     context.go('/?tab=offline');
-    AppSnackbar.showWithMessenger(
-      messenger,
+    AppSnackbar.showWithOverlay(
+      overlay,
       tokens: tokens,
       message: l10n.deleted,
       actionLabel: l10n.undo,

@@ -57,11 +57,16 @@ void main() {
       final date = AppDateFormat.date(now, 'en');
       final dateFinder = find.text(date);
       expect(dateFinder, findsOneWidget);
-      // Never truncated (the test font is wider than the real one, so the
-      // line may wrap, but it is not cut).
+      // R7-4: the date is always one row. It scales down instead of wrapping
+      // or being cut.
       final dateText = tester.widget<Text>(dateFinder);
-      expect(dateText.maxLines, isNull);
+      expect(dateText.maxLines, 1);
+      expect(dateText.softWrap, isFalse);
       expect(dateText.overflow, isNot(TextOverflow.ellipsis));
+      expect(
+        find.ancestor(of: dateFinder, matching: find.byType(FittedBox)),
+        findsOneWidget,
+      );
       final pill = find.text('Incomplete');
       expect(pill, findsOneWidget);
       final text = tester.widget<Text>(pill);

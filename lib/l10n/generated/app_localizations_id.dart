@@ -475,13 +475,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get emptySensor => 'Belum diambil';
 
   @override
+  String get emptyStatus => 'Belum ada status';
+
+  @override
+  String get emptyDate => 'Belum ada tanggal';
+
+  @override
+  String get emptyHoleId => 'Belum ada ID lubang';
+
+  @override
   String get filterSortSection => 'Urutkan';
 
   @override
-  String get sortCompleteFirst => 'Selesai dulu';
+  String get sortCompleteFirst => 'Selesai';
 
   @override
-  String get sortNotCompleteFirst => 'Belum selesai dulu';
+  String get sortNotCompleteFirst => 'Belum selesai';
 
   @override
   String get sortNewest => 'Terbaru';

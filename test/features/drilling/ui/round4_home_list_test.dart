@@ -213,14 +213,14 @@ void main() {
     submitted.add([sent]);
     await tester.pumpAndSettle();
 
-    expect(find.text('Draf'), findsOneWidget);
+    expect(find.textContaining('Draf'), findsOneWidget);
     expect(find.textContaining('baca'), findsNothing);
     expect(find.textContaining('Draf ·'), findsNothing);
     expect(find.textContaining('Draf (2)'), findsNothing);
 
     await tester.tap(find.text(l10n(tester).tabOnline));
     await tester.pumpAndSettle();
-    expect(find.text('Terkirim'), findsOneWidget);
+    expect(find.textContaining('Terkirim'), findsOneWidget);
     expect(find.textContaining('Terkirim ·'), findsNothing);
     expect(find.textContaining('baca'), findsNothing);
   });
@@ -238,7 +238,7 @@ void main() {
     expect(tester.getSize(filter).width, greaterThanOrEqualTo(56));
     expect(
       tester.getCenter(filter).dx,
-      greaterThan(tester.getCenter(find.text('Draf')).dx),
+      greaterThan(tester.getCenter(find.textContaining('Draf')).dx),
     );
   });
 
@@ -259,9 +259,12 @@ void main() {
     final text = l10n(tester);
     // "Semua" appears once per section (status and date), so it is two chips.
     expect(inSheet(find.text(text.filterAll)), findsNWidgets(2));
+    // R7-2: the sort labels lost "dulu", so in Indonesian the two status
+    // chips share their words with the two sort options.
+    for (final chip in [text.statusComplete, text.statusNotComplete]) {
+      expect(inSheet(find.text(chip)), findsWidgets, reason: chip);
+    }
     for (final chip in [
-      text.statusComplete,
-      text.statusNotComplete,
       text.filterToday,
       text.filterLast7,
       text.filterLast30,
@@ -341,7 +344,7 @@ void main() {
     expect(find.text('Reset filter'), findsOneWidget);
   });
 
-  testWidgets('tab counts keep showing unfiltered totals', (tester) async {
+  testWidgets('caption count keeps showing unfiltered totals', (tester) async {
     await pumpHome(tester);
     drafts.add([draftNow, draftNotComplete]);
     submitted.add([sent]);
@@ -351,13 +354,9 @@ void main() {
     await tester.tap(inSheet(find.text(l10n(tester).statusNotComplete)));
     await tester.tap(inSheet(find.text(l10n(tester).filterApply)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n(tester).tabOnline));
-    await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(of: find.byType(TabBar), matching: find.text('2')),
-      findsOneWidget,
-    );
+    // R7-1: the unfiltered total sits in the caption next to the info icon.
+    expect(find.text('2 ${l10n(tester).listCaptionDraft}'), findsOneWidget);
   });
 
   testWidgets('info button sits left of the caption on Offline and Online', (
@@ -372,14 +371,14 @@ void main() {
     expect(info, findsOneWidget);
     expect(
       tester.getCenter(info).dx,
-      lessThan(tester.getCenter(find.text('Draf')).dx),
+      lessThan(tester.getCenter(find.textContaining('Draf')).dx),
     );
 
     await tester.tap(find.text(l10n(tester).tabOnline));
     await tester.pumpAndSettle();
     expect(
       tester.getCenter(find.bySemanticsLabel(l10n(tester).infoButtonLabel)).dx,
-      lessThan(tester.getCenter(find.text('Terkirim')).dx),
+      lessThan(tester.getCenter(find.textContaining('Terkirim')).dx),
     );
   });
 

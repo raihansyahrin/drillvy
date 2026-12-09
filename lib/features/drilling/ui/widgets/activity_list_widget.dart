@@ -118,9 +118,8 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
               SliverToBoxAdapter(
                 child: _ListHeader(
                   submitted: widget.status == RecordStatus.submitted,
-                  caption: widget.status == RecordStatus.draft
-                      ? l10n.listCaptionDraft
-                      : l10n.listCaptionSubmitted,
+                  caption:
+                      '${state.items.length} ${widget.status == RecordStatus.draft ? l10n.listCaptionDraft : l10n.listCaptionSubmitted}',
                   filter: state.filter,
                 ),
               ),

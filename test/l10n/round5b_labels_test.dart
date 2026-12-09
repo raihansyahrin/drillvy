@@ -14,8 +14,8 @@ void main() {
     expect(id.statusNotComplete, 'Belum Selesai');
     expect(en.sortCompleteFirst, 'Complete first');
     expect(en.sortNotCompleteFirst, 'Incomplete first');
-    expect(id.sortCompleteFirst, 'Selesai dulu');
-    expect(id.sortNotCompleteFirst, 'Belum selesai dulu');
+    expect(id.sortCompleteFirst, 'Selesai');
+    expect(id.sortNotCompleteFirst, 'Belum selesai');
   });
 
   test('guard: no Indonesian " dulu" in the English file', () {

@@ -357,11 +357,11 @@ void main() {
       tester,
     ) async {
       await showCards(tester);
-      expect(find.text('Drafts'), findsOneWidget);
+      expect(find.textContaining('Drafts'), findsOneWidget);
       await openOnline(tester);
-      expect(find.text('Submitted'), findsOneWidget);
+      expect(find.textContaining('Submitted'), findsOneWidget);
       // captions sit under the tabs, above the first card
-      final capTop = tester.getTopLeft(find.text('Submitted')).dy;
+      final capTop = tester.getTopLeft(find.textContaining('Submitted')).dy;
       expect(
         capTop,
         greaterThan(tester.getBottomLeft(find.byType(TabBar)).dy - 1),
@@ -374,9 +374,9 @@ void main() {
       drafts.add([draftA, draftB]);
       submitted.add([sent]);
       await tester.pumpAndSettle();
-      expect(find.text('Draf'), findsOneWidget);
+      expect(find.textContaining('Draf'), findsOneWidget);
       await openOnline(tester);
-      expect(find.text('Terkirim'), findsOneWidget);
+      expect(find.textContaining('Terkirim'), findsOneWidget);
     });
 
     testWidgets('while loading it shows a skeleton, never a count of 0', (

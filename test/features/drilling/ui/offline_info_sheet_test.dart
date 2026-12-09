@@ -139,7 +139,7 @@ void main() {
         expect(infoIcon, findsOneWidget);
         expect(
           tester.getCenter(infoIcon).dx,
-          lessThan(tester.getTopLeft(find.text('Draf')).dx),
+          lessThan(tester.getTopLeft(find.textContaining('Draf')).dx),
         );
 
         // >= 56 dp tap area around the 40 dp filled box (round 5 item 7).
