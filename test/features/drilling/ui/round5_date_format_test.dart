@@ -9,8 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-// Round 5 item 6: the detail screen shows the same date string as the card.
-// Law: card and detail both use AppDateFormat.date; time stays Hm.
+// Law: card uses AppDateFormat.date. Detail uses the longest form that fits.
 
 void main() {
   final date = DateTime(2026, 12, 9);
@@ -70,9 +69,16 @@ void main() {
       ),
     );
 
+    // Owner decision (detail): one-line long form, see formatDetailDate.
     final detail = find.descendant(
       of: find.byType(ReadOnlyDetailBody),
-      matching: find.text(expected),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            RegExp(
+              r'^(Wednesday, 9 December|Wednesday, 9 Dec|Wed, 9 Dec) 2026$',
+            ).hasMatch(w.data ?? ''),
+      ),
     );
     final card = find.descendant(
       of: find.byType(ActivityCardWidget),
@@ -80,6 +86,12 @@ void main() {
     );
     expect(card, findsOneWidget);
     expect(detail, findsWidgets);
-    expect(find.textContaining('December'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(ActivityCardWidget),
+        matching: find.textContaining('December'),
+      ),
+      findsNothing,
+    );
   });
 }

@@ -108,13 +108,23 @@ class FormBody extends StatelessWidget {
   }
 
   Widget _readOnlyDetail(bool wide) {
-    return BlocSelector<
-      ActivityFormCubit,
-      ActivityFormState,
-      ActivityDraftModel
-    >(
-      selector: (state) => state.draft,
-      builder: (context, draft) => ReadOnlyDetailBody(draft: draft, wide: wide),
+    // Detail uses a 24 dp side gutter: the scroll view gives 20 dp, plus 4 here.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
+      child:
+          BlocSelector<
+            ActivityFormCubit,
+            ActivityFormState,
+            ({ActivityDraftModel draft, DateTime? submittedAt})
+          >(
+            selector: (state) =>
+                (draft: state.draft, submittedAt: state.submittedAt),
+            builder: (context, detail) => ReadOnlyDetailBody(
+              draft: detail.draft,
+              submittedAt: detail.submittedAt,
+              wide: wide,
+            ),
+          ),
     );
   }
 

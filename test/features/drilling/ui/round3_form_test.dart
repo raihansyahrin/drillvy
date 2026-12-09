@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drillvy/core/constants/app_limits.dart';
 import 'package:drillvy/core/utils/app_date_format.dart';
@@ -19,10 +20,12 @@ import 'package:drillvy/features/drilling/ui/widgets/work_status_dropdown_widget
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
 // Round 3 tests: D1 (duplicate notice), D2 (app bar per mode),
@@ -103,11 +106,17 @@ void main() {
     sensors = _MockSensorService();
     images = _MockImageService();
     stubDuplicate(null);
-    when(() => repo.getById(7)).thenAnswer((_) async => DataSuccess(makeActivity()));
+    when(
+      () => repo.getById(7),
+    ).thenAnswer((_) async => DataSuccess(makeActivity()));
     when(() => repo.getById(99)).thenAnswer((_) async => DataSuccess(twin));
     when(() => repo.latestHoleId()).thenAnswer((_) async => null);
-    when(() => repo.saveDraft(any())).thenAnswer((_) async => const DataSuccess(7));
-    when(() => repo.submit(any())).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.saveDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.submit(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
     when(() => images.delete(any())).thenAnswer((_) async {});
     when(() => sensors.isUnsteady(any(), any())).thenReturn(false);
     when(() => sensors.tilt(any())).thenReturn((pitchDeg: 1.2, rollDeg: 3.4));
@@ -131,7 +140,9 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final target = recordId == null ? '/activity/new' : '/activity/$recordId/edit';
+    final target = recordId == null
+        ? '/activity/new'
+        : '/activity/$recordId/edit';
     final router = GoRouter(
       initialLocation: pushed ? '/' : target,
       routes: [
@@ -194,9 +205,8 @@ void main() {
   Finder inAppBar(Finder f) =>
       find.descendant(of: find.byType(AppBar), matching: f);
 
-  Finder appIcon(AppIcons icon) => find.byWidgetPredicate(
-    (w) => w is AppIcon && w.icon == icon,
-  );
+  Finder appIcon(AppIcons icon) =>
+      find.byWidgetPredicate((w) => w is AppIcon && w.icon == icon);
 
   Future<void> chooseNotComplete(WidgetTester tester) async {
     await tester.tap(find.byType(WorkStatusDropdownWidget));
@@ -270,27 +280,35 @@ void main() {
       );
     });
 
-    test('changing the date to collide sets the notice, other edits do not', () {
-      fakeAsync((async) {
-        stubDuplicate(twin);
-        final cubit = ActivityFormCubit(repo, sensors, images, clock: () => now);
-        unawaited(cubit.load(7));
-        async.flushMicrotasks();
+    test(
+      'changing the date to collide sets the notice, other edits do not',
+      () {
+        fakeAsync((async) {
+          stubDuplicate(twin);
+          final cubit = ActivityFormCubit(
+            repo,
+            sensors,
+            images,
+            clock: () => now,
+          );
+          unawaited(cubit.load(7));
+          async.flushMicrotasks();
 
-        cubit.setWorkStatus(WorkStatus.notComplete);
-        async.elapse(AppLimits.autosaveDebounce);
-        async.flushMicrotasks();
-        expect(cubit.state.duplicateNotice, isNull);
+          cubit.setWorkStatus(WorkStatus.notComplete);
+          async.elapse(AppLimits.autosaveDebounce);
+          async.flushMicrotasks();
+          expect(cubit.state.duplicateNotice, isNull);
 
-        cubit.setDate(today.subtract(const Duration(days: 1)));
-        async.elapse(AppLimits.autosaveDebounce);
-        async.flushMicrotasks();
-        expect(cubit.state.duplicateNotice, equals(twin));
+          cubit.setDate(today.subtract(const Duration(days: 1)));
+          async.elapse(AppLimits.autosaveDebounce);
+          async.flushMicrotasks();
+          expect(cubit.state.duplicateNotice, equals(twin));
 
-        unawaited(cubit.close());
-        async.flushMicrotasks();
-      });
-    });
+          unawaited(cubit.close());
+          async.flushMicrotasks();
+        });
+      },
+    );
   });
 
   group('D2 app bar per mode', () {
@@ -364,7 +382,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpForm(tester, recordId: 7);
 
-      expect(find.textContaining(en.readOnlyChip), findsNothing);
+      expect(readOnlyText(), findsNothing);
       expect(find.text(en.readOnlySubmitted), findsNothing);
       expect(inAppBar(appIcon(AppIcons.infoCircle)), findsOneWidget);
 
@@ -376,7 +394,7 @@ void main() {
       expect(
         find.descendant(
           of: sheet,
-          matching: find.textContaining(en.readOnlyChip),
+          matching: find.text(en.submittedAtLine('Wed, 9 Dec 2026, 10:42')),
         ),
         findsOneWidget,
       );
@@ -388,6 +406,92 @@ void main() {
         findsOneWidget,
       );
       handle.dispose();
+    });
+
+    testWidgets('info sheet shows Submitted and the fixed time in en', (
+      tester,
+    ) async {
+      await pumpForm(tester, recordId: 7);
+      await tester.tap(inAppBar(appIcon(AppIcons.infoCircle)));
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(AppBottomSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text(en.badgeSubmitted)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text('Submitted Wed, 9 Dec 2026, 10:42'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text(en.readOnlySubmitted)),
+        findsOneWidget,
+      );
+      expect(readOnlyText(), findsNothing);
+    });
+
+    testWidgets('info sheet shows Terkirim and the 24h time in id', (
+      tester,
+    ) async {
+      await pumpForm(tester, recordId: 7, locale: const Locale('id'));
+      await tester.tap(inAppBar(appIcon(AppIcons.infoCircle)));
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(AppBottomSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text(id.badgeSubmitted)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text('Terkirim Rab, 9 Des 2026, 10.42'),
+        ),
+        findsOneWidget,
+      );
+      expect(readOnlyText(), findsNothing);
+    });
+
+    testWidgets('lock is a decorative status mark: tap opens no sheet', (
+      tester,
+    ) async {
+      await pumpForm(tester, recordId: 7);
+      final lock = appIcon(AppIcons.lock);
+      expect(lock, findsOneWidget);
+      await tester.tap(lock);
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBottomSheet), findsNothing);
+    });
+
+    testWidgets('date shows the long one-line form on a 411 dp screen', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(411, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      // Real font metrics: the test default (Ahem) is too wide to fit.
+      await tester.runAsync(() async {
+        final loader = FontLoader('PlusJakartaSans');
+        for (final file in [
+          'assets/fonts/PlusJakartaSans-Regular.ttf',
+          'assets/fonts/PlusJakartaSans-Medium.ttf',
+        ]) {
+          final bytes = await File(file).readAsBytes();
+          loader.addFont(Future.value(ByteData.sublistView(bytes)));
+        }
+        await loader.load();
+      });
+      await pumpForm(tester, recordId: 7);
+
+      expect(
+        find.text(DateFormat('EEEE, d MMMM y', 'en').format(today)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('fields are static rows with no input boxes or buttons', (
@@ -487,7 +591,9 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('tap animates to the end then the button hides', (tester) async {
+    testWidgets('tap animates to the end then the button hides', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await pumpForm(tester, size: small);
 
@@ -523,7 +629,9 @@ void main() {
 
       await tester.drag(
         find
-            .byWidgetPredicate((w) => w is Scrollable && w.axis == Axis.vertical)
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axis == Axis.vertical,
+            )
             .first,
         const Offset(0, -4000),
       );
@@ -554,3 +662,13 @@ void main() {
     });
   });
 }
+
+/// Any visible text that still says read-only (en or id).
+Finder readOnlyText() => find.byWidgetPredicate(
+  (w) =>
+      w is Text &&
+      RegExp(
+        r'read[- ]only|baca[- ]saja',
+        caseSensitive: false,
+      ).hasMatch(w.data ?? ''),
+);

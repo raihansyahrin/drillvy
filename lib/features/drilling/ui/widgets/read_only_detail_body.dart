@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/detail_date_format.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/models/activity_draft_model.dart';
@@ -11,14 +12,6 @@ import 'photo_picker_widget.dart';
 import 'sensor_capture_widget.dart';
 import 'work_status_pill_widget.dart';
 
-String formatSubmittedText(AppLocalizations l10n, DateTime? ts) {
-  if (ts == null) return l10n.readOnlyChip;
-  final t = DateFormat.Hm(l10n.localeName).format(ts);
-  return l10n.readOnlyChipWithTime(
-    '${AppDateFormat.date(ts, l10n.localeName)} $t',
-  );
-}
-
 /// Metadata of a submitted record, opened from the detail AppBar info button.
 Future<void> showSubmittedInfoSheet(
   BuildContext context,
@@ -26,36 +19,28 @@ Future<void> showSubmittedInfoSheet(
 ) {
   final l10n = AppLocalizations.of(context);
   final tokens = context.tokens;
+  final time = DateFormat.Hm(l10n.localeName).format(submittedAt);
+  final when = '${AppDateFormat.date(submittedAt, l10n.localeName)}, $time';
   return showAppSheet<void>(
     context: context,
     builder: (sheetContext) => AppBottomSheet(
-      title: l10n.infoButtonLabel,
+      title: l10n.badgeSubmitted,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            readOnly: true,
-            child: Row(
-              children: [
-                AppIcon(
-                  AppIcons.lock,
-                  size: AppTokens.icon16,
-                  color: tokens.textSecondary,
-                ),
-                const SizedBox(width: AppTokens.space8),
-                Expanded(
-                  child: Text(
-                    formatSubmittedText(l10n, submittedAt),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: tokens.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
+          Text(
+            l10n.submittedAtLine(when),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: tokens.textPrimary,
             ),
+          ),
+          const SizedBox(height: AppTokens.space8),
+          Text(
+            l10n.readOnlySubmitted,
+            style: TextStyle(fontSize: 15, color: tokens.textSecondary),
           ),
           const SizedBox(height: AppTokens.space20),
           AppButton(
@@ -70,9 +55,17 @@ Future<void> showSubmittedInfoSheet(
 }
 
 class ReadOnlyDetailBody extends StatelessWidget {
-  const ReadOnlyDetailBody({required this.draft, this.wide = false, super.key});
+  const ReadOnlyDetailBody({
+    required this.draft,
+    this.submittedAt,
+    this.wide = false,
+    super.key,
+  });
 
   final ActivityDraftModel draft;
+
+  /// Set once the record was submitted; shows the lock next to the status.
+  final DateTime? submittedAt;
   final bool wide;
 
   @override
@@ -94,8 +87,8 @@ class ReadOnlyDetailBody extends StatelessWidget {
           if (draft.activityDate == null)
             EmptyStateRow(icon: AppIcons.calendar, text: l10n.emptyDate)
           else
-            Text(
-              AppDateFormat.date(draft.activityDate!, l10n.localeName),
+            DetailDateText(
+              date: draft.activityDate!,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
@@ -126,7 +119,19 @@ class ReadOnlyDetailBody extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: AppTokens.space8,
               runSpacing: AppTokens.space4,
-              children: [WorkStatusPillWidget(status: workStatus)],
+              children: [
+                WorkStatusPillWidget(status: workStatus),
+                // Decorative lock: marks the record as locked. Not a button.
+                if (submittedAt != null)
+                  Semantics(
+                    label: l10n.badgeSubmitted,
+                    child: AppIcon(
+                      AppIcons.lock,
+                      size: AppTokens.icon16,
+                      color: tokens.textSecondary,
+                    ),
+                  ),
+              ],
             ),
         ],
       ),

@@ -773,7 +773,17 @@ void main() {
     ) async {
       await pumpForm(tester, id: 7);
 
-      expect(find.textContaining(en.readOnlyChip), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              RegExp(
+                r'read[- ]only',
+                caseSensitive: false,
+              ).hasMatch(w.data ?? ''),
+        ),
+        findsNothing,
+      );
       expect(find.byType(TextField), findsNothing);
       expect(find.text('DH-001'), findsOneWidget);
       expect(find.textContaining('9.800'), findsOneWidget);
