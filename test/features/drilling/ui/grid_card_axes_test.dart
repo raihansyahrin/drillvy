@@ -12,12 +12,13 @@ final _now = DateTime(2026, 12, 8, 10, 30);
 DrillingActivityModel _activity({
   SensorReadingModel? accelerometer,
   SensorReadingModel? gyroscope,
+  WorkStatus? workStatus = WorkStatus.complete,
 }) => DrillingActivityModel(
   id: 1,
   uuid: 'uuid-1',
   holeId: 'DH-1',
   activityDate: DateTime(2026, 12, 8),
-  workStatus: WorkStatus.complete,
+  workStatus: workStatus,
   photoPath: null,
   accelerometer: accelerometer,
   gyroscope: gyroscope,
@@ -29,6 +30,10 @@ DrillingActivityModel _activity({
 
 SensorReadingModel _reading(double x, double y, double z) =>
     SensorReadingModel(x: x, y: y, z: z, stdDev: 0, capturedAt: _now);
+
+bool _inside(Rect outer, Rect inner) =>
+    outer.inflate(0.5).contains(inner.topLeft) &&
+    outer.inflate(0.5).contains(inner.bottomRight);
 
 Future<void> _pumpCard(
   WidgetTester tester,
@@ -158,6 +163,13 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('DH-1'), findsOneWidget);
+    expect(
+      _inside(
+        tester.getRect(find.byKey(const ValueKey('grid-photo'))),
+        tester.getRect(find.byKey(const ValueKey('grid-status-pill'))),
+      ),
+      isTrue,
+    );
   });
 
   testWidgets('status keeps its accessible label', (tester) async {
@@ -169,6 +181,90 @@ void main() {
         matching: find.bySemanticsLabel(RegExp(en.statusComplete)),
       ),
       findsWidgets,
+    );
+  });
+
+  testWidgets('status pill sits inside the photo with the right text', (
+    tester,
+  ) async {
+    final photo = find.byKey(const ValueKey('grid-photo'));
+    final pill = find.byKey(const ValueKey('grid-status-pill'));
+
+    await _pumpCard(tester, _activity());
+    expect(pill, findsOneWidget);
+    expect(
+      find.descendant(of: pill, matching: find.text(en.statusComplete)),
+      findsOneWidget,
+    );
+    expect(_inside(tester.getRect(photo), tester.getRect(pill)), isTrue);
+
+    await _pumpCard(tester, _activity(workStatus: WorkStatus.notComplete));
+    expect(
+      find.descendant(of: pill, matching: find.text(en.statusNotComplete)),
+      findsOneWidget,
+    );
+    expect(_inside(tester.getRect(photo), tester.getRect(pill)), isTrue);
+  });
+
+  testWidgets('hole id row has no status dot; the dot is on the photo', (
+    tester,
+  ) async {
+    await _pumpCard(tester, _activity());
+
+    final dot = find.byKey(const ValueKey('grid-status-dot'));
+    expect(dot, findsOneWidget);
+    expect(
+      _inside(
+        tester.getRect(find.byKey(const ValueKey('grid-photo'))),
+        tester.getRect(dot),
+      ),
+      isTrue,
+    );
+    expect(
+      tester.getRect(find.byKey(const ValueKey('grid-hole-id'))).top,
+      greaterThan(
+        tester.getRect(find.byKey(const ValueKey('grid-photo'))).bottom,
+      ),
+    );
+  });
+
+  testWidgets('two 1 dp dividers span the card width', (tester) async {
+    await _pumpCard(
+      tester,
+      _activity(
+        accelerometer: _reading(1, 2, 9.5),
+        gyroscope: _reading(0.5, 0.5, 0.5),
+      ),
+    );
+
+    final dividers = find.descendant(of: card, matching: find.byType(Divider));
+    expect(dividers, findsNWidgets(2));
+    final photoWidth = tester
+        .getSize(find.byKey(const ValueKey('grid-photo')))
+        .width;
+    for (var i = 0; i < 2; i++) {
+      final size = tester.getSize(dividers.at(i));
+      expect(size.height, 1);
+      expect(size.width, closeTo(photoWidth, 0.5));
+    }
+  });
+
+  testWidgets('no-photo placeholder also shows the status overlay', (
+    tester,
+  ) async {
+    await _pumpCard(tester, _activity(workStatus: WorkStatus.notComplete));
+
+    final pill = find.byKey(const ValueKey('grid-status-pill'));
+    expect(
+      find.descendant(of: pill, matching: find.text(en.statusNotComplete)),
+      findsOneWidget,
+    );
+    expect(
+      _inside(
+        tester.getRect(find.byKey(const ValueKey('grid-photo'))),
+        tester.getRect(pill),
+      ),
+      isTrue,
     );
   });
 

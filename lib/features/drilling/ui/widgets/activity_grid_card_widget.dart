@@ -9,8 +9,8 @@ import '../../data/models/drilling_activity_model.dart';
 import '../../data/models/sensor_reading_model.dart';
 import 'photo_picker_widget.dart';
 
-/// Compact card for the two-column grid: photo, hole ID, status and the
-/// last saved sensor readings. Height follows the content.
+/// Compact card for the two-column grid: photo with a status overlay, hole
+/// ID and the last saved sensor readings. Height follows the content.
 class ActivityGridCardWidget extends StatelessWidget {
   const ActivityGridCardWidget({
     required this.activity,
@@ -39,15 +39,29 @@ class ActivityGridCardWidget extends StatelessWidget {
               photoPath: activity.photoPath,
               emptyText: l10n.emptyPhoto,
               tokens: tokens,
+              workStatus: workStatus,
+              statusLabel: workStatus == WorkStatus.complete
+                  ? l10n.statusComplete
+                  : l10n.statusNotComplete,
             ),
             const SizedBox(height: AppTokens.space8),
-            _HoleAndStatus(holeId: activity.holeId, workStatus: workStatus),
-            const SizedBox(height: AppTokens.space8),
+            Text(
+              activity.holeId,
+              key: const ValueKey('grid-hole-id'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: tokens.textPrimary,
+              ),
+            ),
+            const _SectionDivider(),
             _MiniSensor(
               label: l10n.accelerometer,
               reading: activity.accelerometer,
             ),
-            const SizedBox(height: AppTokens.space8),
+            const _SectionDivider(),
             _MiniSensor(label: l10n.gyroscope, reading: activity.gyroscope),
           ],
         ),
@@ -59,106 +73,15 @@ class ActivityGridCardWidget extends StatelessWidget {
 /// Text size of every value and label in the card. Equal on purpose.
 const double _kTextSize = 12;
 
-/// Width (at 1.0 text scale) where the status shows its text, not only a dot.
-const double _kStatusTextMinWidth = 180;
-
-class _HoleAndStatus extends StatelessWidget {
-  const _HoleAndStatus({required this.holeId, required this.workStatus});
-
-  final String holeId;
-  final WorkStatus? workStatus;
+/// Full-width 1 dp hairline with 8 dp above and below.
+class _SectionDivider extends StatelessWidget {
+  const _SectionDivider();
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final status = workStatus;
-    final scale =
-        MediaQuery.textScalerOf(context).scale(_kTextSize) / _kTextSize;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final showStatusText =
-            constraints.maxWidth >= _kStatusTextMinWidth * scale;
-        return Row(
-          children: [
-            Expanded(
-              child: Text(
-                holeId,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: tokens.textPrimary,
-                ),
-              ),
-            ),
-            if (status != null) ...[
-              const SizedBox(width: AppTokens.space8),
-              _StatusIndicator(
-                status: status,
-                label: status == WorkStatus.complete
-                    ? l10n.statusComplete
-                    : l10n.statusNotComplete,
-                showText: showStatusText,
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Small dot in the status colour, with the text only when there is room.
-/// The label stays as the accessible name in both modes.
-class _StatusIndicator extends StatelessWidget {
-  const _StatusIndicator({
-    required this.status,
-    required this.label,
-    required this.showText,
-  });
-
-  final WorkStatus status;
-  final String label;
-  final bool showText;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final color = status == WorkStatus.complete
-        ? tokens.submittedAccent
-        : tokens.draftAccent;
-    final dot = Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-    return Semantics(
-      label: label,
-      child: showText
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                dot,
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: _kTextSize,
-                      fontWeight: FontWeight.w600,
-                      color: color,
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : dot,
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
+    child: Divider(height: 1, thickness: 1, color: context.tokens.hairline),
+  );
 }
 
 class _GridPhoto extends StatelessWidget {
@@ -166,11 +89,15 @@ class _GridPhoto extends StatelessWidget {
     required this.photoPath,
     required this.emptyText,
     required this.tokens,
+    required this.workStatus,
+    required this.statusLabel,
   });
 
   final String? photoPath;
   final String emptyText;
   final AppTokens tokens;
+  final WorkStatus? workStatus;
+  final String statusLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -185,21 +112,95 @@ class _GridPhoto extends StatelessWidget {
       ),
     );
     final path = photoPath;
+    final status = workStatus;
     return AspectRatio(
+      key: const ValueKey('grid-photo'),
       aspectRatio: 4 / 3,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppTokens.radius12),
-        child: path == null
-            ? placeholder
-            : Image.file(
-                File(path),
-                fit: BoxFit.cover,
-                // Grid photos are about 2x a 160 dp column at most.
-                cacheWidth: 320,
-                gaplessPlayback: true,
-                excludeFromSemantics: true,
-                errorBuilder: (_, _, _) => placeholder,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            fit: StackFit.expand,
+            children: [
+              path == null
+                  ? placeholder
+                  : Image.file(
+                      File(path),
+                      fit: BoxFit.cover,
+                      // Grid photos are about 2x a 160 dp column at most.
+                      cacheWidth: 320,
+                      gaplessPlayback: true,
+                      excludeFromSemantics: true,
+                      errorBuilder: (_, _, _) => placeholder,
+                    ),
+              if (status != null)
+                Positioned(
+                  top: AppTokens.space8,
+                  left: AppTokens.space8,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth * 0.8,
+                    ),
+                    child: _StatusPill(status: status, label: statusLabel),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Status overlay on the photo: colour dot and short text on a dark glass.
+/// The label is the accessible name.
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.status, required this.label});
+
+  final WorkStatus status;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final color = status == WorkStatus.complete
+        ? tokens.submittedAccent
+        : tokens.draftAccent;
+    return Semantics(
+      label: label,
+      child: DecoratedBox(
+        key: const ValueKey('grid-status-pill'),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                key: const ValueKey('grid-status-dot'),
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
