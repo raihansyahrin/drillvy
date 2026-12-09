@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -27,6 +28,10 @@ class AppNavBar extends StatelessWidget {
   static const double height = 72;
   static const double bottomMargin = 8;
   static const double horizontalMargin = 16;
+
+  /// Above this width the bar becomes a centered pill (see [pillWidth]).
+  static const double wideWidth = 600;
+  static const double _pillMaxWidth = 480;
 
   static double bottomClearance(BuildContext context) =>
       height + bottomMargin + 16 + MediaQuery.paddingOf(context).bottom;
@@ -109,40 +114,62 @@ class AppNavBar extends StatelessWidget {
       ),
     );
 
+    final bar = RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppTokens.radius28),
+          boxShadow: const [
+            BoxShadow(
+              offset: Offset(0, 8),
+              blurRadius: 24,
+              color: AppColors.glassShadow,
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppTokens.radius28),
+          child: useOpaqueFallback
+              ? barContent
+              : BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: barContent,
+                ),
+        ),
+      ),
+    );
+
+    // Uses the width of the bar's own slot, not the screen: in a two-pane
+    // tablet layout the home page is a narrow pane.
     return SafeArea(
       top: false,
       left: false,
       right: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          horizontalMargin,
-          0,
-          horizontalMargin,
-          bottomMargin,
-        ),
-        child: RepaintBoundary(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppTokens.radius28),
-              boxShadow: const [
-                BoxShadow(
-                  offset: Offset(0, 8),
-                  blurRadius: 24,
-                  color: AppColors.glassShadow,
-                ),
-              ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth > wideWidth;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(
+              horizontalMargin,
+              0,
+              horizontalMargin,
+              bottomMargin,
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppTokens.radius28),
-              child: useOpaqueFallback
-                  ? barContent
-                  : BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                      child: barContent,
-                    ),
-            ),
-          ),
-        ),
+            // Wide: a centered pill of at most 480 dp, 60% of the width. A Row
+            // (not Center) keeps the bar at its own height; Center would fill
+            // the height the Scaffold gives and push the FAB off screen.
+            child: wide
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: math.min(_pillMaxWidth, box.maxWidth * 0.6),
+                        child: bar,
+                      ),
+                    ],
+                  )
+                : bar,
+          );
+        },
       ),
     );
   }

@@ -42,6 +42,12 @@ class ActivityListWidget extends StatefulWidget {
 class _ActivityListWidgetState extends State<ActivityListWidget> {
   final ScrollController _scrollController = ScrollController();
 
+  // FAB placement: it stays at bottom-right, above the pill row (Scaffold
+  // endFloat), so it never sits in the nav row. In wide layouts the list
+  // keeps this right padding so cards do not run under the FAB (60 dp + 16
+  // dp margin + gap). Bottom padding already clears the pill.
+  static const double _wideRightReserve = 96;
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -79,118 +85,139 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
     final inNestedScroll =
         context.findAncestorWidgetOfExactType<NestedScrollView>() != null;
 
-    return BlocBuilder<ActivityListCubit, ActivityListState>(
-      builder: (context, state) => switch (state.status) {
-        ActivityListStatus.initial || ActivityListStatus.loading => Column(
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppTokens.space20,
-                AppTokens.space16,
-                AppTokens.space20,
-                0,
-              ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AppSkeleton(
-                  width: 140,
-                  height: 12,
-                  borderRadius: AppTokens.radius8,
-                ),
-              ),
-            ),
-            Expanded(
-              child: AppSkeletonList(
-                bottomPadding: AppNavBar.bottomClearance(context),
-              ),
-            ),
-          ],
-        ),
-        ActivityListStatus.empty => EmptyStateWidget(
-          message: widget.status == RecordStatus.draft
-              ? l10n.emptyOffline
-              : l10n.emptyOnline,
-          actionLabel: showSamples ? l10n.loadSamples : null,
-          onAction: showSamples
-              ? () => unawaited(_onLoadSamples(context))
-              : null,
-        ),
-        ActivityListStatus.error => EmptyStateWidget(
-          icon: AppIcons.warningCircle,
-          message: l10n.errorGeneric,
-          actionLabel: l10n.retry,
-          onAction: () => context.read<ActivityListCubit>().start(),
-        ),
-        ActivityListStatus.loaded => Scrollbar(
-          controller: _scrollController,
-          thumbVisibility: true,
-          thickness: 4,
-          // Radius 2-3 dp: tiny bar/indicator corner, no token.
-          radius: const Radius.circular(2),
-          child: CustomScrollView(
-            controller: _scrollController,
-            slivers: [
-              if (inNestedScroll)
-                SliverOverlapInjector(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                    context,
+    // Wide = this list's own width (a pane in two-pane tablet layouts).
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth > AppNavBar.wideWidth;
+        final rightReserve = wide ? _wideRightReserve : 0.0;
+        return BlocBuilder<ActivityListCubit, ActivityListState>(
+          builder: (context, state) => switch (state.status) {
+            ActivityListStatus.initial || ActivityListStatus.loading => Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppTokens.space20,
+                    AppTokens.space16,
+                    AppTokens.space20,
+                    0,
                   ),
-                ),
-              SliverToBoxAdapter(
-                child: _ListHeader(
-                  submitted: widget.status == RecordStatus.submitted,
-                  caption:
-                      '${state.items.length} ${widget.status == RecordStatus.draft ? l10n.listCaptionDraft : l10n.listCaptionSubmitted}',
-                  filter: state.filter,
-                  gridView: widget.gridView,
-                  onToggleLayout: widget.onToggleLayout,
-                ),
-              ),
-              if (state.visible.isEmpty)
-                SliverToBoxAdapter(
-                  child: _NoResults(
-                    message: l10n.filterNoResults,
-                    actionLabel: l10n.filterResetAction,
-                    onAction: () => context.read<ActivityListCubit>().setFilter(
-                      ActivityListFilter.none,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppSkeleton(
+                      width: 140,
+                      height: 12,
+                      borderRadius: AppTokens.radius8,
                     ),
                   ),
-                )
-              else if (widget.gridView)
-                SliverPadding(
-                  padding: EdgeInsets.only(
-                    top: AppTokens.space12,
-                    bottom: AppNavBar.bottomClearance(context),
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: _buildGrid(context, state.visible),
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: EdgeInsets.only(
-                    top: AppTokens.space12,
-                    bottom: AppNavBar.bottomClearance(context),
-                  ),
-                  sliver: state.visible.length >= 200
-                      ? SliverPrototypeExtentList.builder(
-                          prototypeItem: ActivityCardWidget(
-                            activity: state.visible.first,
-                            onTap: () {},
-                          ),
-                          itemCount: state.visible.length,
-                          itemBuilder: (context, index) =>
-                              _buildCard(context, state.visible[index]),
-                        )
-                      : SliverList.builder(
-                          itemCount: state.visible.length,
-                          itemBuilder: (context, index) =>
-                              _buildCard(context, state.visible[index]),
-                        ),
                 ),
-            ],
-          ),
-        ),
+                Expanded(
+                  child: AppSkeletonList(
+                    bottomPadding: AppNavBar.bottomClearance(context),
+                  ),
+                ),
+              ],
+            ),
+            ActivityListStatus.empty => EmptyStateWidget(
+              message: widget.status == RecordStatus.draft
+                  ? l10n.emptyOffline
+                  : l10n.emptyOnline,
+              actionLabel: showSamples ? l10n.loadSamples : null,
+              onAction: showSamples
+                  ? () => unawaited(_onLoadSamples(context))
+                  : null,
+            ),
+            ActivityListStatus.error => EmptyStateWidget(
+              icon: AppIcons.warningCircle,
+              message: l10n.errorGeneric,
+              actionLabel: l10n.retry,
+              onAction: () => context.read<ActivityListCubit>().start(),
+            ),
+            ActivityListStatus.loaded => Scrollbar(
+              controller: _scrollController,
+              thumbVisibility: true,
+              thickness: 4,
+              // Radius 2-3 dp: tiny bar/indicator corner, no token.
+              radius: const Radius.circular(2),
+              child: CustomScrollView(
+                controller: _scrollController,
+                slivers: [
+                  if (inNestedScroll)
+                    SliverOverlapInjector(
+                      handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                        context,
+                      ),
+                    ),
+                  SliverToBoxAdapter(
+                    child: _ListHeader(
+                      submitted: widget.status == RecordStatus.submitted,
+                      caption:
+                          '${state.items.length} ${widget.status == RecordStatus.draft ? l10n.listCaptionDraft : l10n.listCaptionSubmitted}',
+                      filter: state.filter,
+                      gridView: widget.gridView,
+                      onToggleLayout: widget.onToggleLayout,
+                    ),
+                  ),
+                  if (state.visible.isEmpty)
+                    SliverToBoxAdapter(
+                      child: _NoResults(
+                        message: l10n.filterNoResults,
+                        actionLabel: l10n.filterResetAction,
+                        onAction: () => context
+                            .read<ActivityListCubit>()
+                            .setFilter(ActivityListFilter.none),
+                      ),
+                    )
+                  else if (widget.gridView)
+                    SliverPadding(
+                      padding: EdgeInsets.only(
+                        top: AppTokens.space12,
+                        bottom: AppNavBar.bottomClearance(context),
+                        right: rightReserve,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: _buildGrid(
+                          context,
+                          state.visible,
+                          columns: wide ? 3 : 2,
+                        ),
+                      ),
+                    )
+                  else if (wide)
+                    SliverPadding(
+                      padding: EdgeInsets.only(
+                        top: AppTokens.space12,
+                        bottom: AppNavBar.bottomClearance(context),
+                        right: rightReserve,
+                      ),
+                      sliver: _buildRowsSliver(context, state.visible),
+                    )
+                  else
+                    SliverPadding(
+                      padding: EdgeInsets.only(
+                        top: AppTokens.space12,
+                        bottom: AppNavBar.bottomClearance(context),
+                      ),
+                      sliver: state.visible.length >= 200
+                          ? SliverPrototypeExtentList.builder(
+                              prototypeItem: ActivityCardWidget(
+                                activity: state.visible.first,
+                                onTap: () {},
+                              ),
+                              itemCount: state.visible.length,
+                              itemBuilder: (context, index) =>
+                                  _buildCard(context, state.visible[index]),
+                            )
+                          : SliverList.builder(
+                              itemCount: state.visible.length,
+                              itemBuilder: (context, index) =>
+                                  _buildCard(context, state.visible[index]),
+                            ),
+                    ),
+                ],
+              ),
+            ),
+          },
+        );
       },
     );
   }
@@ -212,12 +239,42 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
     );
   }
 
+  // Wide list: two normal list cards per row, built lazily (one row per
+  // SliverList item). Cards are single-line rows, so both cards in a row share
+  // the same height without IntrinsicHeight (card uses LayoutBuilder).
+  Widget _buildRowsSliver(
+    BuildContext context,
+    List<DrillingActivityModel> items,
+  ) {
+    return SliverList.builder(
+      itemCount: (items.length + 1) ~/ 2,
+      itemBuilder: (context, row) {
+        final first = items[row * 2];
+        final second = row * 2 + 1 < items.length ? items[row * 2 + 1] : null;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _buildCard(context, first)),
+            Expanded(
+              child: second == null
+                  ? const SizedBox.shrink()
+                  : _buildCard(context, second),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   // ponytail: grid builds every card at once (no lazy masonry sliver in
   // core Flutter, no new package). Ceiling ~200 drafts; past that, switch to
-  // lazy two-column SliverList rows.
-  Widget _buildGrid(BuildContext context, List<DrillingActivityModel> items) {
-    final left = <Widget>[];
-    final right = <Widget>[];
+  // lazy SliverList rows like _buildRowsSliver.
+  Widget _buildGrid(
+    BuildContext context,
+    List<DrillingActivityModel> items, {
+    required int columns,
+  }) {
+    final cols = List.generate(columns, (_) => <Widget>[]);
     for (var i = 0; i < items.length; i++) {
       final item = items[i];
       final card = Padding(
@@ -228,16 +285,17 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
           onTap: () => _openActivity(context, item),
         ),
       );
-      (i.isEven ? left : right).add(card);
+      cols[i % columns].add(card);
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Column(children: left)),
-          const SizedBox(width: AppTokens.space12),
-          Expanded(child: Column(children: right)),
+          for (var c = 0; c < columns; c++) ...[
+            if (c > 0) const SizedBox(width: AppTokens.space12),
+            Expanded(child: Column(children: cols[c])),
+          ],
         ],
       ),
     );
