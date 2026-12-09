@@ -23,6 +23,8 @@ import 'app_bloc_observer.dart';
 import 'platform_adapters.dart';
 import 'router.dart';
 
+/// Builds the app: services first, then settings and photo recovery, then the
+/// router and the provider tree. Each step is a small helper below.
 Future<Widget> bootstrap({
   AppDatabase? db,
   SettingsService? settings,
@@ -32,81 +34,115 @@ Future<Widget> bootstrap({
   AppEnv? env,
 }) async {
   final appEnv = env ?? AppEnv.fromEnvironment();
-  final log =
-      errorLog ??
-      ErrorLogService(
-        logsDir: () async => Directory(
-          '${(await getApplicationDocumentsDirectory()).path}/logs',
-        ),
-        env: appEnv,
-        appVersion: '1.0.0+1',
-      );
+  final log = errorLog ?? _createErrorLog(appEnv);
   Bloc.observer = AppBlocObserver(log);
-  final database = db ?? openDatabase();
+
   final settingsService = settings ?? createSettingsService();
   final sensorService = sensors ?? createSensorService();
   final imageService = images ?? createImageService();
-  final repo = DrillingRepository(database);
+  final repo = DrillingRepository(db ?? openDatabase());
   final seeder = SampleDataSeeder(
     repo,
     (assetName) => copySampleAsset(assetName, imageService.photosDir),
   );
 
   final settingsCubit = SettingsCubit(settingsService);
-  final lostFuture = imageService.recoverLostPhoto();
-  await Future.wait([settingsCubit.load(), lostFuture, repo.ready]);
-  final lost = await lostFuture;
-
-  var initialLocation = '/';
-  String? recoveredPhotoPath;
-  if (lost case DataSuccess(data: final path?)) {
-    recoveredPhotoPath = path;
-    final target = await settingsService.pendingPhotoTarget();
-    initialLocation = target == null ? '/activity/new' : '/activity/$target';
-  }
+  final start = await _loadAndRecover(
+    settingsCubit,
+    settingsService,
+    imageService,
+    repo,
+  );
 
   // Off the critical path: runs after the first frame. Files younger than
   // 60 s are kept, so a photo being added right now is never deleted.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(warmSampleAssets());
-    unawaited(_sweepOrphans(repo, imageService, recoveredPhotoPath));
+    unawaited(_sweepOrphans(repo, imageService, start.photoPath));
   });
 
   final router = createAppRouter(
-    initialLocation: initialLocation,
-    recoveredPhotoPath: recoveredPhotoPath,
+    initialLocation: start.location,
+    recoveredPhotoPath: start.photoPath,
     env: appEnv,
   );
 
-  return MultiRepositoryProvider(
-    providers: [
-      RepositoryProvider<DrillingRepository>.value(value: repo),
-      RepositoryProvider<SensorService>.value(value: sensorService),
-      RepositoryProvider<ImageService>.value(value: imageService),
-      RepositoryProvider<SettingsService>.value(value: settingsService),
-      RepositoryProvider<SampleDataSeeder>.value(value: seeder),
-      RepositoryProvider<ErrorLogService>.value(value: log),
-    ],
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider<SettingsCubit>.value(value: settingsCubit),
-        BlocProvider<ActivityWorkspaceCubit>(
-          create: (_) => ActivityWorkspaceCubit(),
-        ),
-        BlocProvider<ActivityFormCubit>(
-          create: (_) => ActivityFormCubit(repo, sensorService, imageService),
-        ),
-        BlocProvider<DraftListCubit>(
-          create: (_) => DraftListCubit(repo, imageService)..start(),
-        ),
-        BlocProvider<SubmittedListCubit>(
-          create: (_) => SubmittedListCubit(repo, imageService)..start(),
-        ),
-      ],
-      child: DrillingApp(router: router, env: appEnv),
-    ),
+  return _withProviders(
+    child: DrillingApp(router: router, env: appEnv),
+    repo: repo,
+    sensorService: sensorService,
+    imageService: imageService,
+    settingsService: settingsService,
+    seeder: seeder,
+    log: log,
+    settingsCubit: settingsCubit,
   );
 }
+
+ErrorLogService _createErrorLog(AppEnv env) => ErrorLogService(
+  logsDir: () async =>
+      Directory('${(await getApplicationDocumentsDirectory()).path}/logs'),
+  env: env,
+  appVersion: '1.0.0+1',
+);
+
+/// Loads settings, the database and a photo lost to an Android process kill,
+/// all at once. A recovered photo reopens the form it was taken for.
+Future<({String location, String? photoPath})> _loadAndRecover(
+  SettingsCubit settingsCubit,
+  SettingsService settingsService,
+  ImageService imageService,
+  DrillingRepository repo,
+) async {
+  final lostFuture = imageService.recoverLostPhoto();
+  await Future.wait([settingsCubit.load(), lostFuture, repo.ready]);
+  if (await lostFuture case DataSuccess(data: final path?)) {
+    final target = await settingsService.pendingPhotoTarget();
+    return (
+      location: target == null ? '/activity/new' : '/activity/$target',
+      photoPath: path,
+    );
+  }
+  return (location: '/', photoPath: null);
+}
+
+Widget _withProviders({
+  required Widget child,
+  required DrillingRepository repo,
+  required SensorService sensorService,
+  required ImageService imageService,
+  required SettingsService settingsService,
+  required SampleDataSeeder seeder,
+  required ErrorLogService log,
+  required SettingsCubit settingsCubit,
+}) => MultiRepositoryProvider(
+  providers: [
+    RepositoryProvider<DrillingRepository>.value(value: repo),
+    RepositoryProvider<SensorService>.value(value: sensorService),
+    RepositoryProvider<ImageService>.value(value: imageService),
+    RepositoryProvider<SettingsService>.value(value: settingsService),
+    RepositoryProvider<SampleDataSeeder>.value(value: seeder),
+    RepositoryProvider<ErrorLogService>.value(value: log),
+  ],
+  child: MultiBlocProvider(
+    providers: [
+      BlocProvider<SettingsCubit>.value(value: settingsCubit),
+      BlocProvider<ActivityWorkspaceCubit>(
+        create: (_) => ActivityWorkspaceCubit(),
+      ),
+      BlocProvider<ActivityFormCubit>(
+        create: (_) => ActivityFormCubit(repo, sensorService, imageService),
+      ),
+      BlocProvider<DraftListCubit>(
+        create: (_) => DraftListCubit(repo, imageService)..start(),
+      ),
+      BlocProvider<SubmittedListCubit>(
+        create: (_) => SubmittedListCubit(repo, imageService)..start(),
+      ),
+    ],
+    child: child,
+  ),
+);
 
 Future<void> _sweepOrphans(
   DrillingRepository repo,
