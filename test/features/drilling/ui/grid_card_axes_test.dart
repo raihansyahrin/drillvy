@@ -1,8 +1,10 @@
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/utils/app_date_format.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_grid_card_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/work_status_pill_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -163,13 +165,12 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('DH-1'), findsOneWidget);
-    expect(
-      _inside(
-        tester.getRect(find.byKey(const ValueKey('grid-photo'))),
-        tester.getRect(find.byKey(const ValueKey('grid-status-pill'))),
-      ),
-      isTrue,
-    );
+    // Width is capped at 85% of the photo. The shared pill wraps its text
+    // downward at 200%, so only the horizontal bounds are checked here.
+    final photo = tester.getRect(find.byKey(const ValueKey('grid-photo')));
+    final pill = tester.getRect(find.byKey(const ValueKey('grid-status-pill')));
+    expect(pill.left, greaterThanOrEqualTo(photo.left));
+    expect(pill.right, lessThanOrEqualTo(photo.right));
   });
 
   testWidgets('status keeps its accessible label', (tester) async {
@@ -206,17 +207,20 @@ void main() {
     expect(_inside(tester.getRect(photo), tester.getRect(pill)), isTrue);
   });
 
-  testWidgets('hole id row has no status dot; the dot is on the photo', (
+  testWidgets('status pill uses the list-card pill widget on the photo', (
     tester,
   ) async {
     await _pumpCard(tester, _activity());
 
-    final dot = find.byKey(const ValueKey('grid-status-dot'));
-    expect(dot, findsOneWidget);
+    final pill = find.byKey(const ValueKey('grid-status-pill'));
+    expect(
+      find.descendant(of: pill, matching: find.byType(WorkStatusPillWidget)),
+      findsOneWidget,
+    );
     expect(
       _inside(
         tester.getRect(find.byKey(const ValueKey('grid-photo'))),
-        tester.getRect(dot),
+        tester.getRect(pill),
       ),
       isTrue,
     );
@@ -249,11 +253,81 @@ void main() {
     }
   });
 
-  testWidgets('no-photo placeholder also shows the status overlay', (
+  testWidgets('date shows under the hole id in the list-card format', (
+    tester,
+  ) async {
+    await _pumpCard(tester, _activity());
+
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('grid-date'))).data,
+      AppDateFormat.date(DateTime(2026, 12, 8), 'en'),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('grid-date'))).dy,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(const ValueKey('grid-hole-id'))).dy -
+            0.5,
+      ),
+    );
+  });
+
+  testWidgets('three sensor cells are split by 1 dp vertical hairlines', (
+    tester,
+  ) async {
+    await _pumpCard(
+      tester,
+      _activity(
+        accelerometer: _reading(-0.0, 0.0, 0.0),
+        gyroscope: _reading(0.5, 0.5, 0.5),
+      ),
+      width: 560,
+    );
+
+    final lines = find.byKey(const ValueKey('grid-vertical-divider'));
+    expect(lines, findsNWidgets(4));
+    final letterY = tester
+        .getSize(find.byKey(const ValueKey('grid-axis-letter-X')).first)
+        .height;
+    for (var i = 0; i < 4; i++) {
+      final size = tester.getSize(lines.at(i));
+      expect(size.width, 1);
+      expect(size.height, closeTo(letterY, 1));
+    }
+    // First sensor: one line between X and Y, one between Y and Z.
+    final x = tester.getRect(
+      find.byKey(const ValueKey('grid-axis-letter-X')).first,
+    );
+    final y = tester.getRect(
+      find.byKey(const ValueKey('grid-axis-letter-Y')).first,
+    );
+    expect(tester.getCenter(lines.at(0)).dx, greaterThan(x.right));
+    expect(tester.getCenter(lines.at(0)).dx, lessThan(y.left));
+  });
+
+  testWidgets('no overflow at 320 dp width with 100% text scale', (
+    tester,
+  ) async {
+    await _pumpCard(
+      tester,
+      _activity(
+        accelerometer: _reading(-10.5, -10.5, 19.6),
+        gyroscope: _reading(-1.2, 0.3, 0.7),
+      ),
+      width: 320,
+    );
+
+    // Too wide for one row at this width: the cells wrap, no overflow.
+    expect(tester.takeException(), isNull);
+    expect(find.text('-10.5'), findsNWidgets(2));
+    expect(find.text('19.6'), findsOneWidget);
+  });
+
+  testWidgets('no-photo placeholder also shows the status overlay and date', (
     tester,
   ) async {
     await _pumpCard(tester, _activity(workStatus: WorkStatus.notComplete));
 
+    expect(find.byKey(const ValueKey('grid-date')), findsOneWidget);
     final pill = find.byKey(const ValueKey('grid-status-pill'));
     expect(
       find.descendant(of: pill, matching: find.text(en.statusNotComplete)),

@@ -3,14 +3,16 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/models/drilling_activity_model.dart';
 import '../../data/models/sensor_reading_model.dart';
 import 'photo_picker_widget.dart';
+import 'work_status_pill_widget.dart';
 
 /// Compact card for the two-column grid: photo with a status overlay, hole
-/// ID and the last saved sensor readings. Height follows the content.
+/// ID, date and the last saved sensor readings. Height follows the content.
 class ActivityGridCardWidget extends StatelessWidget {
   const ActivityGridCardWidget({
     required this.activity,
@@ -26,6 +28,7 @@ class ActivityGridCardWidget extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final workStatus = activity.workStatus;
+    final date = activity.activityDate;
 
     return RepaintBoundary(
       child: AppCard(
@@ -56,6 +59,21 @@ class ActivityGridCardWidget extends StatelessWidget {
                 color: tokens.textPrimary,
               ),
             ),
+            if (date != null) ...[
+              const SizedBox(height: AppTokens.space4),
+              // One line, same format as the list card. Shrinks, never wraps.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  AppDateFormat.date(date, l10n.localeName),
+                  key: const ValueKey('grid-date'),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+                ),
+              ),
+            ],
             const _SectionDivider(),
             _MiniSensor(
               label: l10n.accelerometer,
@@ -73,6 +91,9 @@ class ActivityGridCardWidget extends StatelessWidget {
 /// Text size of every value and label in the card. Equal on purpose.
 const double _kTextSize = 12;
 
+/// Above this text scale the X, Y, Z cells wrap and dividers are hidden.
+const double _kWrapTextScale = 1.5;
+
 /// Full-width 1 dp hairline with 8 dp above and below.
 class _SectionDivider extends StatelessWidget {
   const _SectionDivider();
@@ -81,6 +102,21 @@ class _SectionDivider extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
     child: Divider(height: 1, thickness: 1, color: context.tokens.hairline),
+  );
+}
+
+/// 1 dp vertical hairline between two axis cells, 8 dp clear on each side.
+class _VerticalHairline extends StatelessWidget {
+  const _VerticalHairline();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppTokens.space8),
+    child: Container(
+      key: const ValueKey('grid-vertical-divider'),
+      width: 1,
+      color: context.tokens.hairline,
+    ),
   );
 }
 
@@ -139,65 +175,26 @@ class _GridPhoto extends StatelessWidget {
                   left: AppTokens.space8,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: constraints.maxWidth * 0.8,
+                      maxWidth: constraints.maxWidth * 0.85,
                     ),
-                    child: _StatusPill(status: status, label: statusLabel),
+                    // Solid card-coloured backing keeps the tinted pill
+                    // readable on any photo. The pill itself is the list one.
+                    child: Semantics(
+                      label: statusLabel,
+                      excludeSemantics: true,
+                      child: DecoratedBox(
+                        key: const ValueKey('grid-status-pill'),
+                        decoration: BoxDecoration(
+                          color: tokens.cardFill,
+                          borderRadius: BorderRadius.circular(
+                            AppTokens.radiusPill,
+                          ),
+                        ),
+                        child: WorkStatusPillWidget(status: status),
+                      ),
+                    ),
                   ),
                 ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Status overlay on the photo: colour dot and short text on a dark glass.
-/// The label is the accessible name.
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.status, required this.label});
-
-  final WorkStatus status;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final color = status == WorkStatus.complete
-        ? tokens.submittedAccent
-        : tokens.draftAccent;
-    return Semantics(
-      label: label,
-      child: DecoratedBox(
-        key: const ValueKey('grid-status-pill'),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                key: const ValueKey('grid-status-dot'),
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -207,7 +204,8 @@ class _StatusPill extends StatelessWidget {
 }
 
 /// Static readout of one sensor's last saved x, y, z. No live stream.
-/// X, Y, Z sit side by side; Wrap is the last resort on very narrow cards.
+/// X, Y, Z sit side by side with hairlines between them. At large text
+/// scale they wrap instead and the hairlines are hidden.
 class _MiniSensor extends StatelessWidget {
   const _MiniSensor({required this.label, required this.reading});
 
@@ -218,28 +216,87 @@ class _MiniSensor extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final r = reading;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: _kTextSize, color: tokens.textSecondary),
-        ),
-        const SizedBox(height: 2),
-        Wrap(
-          spacing: AppTokens.space8,
-          runSpacing: AppTokens.space4,
+    final cells = [
+      _AxisCell(axis: 'X', color: tokens.axisX, value: r?.x),
+      _AxisCell(axis: 'Y', color: tokens.axisY, value: r?.y),
+      _AxisCell(axis: 'Z', color: tokens.axisZ, value: r?.z),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        // Row needs three natural cell widths plus two hairlines with 8 dp
+        // each side. If that does not fit, wrap instead of overflowing.
+        final needed =
+            _axisCellWidth('X', r?.x, scaler) +
+            _axisCellWidth('Y', r?.y, scaler) +
+            _axisCellWidth('Z', r?.z, scaler) +
+            2 * (1 + 2 * AppTokens.space8);
+        final wrap = scaler.scale(1) > _kWrapTextScale || needed > box.maxWidth;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _AxisCell(axis: 'X', color: tokens.axisX, value: r?.x),
-            _AxisCell(axis: 'Y', color: tokens.axisY, value: r?.y),
-            _AxisCell(axis: 'Z', color: tokens.axisZ, value: r?.z),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: _kTextSize,
+                color: tokens.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            if (wrap)
+              Wrap(
+                spacing: AppTokens.space8,
+                runSpacing: AppTokens.space4,
+                children: cells,
+              )
+            else
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < cells.length; i++) ...[
+                      if (i > 0) const _VerticalHairline(),
+                      Expanded(child: Center(child: cells[i])),
+                    ],
+                  ],
+                ),
+              ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
+}
+
+const _letterStyle = TextStyle(
+  fontSize: _kTextSize,
+  fontWeight: FontWeight.bold,
+);
+const _valueStyle = TextStyle(
+  fontSize: _kTextSize,
+  fontWeight: FontWeight.w500,
+  fontFeatures: [FontFeature.tabularFigures()],
+);
+
+/// Natural width of one axis cell at the current text scale. Same text and
+/// spacing as _AxisCell, so the fit check and the layout agree.
+double _axisCellWidth(String axis, double? value, TextScaler scaler) {
+  double measure(String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  final text = value == null ? '–' : value.toStringAsFixed(1);
+  return measure(axis, _letterStyle) + 6 + measure(text, _valueStyle);
 }
 
 /// Coloured axis letter followed by its value. En dash when not captured.
@@ -267,12 +324,12 @@ class _AxisCell extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        // ponytail: ellipsis at extreme text scale instead of FittedBox.
+        // Flexible keeps the cell inside its box. Values are never shrunk
+        // or cut with an ellipsis; a value wider than its cell paints over.
         Flexible(
           child: Text(
             text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            softWrap: false,
             style: TextStyle(
               fontSize: _kTextSize,
               fontWeight: FontWeight.w500,

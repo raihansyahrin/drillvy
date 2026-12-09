@@ -11,6 +11,7 @@ import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_grid_card_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/work_status_pill_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -184,6 +185,29 @@ void main() {
       find.descendant(of: card, matching: find.text(en.emptyPhoto)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('grid and list cards use the same status pill widget', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    drafts.add([
+      _draft(id: 1),
+      _draft(id: 2, holeId: 'DH-2', workStatus: WorkStatus.notComplete),
+    ]);
+    await tester.pumpAndSettle();
+
+    Iterable<WorkStatusPillWidget> pills() => tester
+        .widgetList<WorkStatusPillWidget>(find.byType(WorkStatusPillWidget));
+    final listStatuses = pills().map((p) => p.status).toList();
+    expect(listStatuses, [WorkStatus.complete, WorkStatus.notComplete]);
+
+    await tester.tap(find.bySemanticsLabel(en.showAsGrid));
+    await tester.pumpAndSettle();
+
+    final gridStatuses = pills().map((p) => p.status).toList();
+    expect(gridStatuses, listStatuses);
+    expect(find.byType(ActivityGridCardWidget), findsNWidgets(2));
   });
 
   testWidgets('layout toggle sits 8 dp left of the filter button', (
