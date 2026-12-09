@@ -251,10 +251,10 @@ void main() {
         }.entries) {
           final card = cardOf(entry.key);
           final pill = pillOf(card, entry.value);
-          // Round 5 item 21: the pill sits on line 1, above the card centre.
+          // Round 5b item 30: the pill is vertically centred on the card again.
           expect(
             tester.getCenter(pill).dy,
-            lessThan(tester.getCenter(card).dy),
+            closeTo(tester.getCenter(card).dy, 2),
             reason: entry.key,
           );
           // right side of the card
@@ -267,7 +267,7 @@ void main() {
         final card = cardOf('DH-3');
         expect(
           tester.getCenter(pillOf(card, t.statusComplete)).dy,
-          lessThan(tester.getCenter(card).dy),
+          closeTo(tester.getCenter(card).dy, 2),
         );
       },
     );
