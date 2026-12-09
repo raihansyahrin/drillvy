@@ -235,5 +235,7 @@
   "progressSegmentFilled": "{field}, terisi",
   "@progressSegmentFilled": {"placeholders": {"field": {"type": "String"}}},
   "progressSegmentMissing": "{field}, belum diisi",
-  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}}
+  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}},
+  "showAsGrid": "Tampilkan sebagai grid",
+  "showAsList": "Tampilkan sebagai daftar"
 }

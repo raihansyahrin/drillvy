@@ -518,4 +518,10 @@ class AppLocalizationsId extends AppLocalizations {
   String progressSegmentMissing(String field) {
     return '$field, belum diisi';
   }
+
+  @override
+  String get showAsGrid => 'Tampilkan sebagai grid';
+
+  @override
+  String get showAsList => 'Tampilkan sebagai daftar';
 }

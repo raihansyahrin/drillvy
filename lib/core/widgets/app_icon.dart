@@ -28,6 +28,8 @@ enum AppIcons {
   pasteClipboard,
   filterList,
   editPencil,
+  viewGrid,
+  list,
 }
 
 class AppIcon extends StatelessWidget {
@@ -159,6 +161,16 @@ class AppIcon extends StatelessWidget {
         color: effectiveColor,
       ),
       AppIcons.filterList => iconoir.FilterList(
+        width: size,
+        height: size,
+        color: effectiveColor,
+      ),
+      AppIcons.viewGrid => iconoir.ViewGrid(
+        width: size,
+        height: size,
+        color: effectiveColor,
+      ),
+      AppIcons.list => iconoir.List(
         width: size,
         height: size,
         color: effectiveColor,

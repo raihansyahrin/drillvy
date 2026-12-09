@@ -16,13 +16,24 @@ import '../cubit/activity_list_cubit.dart';
 import '../cubit/activity_list_state.dart';
 import 'activity_card_widget.dart';
 import 'activity_filter_sheet.dart';
+import 'activity_grid_card_widget.dart';
 import 'empty_state_widget.dart';
 import 'offline_notice_widget.dart';
 
 class ActivityListWidget extends StatefulWidget {
-  const ActivityListWidget({required this.status, super.key});
+  const ActivityListWidget({
+    required this.status,
+    required this.gridView,
+    required this.onToggleLayout,
+    super.key,
+  });
 
   final RecordStatus status;
+
+  /// Two-column grid instead of the list. The owner (HomePage) keeps it
+  /// shared by both tabs and saved.
+  final bool gridView;
+  final VoidCallback onToggleLayout;
 
   @override
   State<ActivityListWidget> createState() => _ActivityListWidgetState();
@@ -131,6 +142,8 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
                   caption:
                       '${state.items.length} ${widget.status == RecordStatus.draft ? l10n.listCaptionDraft : l10n.listCaptionSubmitted}',
                   filter: state.filter,
+                  gridView: widget.gridView,
+                  onToggleLayout: widget.onToggleLayout,
                 ),
               ),
               if (state.visible.isEmpty)
@@ -141,6 +154,16 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
                     onAction: () => context.read<ActivityListCubit>().setFilter(
                       ActivityListFilter.none,
                     ),
+                  ),
+                )
+              else if (widget.gridView)
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    top: AppTokens.space12,
+                    bottom: AppNavBar.bottomClearance(context),
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildGrid(context, state.visible),
                   ),
                 )
               else
@@ -172,18 +195,51 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
     );
   }
 
+  void _openActivity(BuildContext context, DrillingActivityModel item) {
+    final route = '/activity/${item.id}';
+    if (context.windowSize == WindowSize.expanded) {
+      context.go(route);
+    } else {
+      unawaited(context.push(route));
+    }
+  }
+
   Widget _buildCard(BuildContext context, DrillingActivityModel item) {
     return ActivityCardWidget(
       key: ValueKey(item.id),
       activity: item,
-      onTap: () {
-        final route = '/activity/${item.id}';
-        if (context.windowSize == WindowSize.expanded) {
-          context.go(route);
-        } else {
-          unawaited(context.push(route));
-        }
-      },
+      onTap: () => _openActivity(context, item),
+    );
+  }
+
+  // ponytail: grid builds every card at once (no lazy masonry sliver in
+  // core Flutter, no new package). Ceiling ~200 drafts; past that, switch to
+  // lazy two-column SliverList rows.
+  Widget _buildGrid(BuildContext context, List<DrillingActivityModel> items) {
+    final left = <Widget>[];
+    final right = <Widget>[];
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      final card = Padding(
+        padding: const EdgeInsets.only(bottom: AppTokens.space12),
+        child: ActivityGridCardWidget(
+          key: ValueKey(item.id),
+          activity: item,
+          onTap: () => _openActivity(context, item),
+        ),
+      );
+      (i.isEven ? left : right).add(card);
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: Column(children: left)),
+          const SizedBox(width: AppTokens.space12),
+          Expanded(child: Column(children: right)),
+        ],
+      ),
     );
   }
 }
@@ -193,16 +249,25 @@ class _ListHeader extends StatelessWidget {
     required this.submitted,
     required this.caption,
     required this.filter,
+    required this.gridView,
+    required this.onToggleLayout,
   });
 
   final bool submitted;
   final String caption;
   final ActivityListFilter filter;
+  final bool gridView;
+  final VoidCallback onToggleLayout;
+
+  Future<void> _openFilter(BuildContext context) async {
+    final cubit = context.read<ActivityListCubit>();
+    final next = await showActivityFilterSheet(context, filter);
+    if (next != null) cubit.setFilter(next);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppTokens.space8,
@@ -216,61 +281,83 @@ class _ListHeader extends StatelessWidget {
           Flexible(
             child: OfflineNoticeWidget(submitted: submitted, caption: caption),
           ),
-          Semantics(
-            button: true,
+          _HeaderIconButton(
+            icon: gridView ? AppIcons.list : AppIcons.viewGrid,
+            label: gridView ? l10n.showAsList : l10n.showAsGrid,
+            onTap: onToggleLayout,
+          ),
+          _HeaderIconButton(
+            icon: AppIcons.filterList,
             label: l10n.filterButtonLabel,
-            child: InkResponse(
-              radius: AppTokens.radius28,
-              onTap: () async {
-                final cubit = context.read<ActivityListCubit>();
-                final next = await showActivityFilterSheet(context, filter);
-                if (next != null) cubit.setFilter(next);
-              },
-              child: SizedBox.square(
-                dimension: 56,
-                child: Center(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: tokens.fieldFill,
-                          borderRadius: BorderRadius.circular(
-                            AppTokens.radius12,
-                          ),
-                        ),
-                        child: AppIcon(
-                          AppIcons.filterList,
-                          size: AppTokens.icon20,
-                          color: tokens.textPrimary,
-                        ),
-                      ),
-                      if (filter.isActive)
-                        Positioned(
-                          top: -2,
-                          right: -2,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: tokens.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: tokens.surface,
-                                width: 2,
-                              ),
-                            ),
-                            child: const SizedBox.square(dimension: 10),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            onTap: () => unawaited(_openFilter(context)),
+            showDot: filter.isActive,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 40 dp tinted box with a 56 dp hit area. Used by the list header buttons.
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.showDot = false,
+  });
+
+  final AppIcons icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool showDot;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkResponse(
+        radius: AppTokens.radius28,
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: 56,
+          child: Center(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tokens.fieldFill,
+                    borderRadius: BorderRadius.circular(AppTokens.radius12),
+                  ),
+                  child: AppIcon(
+                    icon,
+                    size: AppTokens.icon20,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+                if (showDot)
+                  Positioned(
+                    top: -2,
+                    right: -2,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: tokens.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: tokens.surface, width: 2),
+                      ),
+                      child: const SizedBox.square(dimension: 10),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

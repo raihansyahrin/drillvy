@@ -519,4 +519,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String progressSegmentMissing(String field) {
     return '$field, not filled';
   }
+
+  @override
+  String get showAsGrid => 'Show as grid';
+
+  @override
+  String get showAsList => 'Show as list';
 }

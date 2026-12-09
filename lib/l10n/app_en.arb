@@ -235,5 +235,7 @@
   "progressSegmentFilled": "{field}, filled",
   "@progressSegmentFilled": {"placeholders": {"field": {"type": "String"}}},
   "progressSegmentMissing": "{field}, not filled",
-  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}}
+  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}},
+  "showAsGrid": "Show as grid",
+  "showAsList": "Show as list"
 }

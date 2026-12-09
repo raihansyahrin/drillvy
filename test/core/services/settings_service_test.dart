@@ -48,13 +48,16 @@ void main() {
     expect(await service.coachmarkSeen('form'), isFalse);
   });
 
-  test('languageChosen defaults to false and persists true after mark', () async {
-    expect(await service.languageChosen(), isFalse);
+  test(
+    'languageChosen defaults to false and persists true after mark',
+    () async {
+      expect(await service.languageChosen(), isFalse);
 
-    await service.markLanguageChosen();
+      await service.markLanguageChosen();
 
-    expect(await service.languageChosen(), isTrue);
-  });
+      expect(await service.languageChosen(), isTrue);
+    },
+  );
 
   test(
     'pendingPhotoTarget defaults to null, persists draft id, and clears to null',
@@ -68,4 +71,14 @@ void main() {
       expect(await service.pendingPhotoTarget(), isNull);
     },
   );
+
+  test('grid layout defaults to list and persists grid', () async {
+    expect(await service.gridLayout(), isFalse);
+
+    await service.setGridLayout(true);
+    expect(await service.gridLayout(), isTrue);
+
+    await service.setGridLayout(false);
+    expect(await service.gridLayout(), isFalse);
+  });
 }

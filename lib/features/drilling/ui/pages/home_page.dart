@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/app_nav_bar.dart';
 import '../../../../core/layout/window_size_helper.dart';
+import '../../../../core/services/settings_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/header_fade_background.dart';
@@ -34,6 +35,8 @@ class _HomePageState extends State<HomePage>
   late final ActivityListCubit _draftCubit;
   late final ActivityListCubit _submittedCubit;
   ActivityWorkspaceCubit? _workspaceCubit;
+  // List or grid, shared by both tabs and saved in SettingsService.
+  bool _gridView = false;
 
   @override
   void initState() {
@@ -44,6 +47,25 @@ class _HomePageState extends State<HomePage>
     }
     _draftCubit = context.read<DraftListCubit>();
     _submittedCubit = context.read<SubmittedListCubit>();
+    unawaited(_loadGridLayout());
+  }
+
+  SettingsService? _maybeReadSettings() {
+    try {
+      return context.read<SettingsService>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  Future<void> _loadGridLayout() async {
+    final grid = await _maybeReadSettings()?.gridLayout() ?? false;
+    if (mounted && grid != _gridView) setState(() => _gridView = grid);
+  }
+
+  void _toggleGridView() {
+    setState(() => _gridView = !_gridView);
+    unawaited(_maybeReadSettings()?.setGridLayout(_gridView));
   }
 
   @override
@@ -241,14 +263,18 @@ class _HomePageState extends State<HomePage>
                       children: [
                         BlocProvider<ActivityListCubit>.value(
                           value: _draftCubit,
-                          child: const ActivityListWidget(
+                          child: ActivityListWidget(
                             status: RecordStatus.draft,
+                            gridView: _gridView,
+                            onToggleLayout: _toggleGridView,
                           ),
                         ),
                         BlocProvider<ActivityListCubit>.value(
                           value: _submittedCubit,
-                          child: const ActivityListWidget(
+                          child: ActivityListWidget(
                             status: RecordStatus.submitted,
+                            gridView: _gridView,
+                            onToggleLayout: _toggleGridView,
                           ),
                         ),
                       ],
