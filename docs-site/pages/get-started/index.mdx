@@ -1,37 +1,29 @@
 ---
 title: Get started
-description: Set up Drillvy, run it with each flavor, and run the tests.
+description: Set up Drillvy, run it on a device, and run the tests.
 ---
+
+Drillvy is an offline Flutter app. A driller records a drilling activity: date, hole ID, accelerometer and gyroscope readings, a photo, and the work status. Records stay on the device in a SQLite database.
 
 ## Requirements
 
 - Flutter 3.44.6 on the stable channel.
-- Dart 3.12.2. The project requires Dart SDK 3.12.2 or later.
+- Dart 3.12.2 or later.
+- An Android phone or an iOS simulator. Sensors only work on a real phone.
 
 ## Set up
 
-1. Download the packages. Run `flutter pub get`.
-2. Copy the environment templates. Run `cp env/dev.json.example env/dev.json`, and do the same for `staging` and `prod`. The templates contain no secrets.
-3. Run the app. Run `flutter run`.
-
-## Flavors
-
-Drillvy has three flavors. Each flavor uses its own environment file.
-
-| Flavor | Command | Android app suffix |
-| --- | --- | --- |
-| `dev` | `flutter run` (default) or `flutter run` | `.dev` |
-| `staging` | `flutter run --flavor staging --dart-define-from-file=env/staging.json` | `.stg` |
-| `prod` | `flutter run --flavor prod --dart-define-from-file=env/prod.json` | none |
-
-Plain `flutter run` uses the `dev` flavor. Local error logs appear under Settings in `dev` and `staging`.
+1. Run `flutter pub get`.
+2. Run `dart run build_runner build --delete-conflicting-outputs` to generate the database code.
+3. Run `flutter gen-l10n` to generate the translations.
+4. Run `flutter run --profile -d DEVICE_ID`. There are no flavors and no environment files.
 
 ## Try the app with sample data
 
-Open Settings from the app bar, then tap **Fill sample data**. Return to Home to see draft and submitted records.
+Open Settings, then tap **Fill sample data**. Return to Home to see draft and submitted records. These buttons exist in debug and profile builds only. A release build hides them.
 
 ## Run the tests
 
-Run `flutter test` for unit and widget tests. See [Testing](/testing/) for the full check list.
+Run `flutter test`. See [Testing](/testing/) and the [Test reference](/test-reference/).
 
-Source: `pubspec.yaml`; `README.md`; `env/dev.json.example`
+Source: `pubspec.yaml`; `README.md`; `lib/core/config/app_info.dart`

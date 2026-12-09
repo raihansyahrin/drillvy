@@ -1,37 +1,29 @@
 ---
 title: Mulai
-description: Siapkan Drillvy, jalankan setiap flavor, dan jalankan pengujian.
+description: Menyiapkan Drillvy, menjalankannya di perangkat, dan menjalankan tes.
 ---
+
+Drillvy adalah aplikasi Flutter offline. Pengebor mencatat satu aktivitas pengeboran: tanggal, ID lubang, bacaan akselerometer dan giroskop, foto, dan status kerja. Rekaman tetap di perangkat dalam database SQLite.
 
 ## Kebutuhan
 
-- Flutter 3.44.6 pada channel stable.
-- Dart 3.12.2. Proyek memerlukan Dart SDK 3.12.2 atau lebih baru.
+- Flutter 3.44.6 di channel stable.
+- Dart 3.12.2 atau lebih baru.
+- Ponsel Android atau simulator iOS. Sensor hanya bekerja di ponsel nyata.
 
-## Siapkan
+## Persiapan
 
-1. Unduh paket. Jalankan `flutter pub get`.
-2. Salin templat environment. Jalankan `cp env/dev.json.example env/dev.json`, lalu lakukan hal yang sama untuk `staging` dan `prod`. Templat tidak berisi rahasia.
-3. Jalankan aplikasi. Jalankan `flutter run`.
-
-## Flavor
-
-Drillvy memiliki tiga flavor. Setiap flavor memakai berkas environment sendiri.
-
-| Flavor | Perintah | Akhiran aplikasi Android |
-| --- | --- | --- |
-| `dev` | `flutter run` (bawaan) atau `flutter run` | `.dev` |
-| `staging` | `flutter run --flavor staging --dart-define-from-file=env/staging.json` | `.stg` |
-| `prod` | `flutter run --flavor prod --dart-define-from-file=env/prod.json` | tidak ada |
-
-`flutter run` biasa memakai flavor `dev`. Log error lokal tampil di Settings pada `dev` dan `staging`.
+1. Jalankan `flutter pub get`.
+2. Jalankan `dart run build_runner build --delete-conflicting-outputs` untuk membuat kode database.
+3. Jalankan `flutter gen-l10n` untuk membuat terjemahan.
+4. Jalankan `flutter run --profile -d ID_PERANGKAT`. Tidak ada flavor dan tidak ada berkas environment.
 
 ## Coba aplikasi dengan data contoh
 
-Buka Settings dari app bar, lalu ketuk **Isi data contoh**. Kembali ke Beranda untuk melihat catatan draf dan catatan terkirim.
+Buka Pengaturan, lalu ketuk **Isi data contoh**. Kembali ke Home untuk melihat rekaman draf dan terkirim. Tombol ini hanya ada di build debug dan profile. Build release menyembunyikannya.
 
-## Jalankan pengujian
+## Menjalankan tes
 
-Jalankan `flutter test` untuk pengujian unit dan widget. Lihat [Pengujian](/id/testing/) untuk daftar pemeriksaan lengkap.
+Jalankan `flutter test`. Lihat [Pengujian](/id/testing/) dan [Referensi tes](/id/test-reference/).
 
-Sumber: `pubspec.yaml`; `README.md`; `env/dev.json.example`
+Sumber: `pubspec.yaml`; `README.md`; `lib/core/config/app_info.dart`

@@ -55,3 +55,9 @@ Wajib untuk Drillvy: (1) halaman "Project structure" dan "File reference": setia
 - BELUM DI-PUSH. Perintah: `git push origin feat/apple-wave1` (jangan ke branch staging).
 - Berkas belum ter-track: docs-site/public/screenshots/tablet-*.png (screenshot tablet lama dari UI lama, ganti dengan yang baru).
 - Urutan kerja berikutnya: (1) cek di HP header menempel, Fill/Remove sample data, Pengaturan; (2) golden tablet/landscape + foto layar SM; (3) README + situs Astro sesuai spesifikasi di atas; (4) push; (5) get_it.
+
+## STATUS (2026-12-10 02:15, sesi 6)
+- get_it selesai (ADR-018, commit ccbbd14): lib/injection_container.dart, buildApp di app.dart, bootstrap dan platform_adapters dihapus. Tes test/app/injection_container_test.dart memeriksa semua sl<T>() terdaftar. Tes: test/support/deps.dart (DepsScope, bootstrap).
+- Golden: 72 gambar, semua layar di ponsel, ponsel landscape, iPad potret, tablet landscape.
+- Foto layar nyata SM-A507FN gelap dan terang di docs/screenshots/device. Situs docs: Get started, Startup flow, Guides, Features, Concepts, Reference, Contributing, Project structure, Test reference, Screenshots (EN dan ID), build 33 halaman, 0 tautan putus.
+- Masih terbuka: landscape ponsel (satu panel, 2 kolom, nav ringkas), StatefulShellRoute, pecah activity_form_page.dart, Widgetbook, jam yang bisa disuntik. Tema HP sekarang Terang (kembalikan ke Sistem di Pengaturan bila perlu). App lama com.drillvy.app.dev masih di HP.

@@ -1,0 +1,25 @@
+---
+title: Kontribusi
+description: Aturan kode dan aturan git untuk Drillvy.
+---
+
+## Menulis kode
+
+- Satu folder per fitur di `lib/features/`, dengan `data/` dan `ui/`. Kode bersama masuk ke `lib/core/`.
+- Aturan bisnis ada di cubit dan helper, bukan di widget. Helper di `ui/helper/` adalah Dart murni.
+- Widget kecil. Bagian form masuk ke `ui/widgets/form/`, satu berkas per kartu atau area.
+- Pakai widget bersama dari `lib/core/widgets/` (`AppButton`, `AppCard`, `AppDialog`, `AppBottomSheet`) sebelum membuat yang baru.
+- Ambil jarak, radius dan warna dari `AppTokens` dan `AppColors`. Jangan tulis angka atau warna mentah di layar.
+- Berkas memakai `snake_case`. Berkas widget berakhir `_widget.dart` atau ada di `form/`. Berkas cubit berakhir `_cubit.dart`.
+- Baca layanan dengan `sl<Tipe>()` hanya di tempat yang membuat cubit atau menangani aksi. Jangan oper `sl`.
+- Jalankan `flutter analyze --fatal-infos` dan `dart format` pada berkas yang kamu ubah. Jangan format seluruh repo.
+- Jangan pernah menghapus, melewati, atau melemahkan tes agar lulus.
+
+## Bekerja dengan git
+
+- Nama branch menjelaskan fitur, misalnya `feat/tablet-layout`.
+- Pesan commit dan judul PR dalam bahasa Inggris. Pakai awalan singkat: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `build:`.
+- Satu masalah per perubahan.
+- Docs: ubah `docs-site/pages/`. `project-structure`, `test-reference` dan `screenshots` dibuat otomatis. Ubah `scripts/file-notes.mjs` atau berkas aslinya, bukan halaman hasil.
+
+Sumber: `analysis_options.yaml`; `docs/adr/`

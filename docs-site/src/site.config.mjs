@@ -21,6 +21,11 @@ export default {
   nav: [
     { label: 'Get started', labelId: 'Mulai', path: '/get-started/' },
     { label: 'Features', labelId: 'Fitur', path: '/features/' },
+    { label: 'Startup flow', labelId: 'Alur startup', path: '/startup-flow/', more: true },
+    { label: 'Guides', labelId: 'Panduan', path: '/guides/', more: true },
+    { label: 'Concepts', labelId: 'Konsep', path: '/concepts/', more: true },
+    { label: 'Reference', labelId: 'Referensi', path: '/reference/', more: true },
+    { label: 'Contributing', labelId: 'Kontribusi', path: '/contributing/', more: true },
     { label: 'Project structure', labelId: 'Struktur proyek', path: '/project-structure/', more: true },
     { label: 'Architecture', labelId: 'Arsitektur', path: '/architecture/' },
     { label: 'Testing', labelId: 'Pengujian', path: '/testing/', more: true },

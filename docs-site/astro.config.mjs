@@ -59,7 +59,12 @@ export default defineConfig({
       // Keep slugs aligned with pages/ and src/site.config.mjs nav paths.
       sidebar: [
         { label: 'Get started', translations: { id: 'Mulai' }, collapsed: true, items: [{ slug: 'get-started' }] },
+        { label: 'Startup flow', translations: { id: 'Alur startup' }, collapsed: true, items: [{ slug: 'startup-flow' }] },
+        { label: 'Guides', translations: { id: 'Panduan' }, collapsed: true, items: [{ slug: 'guides' }] },
         { label: 'Features', translations: { id: 'Fitur' }, collapsed: true, items: [{ slug: 'features' }] },
+        { label: 'Concepts', translations: { id: 'Konsep' }, collapsed: true, items: [{ slug: 'concepts' }] },
+        { label: 'Reference', translations: { id: 'Referensi' }, collapsed: true, items: [{ slug: 'reference' }] },
+        { label: 'Contributing', translations: { id: 'Kontribusi' }, collapsed: true, items: [{ slug: 'contributing' }] },
         { label: 'Project structure', translations: { id: 'Struktur proyek' }, collapsed: true, items: [{ slug: 'project-structure' }] },
         { label: 'Architecture', translations: { id: 'Arsitektur' }, collapsed: true, items: [{ slug: 'architecture' }] },
         { label: 'Testing', translations: { id: 'Pengujian' }, collapsed: true, items: [{ slug: 'testing' }] },

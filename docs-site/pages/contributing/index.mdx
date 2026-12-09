@@ -1,0 +1,25 @@
+---
+title: Contributing
+description: Code rules and git rules for Drillvy.
+---
+
+## Write code
+
+- One folder per feature under `lib/features/`, with `data/` and `ui/`. Shared code goes in `lib/core/`.
+- Business rules live in cubits and helpers, not in widgets. Helpers in `ui/helper/` are pure Dart.
+- Widgets are small. A form part goes in `ui/widgets/form/`, one file per card or area.
+- Use shared widgets from `lib/core/widgets/` (`AppButton`, `AppCard`, `AppDialog`, `AppBottomSheet`) before you write a new one.
+- Take spacing, radius and colors from `AppTokens` and `AppColors`. Do not write raw numbers or colors in a screen.
+- Files use `snake_case`. A widget file ends with `_widget.dart` or sits in `form/`. A cubit file ends with `_cubit.dart`.
+- Read services with `sl<Type>()` only in the place that builds a cubit or handles an action. Do not pass `sl` around.
+- Run `flutter analyze --fatal-infos` and `dart format` on the files you changed. Do not format the whole repo.
+- Never delete, skip or weaken a test to make it pass.
+
+## Work with git
+
+- Branch names describe the feature, for example `feat/tablet-layout`.
+- Commit messages and PR titles are in English. Use a short prefix: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `build:`.
+- One issue per change.
+- Docs: edit `docs-site/pages/`. `project-structure`, `test-reference` and `screenshots` are generated. Edit `scripts/file-notes.mjs` or the real files, not the generated pages.
+
+Source: `analysis_options.yaml`; `docs/adr/`

@@ -1,0 +1,60 @@
+---
+title: Referensi
+description: Stack teknologi, penyimpanan lokal, lokalisasi, skrip dan berkas konfigurasi.
+---
+
+## Stack teknologi
+
+| Paket | Versi | Fungsi |
+| --- | --- | --- |
+| flutter_bloc | 9.1.1 | Pemegang state Cubit dan provider |
+| get_it | 9.3.0 | Service locator (`sl`) |
+| go_router | 18.1.4 | Rute |
+| drift, drift_flutter | 2.34.0, 0.3.1 | Database SQLite |
+| sensors_plus | 7.1.1 | Akselerometer dan giroskop |
+| image_picker, flutter_image_compress | 1.2.4, 2.5.1 | Kamera dan ukuran foto |
+| permission_handler | 13.0.2 | Izin kamera |
+| shared_preferences | 2.5.6 | Tema, bahasa, toggle grid |
+| path_provider, path | 2.1.6, 1.9.1 | Folder foto dan log |
+| intl | 0.20.2 | Tanggal dan terjemahan |
+| flutter_svg, iconoir_flutter | 2.5.0, 7.12.2 | Ikon |
+| mocktail, bloc_test | 1.0.5, 10.0.0 | Tes |
+
+## Penyimpanan lokal
+
+Semua data tetap di perangkat. Database drift bernama `drillvy` (`schemaVersion` 1).
+
+| Tabel | Kolom utama |
+| --- | --- |
+| `DrillingActivities` | `uuid`, `holeId`, `activityDate`, `workStatus`, `recordStatus` (draf atau terkirim), `photoPath`, `createdAt`, `updatedAt`, `submittedAt` |
+| `SensorReadings` | `activityId` (menaut ke aktivitas), jenis sensor, x, y, z |
+
+Foto adalah berkas di folder `photos/` pada dokumen aplikasi. Database hanya menyimpan path-nya. Log error adalah berkas di `logs/`. Pengaturan memakai `SharedPreferencesAsync`. Snapshot migrasi ada di `drift_schemas/`.
+
+## Lokalisasi
+
+Inggris (`app_en.arb`, templat) dan Indonesia (`app_id.arb`) di `lib/l10n/`. `flutter gen-l10n` menulis `lib/l10n/generated/`. Aplikasi mengikuti bahasa di Pengaturan, dan memakai Inggris untuk bahasa lain. `test/l10n` memeriksa bahwa kedua berkas punya kunci yang sama.
+
+## Skrip
+
+| Skrip | Fungsi |
+| --- | --- |
+| `tool/verify.sh` | pub get, pembuatan kode, analyze, tes dengan coverage, cek coverage, gitleaks |
+| `tool/check_coverage.dart` | Gagal bila berkas `lib/` yang dicakup punya baris tak tercakup |
+| `tool/update_goldens.sh` | Menulis ulang PNG golden di `test/golden/goldens` |
+| `docs-site/scripts/gen-reference.mjs` | Membuat Struktur proyek dan Referensi tes |
+| `docs-site/scripts/gen-screenshots.mjs` | Membuat halaman Tangkapan layar |
+
+## Berkas konfigurasi proyek
+
+| Berkas | Fungsi |
+| --- | --- |
+| `pubspec.yaml` | Paket, aset, font, versi aplikasi |
+| `analysis_options.yaml` | Aturan lint. Banyak yang berupa error |
+| `build.yaml` | Memberi tahu drift letak kelas database |
+| `l10n.yaml` | Pengaturan pembuat terjemahan |
+| `flutter_native_splash.yaml` | Warna dan gambar splash |
+| `dart_test.yaml` | Tag tes `golden` |
+| `.gitleaks.toml` | Pengaturan pindai rahasia |
+
+Sumber: `pubspec.yaml`; `lib/core/database/app_database.dart`; `l10n.yaml`; `tool/`

@@ -1,0 +1,34 @@
+---
+title: Concepts
+description: "How the code is designed: state, dependencies, errors, theme, storage and translation."
+---
+
+## State management
+
+Each screen has a Cubit (flutter_bloc). A Cubit holds one state class and emits a new one. Widgets read it with `BlocBuilder`. The list cubits (`DraftListCubit`, `SubmittedListCubit`) are created once in `buildApp` and live for the whole app, so the lists do not reload when you return to Home. The form cubit is shared by the form and the detail screen.
+
+## Dependency injection
+
+`lib/injection_container.dart` registers everything in get_it (`sl`). Services, the repository and `SettingsCubit` are singletons. Other cubits are factories. Read a service with `sl<ImageService>()`. Tests replace services with fakes through `initializeDependencies(...)` or `DepsScope`. See ADR-018.
+
+## Error handling
+
+Repository and service calls return `DataState`: `DataSuccess` or `DataFailed` with an `AppFailure` code. Cubits turn a failure into a state that the screen shows. Unhandled Flutter and platform errors go to `ErrorLogService`, which writes a short local file with no personal data. There is no error log screen.
+
+## Theming
+
+`AppColors` holds the palette for light and dark. `AppTokens` holds spacing, radius and text styles. Read tokens with `context.tokens`. `AppTheme` builds `ThemeData`. Settings sets system, light or dark.
+
+## Storage layer
+
+Only `DrillingRepository` reads and writes the database. It exposes drift streams, so lists update by themselves when a record changes. Photos are files. The database stores their paths.
+
+## Localization system
+
+All user text lives in the two `.arb` files. Widgets call `AppLocalizations.of(context)`. Dates use one format, `AppDateFormat`, per language.
+
+## Sensors
+
+`SensorService` reads a stream for one second after the user taps **Capture**, and stores the average. It marks a reading as unsteady when the standard deviation is high.
+
+Source: `lib/injection_container.dart`; `lib/core/`; `docs/adr/`
