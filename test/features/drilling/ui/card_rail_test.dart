@@ -43,10 +43,7 @@ Future<void> _pump(
         child: child!,
       ),
       home: Scaffold(
-        body: ActivityCardWidget(
-          activity: activity,
-          onTap: () {},
-        ),
+        body: ActivityCardWidget(activity: activity, onTap: () {}),
       ),
     ),
   );

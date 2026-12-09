@@ -96,7 +96,8 @@ The code follows a feature-first MVVM architecture. Pages and widgets read state
 ```text
 lib/
 ├── main.dart
-├── app/            App shell, bootstrap, platform adapters, router
+├── injection_container.dart   get_it setup (sl)
+├── app/            App shell (buildApp), nav bar, router
 ├── core/
 │   ├── config/     Environment configuration (AppEnv)
 │   ├── constants/  App limits (AppLimits)

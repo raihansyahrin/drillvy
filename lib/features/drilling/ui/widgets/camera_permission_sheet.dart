@@ -1,3 +1,4 @@
+import 'package:drillvy/injection_container.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/widgets/app_bottom_sheet.dart';
@@ -5,7 +6,6 @@ import 'package:drillvy/core/widgets/app_button.dart';
 import 'package:drillvy/core/widgets/app_icon.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 /// Opens the camera permission sheet. Returns the permission status after
@@ -26,14 +26,14 @@ class CameraPermissionSheet extends StatelessWidget {
   final bool permanentlyDenied;
 
   Future<void> _onContinue(BuildContext context) async {
-    final status = await context.read<ImageService>().requestCamera();
+    final status = await sl<ImageService>().requestCamera();
     if (context.mounted) {
       Navigator.of(context).pop<PermissionStatus>(status);
     }
   }
 
   Future<void> _onOpenSettings(BuildContext context) async {
-    await context.read<ImageService>().openSettings();
+    await sl<ImageService>().openSettings();
   }
 
   @override

@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'package:drillvy/core/resources/app_failure.dart';
 import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
@@ -71,9 +72,9 @@ void main() {
         excludeId: any(named: 'excludeId'),
       ),
     ).thenAnswer((_) async => null);
-    when(
-      () => repo.getById(7),
-    ).thenAnswer((_) async => DataSuccess(makeActivity(date: DateTime(2026, 12, 7))));
+    when(() => repo.getById(7)).thenAnswer(
+      (_) async => DataSuccess(makeActivity(date: DateTime(2026, 12, 7))),
+    );
     when(
       () => repo.saveDraft(any()),
     ).thenAnswer((_) async => const DataSuccess(7));
@@ -110,12 +111,12 @@ void main() {
       );
     }
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<SensorService>.value(value: sensors),
-          RepositoryProvider<ImageService>.value(value: images),
-          RepositoryProvider<SettingsService>.value(value: settings),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<SensorService>(sensors),
+          Dep<ImageService>(images),
+          Dep<SettingsService>(settings),
         ],
         child: MaterialApp.router(
           routerConfig: GoRouter(
@@ -130,53 +131,59 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a form that fails to load offers retry and then shows the activity', (
+  testWidgets(
+    'a form that fails to load offers retry and then shows the activity',
+    (tester) async {
+      when(() => repo.getById(7)).thenAnswer(
+        (_) async => const DataFailed<DrillingActivityModel>(
+          AppFailure(FailureCode.database),
+        ),
+      );
+      await pump(tester, ValueNotifier(7));
+      expect(find.text(en.errorGeneric), findsWidgets);
+      expect(find.text('DH-001'), findsNothing);
+
+      when(() => repo.getById(7)).thenAnswer(
+        (_) async => DataSuccess(makeActivity(date: DateTime(2026, 12, 7))),
+      );
+      await tester.tap(find.text(en.retry));
+      await tester.pumpAndSettle();
+
+      expect(find.text('DH-001'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'submit stays disabled without a date and shows no required text',
+    (tester) async {
+      when(
+        () => repo.getById(7),
+      ).thenAnswer((_) async => DataSuccess(makeActivity()));
+      await pump(tester, ValueNotifier(7));
+
+      final submit = tester.widget<FilledButton>(
+        find.descendant(
+          of: find.byType(FormActionsWidget),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(submit.onPressed, isNull);
+      expect(find.text(en.required), findsNothing);
+    },
+  );
+
+  testWidgets('saving a duplicate draft anyway saves the draft', (
     tester,
   ) async {
-    when(() => repo.getById(7)).thenAnswer(
-      (_) async => const DataFailed<DrillingActivityModel>(
-        AppFailure(FailureCode.database),
-      ),
-    );
-    await pump(tester, ValueNotifier(7));
-    expect(find.text(en.errorGeneric), findsWidgets);
-    expect(find.text('DH-001'), findsNothing);
-
-    when(
-      () => repo.getById(7),
-    ).thenAnswer((_) async => DataSuccess(makeActivity(date: DateTime(2026, 12, 7))));
-    await tester.tap(find.text(en.retry));
-    await tester.pumpAndSettle();
-
-    expect(find.text('DH-001'), findsOneWidget);
-  });
-
-  testWidgets('submit stays disabled without a date and shows no required text', (
-    tester,
-  ) async {
-    when(
-      () => repo.getById(7),
-    ).thenAnswer((_) async => DataSuccess(makeActivity()));
-    await pump(tester, ValueNotifier(7));
-
-    final submit = tester.widget<FilledButton>(
-      find.descendant(
-        of: find.byType(FormActionsWidget),
-        matching: find.byType(FilledButton),
-      ),
-    );
-    expect(submit.onPressed, isNull);
-    expect(find.text(en.required), findsNothing);
-  });
-
-  testWidgets('saving a duplicate draft anyway saves the draft', (tester) async {
     when(
       () => repo.findDuplicate(
         holeId: any(named: 'holeId'),
         activityDate: any(named: 'activityDate'),
         excludeId: any(named: 'excludeId'),
       ),
-    ).thenAnswer((_) async => makeActivity(id: 99, date: DateTime(2026, 12, 7)));
+    ).thenAnswer(
+      (_) async => makeActivity(id: 99, date: DateTime(2026, 12, 7)),
+    );
     await pump(tester, ValueNotifier(7));
 
     await tester.tap(
@@ -207,21 +214,22 @@ void main() {
     verify(() => images.pick(ImageSource.camera)).called(1);
   });
 
-  testWidgets('a form for the open activity is not reloaded when it is shown again', (
-    tester,
-  ) async {
-    final form = ActivityFormCubit(repo, sensors, images);
-    final workspace = ActivityWorkspaceCubit()..selectActivity(7);
-    addTearDown(form.close);
-    addTearDown(workspace.close);
-    await form.load(7);
-    clearInteractions(repo);
+  testWidgets(
+    'a form for the open activity is not reloaded when it is shown again',
+    (tester) async {
+      final form = ActivityFormCubit(repo, sensors, images);
+      final workspace = ActivityWorkspaceCubit()..selectActivity(7);
+      addTearDown(form.close);
+      addTearDown(workspace.close);
+      await form.load(7);
+      clearInteractions(repo);
 
-    await pump(tester, ValueNotifier(7), form: form, workspace: workspace);
+      await pump(tester, ValueNotifier(7), form: form, workspace: workspace);
 
-    verifyNever(() => repo.getById(any()));
-    expect(find.text('DH-001'), findsOneWidget);
-  });
+      verifyNever(() => repo.getById(any()));
+      expect(find.text('DH-001'), findsOneWidget);
+    },
+  );
 
   testWidgets('switching the form to a new activity tells the workspace', (
     tester,

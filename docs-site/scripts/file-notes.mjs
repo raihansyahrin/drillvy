@@ -33,12 +33,12 @@ export const folderNotes = {
 };
 
 export const fileNotes = {
-  'lib/main.dart': ['Starts the app: builds the services, then runs DrillingApp.', 'Memulai aplikasi: membuat layanan, lalu menjalankan DrillingApp.'],
-  'lib/app/app.dart': ['Root widget: MaterialApp.router, theme, locale, providers.', 'Widget akar: MaterialApp.router, tema, bahasa, provider.'],
+  'lib/main.dart': ['Starts the app: sets up get_it, hooks error logging, runs buildApp.', 'Memulai aplikasi: menyiapkan get_it, memasang log error, menjalankan buildApp.'],
+  'lib/injection_container.dart': ['get_it setup: registers every service, repository and cubit. Read with sl<Type>().', 'Pengaturan get_it: mendaftarkan semua layanan, repository dan cubit. Dibaca dengan sl<Tipe>().'],
+  'lib/features/settings/data/sample_assets.dart': ['Copies sample photos from assets into the photo folder.', 'Menyalin foto contoh dari aset ke folder foto.'],
+  'lib/app/app.dart': ['Root widget (MaterialApp.router) and buildApp: loads settings, recovers a lost photo, adds the cubits.', 'Widget akar (MaterialApp.router) dan buildApp: memuat pengaturan, memulihkan foto hilang, menambah cubit.'],
   'lib/app/app_bloc_observer.dart': ['Logs Cubit errors to the local error log.', 'Mencatat error Cubit ke log error lokal.'],
   'lib/app/app_nav_bar.dart': ['Bottom navigation bar (Activities and Settings).', 'Bilah navigasi bawah (Aktivitas dan Pengaturan).'],
-  'lib/app/bootstrap.dart': ['Builds services, loads settings, recovers a lost photo, returns the ready app.', 'Membuat layanan, memuat pengaturan, memulihkan foto yang hilang, mengembalikan aplikasi siap.'],
-  'lib/app/platform_adapters.dart': ['Creates the real database, settings and sensor services. Tests replace these.', 'Membuat database, pengaturan dan layanan sensor asli. Tes menggantinya.'],
   'lib/app/router.dart': ['go_router route table: Home, form, detail, Settings.', 'Tabel rute go_router: Home, form, detail, Pengaturan.'],
   'lib/core/config/app_info.dart': ['App name, version and the sample data switch (off in release builds).', 'Nama aplikasi, versi dan saklar data contoh (mati di build release).'],
   'lib/core/config/app_perf.dart': ['Performance switches such as the pseudo 3D sensor view.', 'Saklar performa seperti tampilan sensor pseudo 3D.'],

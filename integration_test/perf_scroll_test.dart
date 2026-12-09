@@ -1,6 +1,6 @@
-import 'package:drillvy/app/bootstrap.dart';
 import 'dart:ui';
 
+import '../test/support/deps.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';

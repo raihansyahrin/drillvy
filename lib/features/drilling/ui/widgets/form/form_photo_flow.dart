@@ -1,3 +1,4 @@
+import 'package:drillvy/injection_container.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/services/image_service.dart';
@@ -5,7 +6,6 @@ import 'package:drillvy/core/services/settings_service.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_cubit.dart';
 import 'package:drillvy/features/drilling/ui/widgets/camera_permission_sheet.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -18,7 +18,7 @@ Future<void> pickFormPhoto(
   int? draftId,
 ) async {
   if (source == ImageSource.camera) {
-    final images = context.read<ImageService>();
+    final images = sl<ImageService>();
     var status = await images.cameraStatus();
     if (!context.mounted) return;
     if (!status.isGranted && !status.isLimited) {
@@ -42,7 +42,7 @@ Future<void> pickFormPhoto(
 
 void _setPendingPhotoTarget(BuildContext context, int? draftId) {
   try {
-    final settings = context.read<SettingsService>();
+    final settings = sl<SettingsService>();
     unawaited(settings.setPendingPhotoTarget(draftId));
   } catch (_) {
     // Optional in isolated widget tests without SettingsService.

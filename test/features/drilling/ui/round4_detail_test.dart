@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/resources/data_state.dart';
@@ -27,7 +28,6 @@ class _MockDrillingRepository extends Mock implements DrillingRepository {}
 class _MockSensorService extends Mock implements SensorService {}
 
 class _MockImageService extends Mock implements ImageService {}
-
 
 DrillingActivityModel _activity({required RecordStatus status, int id = 1}) {
   final now = DateTime(2026, 12, 8, 10, 30);
@@ -128,11 +128,11 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<SensorService>.value(value: sensors),
-          RepositoryProvider<ImageService>.value(value: images),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<SensorService>(sensors),
+          Dep<ImageService>(images),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -227,11 +227,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<SensorService>.value(value: sensors),
-          RepositoryProvider<ImageService>.value(value: images),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<SensorService>(sensors),
+          Dep<ImageService>(images),
         ],
         child: MaterialApp(
           theme: AppTheme.dark(),
@@ -250,5 +250,4 @@ void main() {
     pending.complete(DataSuccess(_activity(status: RecordStatus.draft, id: 3)));
     await tester.pumpAndSettle();
   });
-
 }

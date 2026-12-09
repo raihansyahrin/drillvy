@@ -12,7 +12,8 @@ Titik masuk aplikasi.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `main.dart` | Memulai aplikasi: membuat layanan, lalu menjalankan DrillingApp. | - |
+| `injection_container.dart` | Pengaturan get_it: mendaftarkan semua layanan, repository dan cubit. Dibaca dengan sl&lt;Tipe&gt;(). | `app`, `activity_form_page`, `home_page` +6 |
+| `main.dart` | Memulai aplikasi: menyiapkan get_it, memasang log error, menjalankan buildApp. | - |
 
 ## `lib/app/`
 
@@ -20,12 +21,10 @@ Kerangka aplikasi: startup, rute, bilah navigasi, penyambungan platform.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `app.dart` | Widget akar: MaterialApp.router, tema, bahasa, provider. | `bootstrap` |
-| `app_bloc_observer.dart` | Mencatat error Cubit ke log error lokal. | `bootstrap` |
+| `app.dart` | Widget akar (MaterialApp.router) dan buildApp: memuat pengaturan, memulihkan foto hilang, menambah cubit. | `main` |
+| `app_bloc_observer.dart` | Mencatat error Cubit ke log error lokal. | `app` |
 | `app_nav_bar.dart` | Bilah navigasi bawah (Aktivitas dan Pengaturan). | `home_page`, `activity_list_widget`, `empty_state_widget` +1 |
-| `bootstrap.dart` | Membuat layanan, memuat pengaturan, memulihkan foto yang hilang, mengembalikan aplikasi siap. | `main` |
-| `platform_adapters.dart` | Membuat database, pengaturan dan layanan sensor asli. Tes menggantinya. | `bootstrap` |
-| `router.dart` | Tabel rute go_router: Home, form, detail, Pengaturan. | `app`, `app_nav_bar`, `bootstrap` +5 |
+| `router.dart` | Tabel rute go_router: Home, form, detail, Pengaturan. | `app`, `app_nav_bar`, `activity_form_page` +4 |
 
 ## `lib/core/config/`
 
@@ -33,7 +32,7 @@ Konstanta dan info waktu build.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `app_info.dart` | Nama aplikasi, versi dan saklar data contoh (mati di build release). | `bootstrap`, `activity_list_widget`, `settings_page` +1 |
+| `app_info.dart` | Nama aplikasi, versi dan saklar data contoh (mati di build release). | `activity_list_widget`, `settings_page`, `injection_container` |
 | `app_perf.dart` | Saklar performa seperti tampilan sensor pseudo 3D. | `app_nav_bar` |
 
 ## `lib/core/constants/`
@@ -50,7 +49,7 @@ Database SQLite drift.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `app_database.dart` | Tabel drift (aktivitas, pembacaan sensor) dan kelas database. | `bootstrap`, `platform_adapters`, `drilling_repository` |
+| `app_database.dart` | Tabel drift (aktivitas, pembacaan sensor) dan kelas database. | `drilling_repository`, `injection_container` |
 | `app_database.g.dart` | Dibuat oleh drift. Jangan diubah. | - |
 
 ## `lib/core/layout/`
@@ -68,7 +67,7 @@ Tipe hasil dan kegagalan.
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
 | `app_failure.dart` | Kode kegagalan dan tipe error AppFailure. | `app_bloc_observer`, `data_state`, `image_service` +7 |
-| `data_state.dart` | Pembungkus hasil DataSuccess atau DataFailed. | `bootstrap`, `image_service`, `sensor_service` +5 |
+| `data_state.dart` | Pembungkus hasil DataSuccess atau DataFailed. | `app`, `image_service`, `sensor_service` +5 |
 
 ## `lib/core/services/`
 
@@ -76,10 +75,10 @@ Layanan perangkat: kamera dan foto, sensor, pengaturan, log error.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `error_log_service.dart` | Menyimpan log error lokal singkat di perangkat. | `app_bloc_observer`, `bootstrap`, `main` |
-| `image_service.dart` | Izin kamera, ambil foto, kompresi dan pembersihan. | `bootstrap`, `platform_adapters`, `activity_form_cubit` +4 |
-| `sensor_service.dart` | Membaca akselerometer dan giroskop dan merata-ratakan satu tangkapan. | `bootstrap`, `platform_adapters`, `activity_form_cubit` +2 |
-| `settings_service.dart` | Menyimpan tema, bahasa dan toggle grid di perangkat. | `bootstrap`, `platform_adapters`, `home_page` +2 |
+| `error_log_service.dart` | Menyimpan log error lokal singkat di perangkat. | `app_bloc_observer`, `injection_container`, `main` |
+| `image_service.dart` | Izin kamera, ambil foto, kompresi dan pembersihan. | `app`, `activity_form_cubit`, `activity_list_cubit` +3 |
+| `sensor_service.dart` | Membaca akselerometer dan giroskop dan merata-ratakan satu tangkapan. | `activity_form_cubit`, `form_sensor_field`, `injection_container` |
+| `settings_service.dart` | Menyimpan tema, bahasa dan toggle grid di perangkat. | `app`, `home_page`, `form_photo_flow` +2 |
 
 ## `lib/core/theme/`
 
@@ -136,7 +135,7 @@ Satu-satunya kode yang membaca dan menulis aktivitas di database.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `drilling_repository.dart` | Simpan, muat, daftar, kirim, hapus dan cek duplikat aktivitas. | `bootstrap`, `activity_form_cubit`, `activity_list_cubit` +2 |
+| `drilling_repository.dart` | Simpan, muat, daftar, kirim, hapus dan cek duplikat aktivitas. | `app`, `activity_form_cubit`, `activity_list_cubit` +2 |
 
 ## `lib/features/drilling/ui/cubit/`
 
@@ -144,11 +143,11 @@ Pemegang state (Cubit) untuk daftar, workspace dan form.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `activity_form_cubit.dart` | Logika form: field, validasi, tangkap sensor, foto, simpan dan kirim. | `bootstrap`, `activity_form_page`, `form_app_bar` +7 |
+| `activity_form_cubit.dart` | Logika form: field, validasi, tangkap sensor, foto, simpan dan kirim. | `app`, `activity_form_page`, `form_app_bar` +8 |
 | `activity_form_state.dart` | State form dan aturan field kurang atau buang. | `activity_form_cubit`, `activity_form_page`, `form_app_bar` +6 |
-| `activity_list_cubit.dart` | Daftar draf dan rekaman terkirim, dengan filter dan urutan. | `bootstrap`, `home_page`, `activity_list_widget` |
+| `activity_list_cubit.dart` | Daftar draf dan rekaman terkirim, dengan filter dan urutan. | `app`, `home_page`, `activity_list_widget` +1 |
 | `activity_list_state.dart` | State daftar, opsi filter dan urutan. | `activity_list_cubit`, `activity_filter_sheet`, `activity_list_widget` |
-| `activity_workspace_cubit.dart` | Memuat satu aktivitas untuk form atau layar detail. | `bootstrap`, `router`, `activity_form_page` +1 |
+| `activity_workspace_cubit.dart` | Memuat satu aktivitas untuk form atau layar detail. | `app`, `router`, `activity_form_page` +2 |
 | `activity_workspace_state.dart` | State workspace: memuat, siap, gagal. | `activity_workspace_cubit` |
 
 ## `lib/features/drilling/ui/helper/`
@@ -226,7 +225,8 @@ Penulis data contoh.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `sample_data_seeder.dart` | Menulis atau menghapus rekaman contoh (hanya build non-release). | `bootstrap`, `activity_list_widget`, `sample_data_cubit` +1 |
+| `sample_assets.dart` | Menyalin foto contoh dari aset ke folder foto. | `app`, `injection_container` |
+| `sample_data_seeder.dart` | Menulis atau menghapus rekaman contoh (hanya build non-release). | `activity_list_widget`, `sample_data_cubit`, `injection_container` |
 
 ## `lib/features/settings/ui/cubit/`
 
@@ -234,9 +234,9 @@ Pemegang state untuk pengaturan dan data contoh.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `sample_data_cubit.dart` | State tombol Isi dan Hapus data contoh. | `settings_page` |
+| `sample_data_cubit.dart` | State tombol Isi dan Hapus data contoh. | `settings_page`, `injection_container` |
 | `sample_data_state.dart` | State data contoh. | `sample_data_cubit`, `settings_page` |
-| `settings_cubit.dart` | Logika pengaturan tema, bahasa dan grid. | `app`, `bootstrap`, `language_selector_widget` +1 |
+| `settings_cubit.dart` | Logika pengaturan tema, bahasa dan grid. | `app`, `language_selector_widget`, `theme_selector_widget` +1 |
 | `settings_state.dart` | State pengaturan. | `app`, `settings_cubit`, `language_selector_widget` +1 |
 
 ## `lib/features/settings/ui/pages/`

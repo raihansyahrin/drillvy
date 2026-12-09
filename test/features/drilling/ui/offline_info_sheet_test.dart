@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/services/image_service.dart';
@@ -73,11 +74,8 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<ImageService>.value(value: images),
-        ],
+      DepsScope(
+        deps: [Dep<DrillingRepository>(repo), Dep<ImageService>(images)],
         child: MultiBlocProvider(
           providers: [
             BlocProvider<DraftListCubit>(

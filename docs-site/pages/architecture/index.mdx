@@ -42,7 +42,7 @@ flowchart LR
 
 - Each async cubit uses one five-value status: `initial`, `loading`, `loaded`, `empty`, or `error`.
 - Operations that run during a loaded form, such as saving or capturing a sensor, have their own fields.
-- Dependencies are provided with `RepositoryProvider` and `MultiBlocProvider` in the bootstrap code.
+- Dependencies are registered in get_it (`sl`) in `injection_container.dart`. Cubits are provided with `MultiBlocProvider` in `buildApp`.
 
 ## Database
 
@@ -58,4 +58,4 @@ flowchart LR
 - A failure carries an `AppFailure` with a code, such as `database`, `sensorUnavailable`, `photoTooLarge`, or `notEditable`.
 - The UI maps each code to a localized message.
 
-Source: `lib/app/bootstrap.dart`; `lib/core/database/app_database.dart`; `lib/core/resources/data_state.dart`; `lib/core/resources/app_failure.dart`
+Source: `lib/injection_container.dart`; `lib/core/database/app_database.dart`; `lib/core/resources/data_state.dart`; `lib/core/resources/app_failure.dart`

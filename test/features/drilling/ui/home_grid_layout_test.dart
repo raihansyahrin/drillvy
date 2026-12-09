@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/services/image_service.dart';
@@ -85,12 +86,12 @@ void main() {
 
   Future<void> pumpHome(WidgetTester tester) async {
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<SensorService>.value(value: sensors),
-          RepositoryProvider<ImageService>.value(value: images),
-          RepositoryProvider<SettingsService>.value(value: settings),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<SensorService>(sensors),
+          Dep<ImageService>(images),
+          Dep<SettingsService>(settings),
         ],
         child: MultiBlocProvider(
           providers: [

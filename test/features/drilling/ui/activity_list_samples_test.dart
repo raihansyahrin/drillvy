@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'package:drift/native.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/services/image_service.dart';
@@ -28,12 +29,11 @@ void main() {
   Future<void> pump(WidgetTester tester, {SampleDataSeeder? seeder}) async {
     final images = _MockImageService();
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<ImageService>.value(value: images),
-          if (seeder != null)
-            RepositoryProvider<SampleDataSeeder>.value(value: seeder),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<ImageService>(images),
+          if (seeder != null) Dep<SampleDataSeeder>(seeder),
         ],
         child: MultiBlocProvider(
           providers: [

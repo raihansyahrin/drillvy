@@ -1,8 +1,9 @@
+import 'package:drillvy/injection_container.dart';
+import '../../support/deps.dart';
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:drillvy/app/bootstrap.dart';
-import 'package:drillvy/app/platform_adapters.dart';
+import 'package:drillvy/features/settings/data/sample_assets.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/core/services/image_service.dart';
@@ -16,7 +17,6 @@ import 'package:drillvy/features/settings/ui/widgets/language_selector_widget.da
 import 'package:drillvy/features/settings/ui/widgets/theme_selector_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -178,9 +178,7 @@ void main() {
     await tester.tap(find.text('Fill sample data'));
     await tester.pumpAndSettle();
 
-    final repo = RepositoryProvider.of<DrillingRepository>(
-      tester.element(find.byType(Scaffold).first),
-    );
+    final repo = sl<DrillingRepository>();
     final drafts = await tester.runAsync(
       () => repo.watchByStatus(RecordStatus.draft).first,
     );
@@ -244,9 +242,7 @@ void main() {
     expect(find.text('Drillvy'), findsOneWidget);
   });
 
-  testWidgets('developer actions are list rows with labels', (
-    tester,
-  ) async {
+  testWidgets('developer actions are list rows with labels', (tester) async {
     await pumpApp(tester);
     await goTo(tester, '/settings');
     await tester.drag(find.byType(ListView), const Offset(0, -400));
@@ -262,9 +258,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     await goTo(tester, '/settings');
-    final repo = RepositoryProvider.of<DrillingRepository>(
-      tester.element(find.byType(Scaffold).first),
-    );
+    final repo = sl<DrillingRepository>();
     await tester.runAsync(
       () => repo.saveDraft(const ActivityDraftModel(holeId: 'MANUAL-1')),
     );
@@ -312,9 +306,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final repo = RepositoryProvider.of<DrillingRepository>(
-      tester.element(find.byType(Scaffold).first),
-    );
+    final repo = sl<DrillingRepository>();
     final drafts = await tester.runAsync(
       () => repo.watchByStatus(RecordStatus.draft).first,
     );

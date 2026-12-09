@@ -71,12 +71,7 @@ void main() {
   }
 
   ActivityFormCubit createCubit() {
-    return ActivityFormCubit(
-      repo,
-      sensors,
-      images,
-      clock: () => now,
-    );
+    return ActivityFormCubit(repo, sensors, images, clock: () => now);
   }
 
   setUpAll(() {
@@ -135,9 +130,8 @@ void main() {
       'loading a submitted activity makes the form read-only and ignores edits',
       setUp: () {
         when(() => repo.getById(7)).thenAnswer(
-          (_) async => DataSuccess(
-            makeActivity(recordStatus: RecordStatus.submitted),
-          ),
+          (_) async =>
+              DataSuccess(makeActivity(recordStatus: RecordStatus.submitted)),
         );
       },
       build: createCubit,
@@ -196,9 +190,9 @@ void main() {
   group('autosave and flush', () {
     test('autosaves 800 ms after the last change once hole id exists', () {
       fakeAsync((async) {
-        when(() => repo.saveDraft(any())).thenAnswer(
-          (_) async => const DataSuccess(10),
-        );
+        when(
+          () => repo.saveDraft(any()),
+        ).thenAnswer((_) async => const DataSuccess(10));
 
         final cubit = createCubit();
         unawaited(cubit.load(null));
@@ -244,8 +238,7 @@ void main() {
         async.elapse(AppLimits.autosaveDebounce);
         async.flushMicrotasks();
 
-        final captured =
-            verify(() => repo.saveDraft(captureAny())).captured;
+        final captured = verify(() => repo.saveDraft(captureAny())).captured;
         expect(captured, hasLength(2));
         expect((captured[0] as ActivityDraftModel).id, isNull);
         expect((captured[1] as ActivityDraftModel).id, equals(42));
@@ -275,9 +268,9 @@ void main() {
 
     test('flushAutosave saves immediately', () {
       fakeAsync((async) {
-        when(() => repo.saveDraft(any())).thenAnswer(
-          (_) async => const DataSuccess(12),
-        );
+        when(
+          () => repo.saveDraft(any()),
+        ).thenAnswer((_) async => const DataSuccess(12));
 
         final cubit = createCubit();
         unawaited(cubit.load(null));
@@ -301,17 +294,15 @@ void main() {
       'capture keeps the previous reading when the sensor fails',
       setUp: () {
         var calls = 0;
-        when(() => sensors.capture(SensorType.accelerometer)).thenAnswer(
-          (_) async {
-            calls += 1;
-            if (calls == 1) {
-              return DataSuccess(sampleReading);
-            }
-            return const DataFailed(
-              AppFailure(FailureCode.sensorUnavailable),
-            );
-          },
-        );
+        when(() => sensors.capture(SensorType.accelerometer)).thenAnswer((
+          _,
+        ) async {
+          calls += 1;
+          if (calls == 1) {
+            return DataSuccess(sampleReading);
+          }
+          return const DataFailed(AppFailure(FailureCode.sensorUnavailable));
+        });
       },
       build: createCubit,
       act: (cubit) async {
@@ -377,9 +368,9 @@ void main() {
     blocTest<ActivityFormCubit, ActivityFormState>(
       'cancel changes nothing',
       setUp: () {
-        when(() => images.pick(ImageSource.gallery)).thenAnswer(
-          (_) async => const DataSuccess<String?>(null),
-        );
+        when(
+          () => images.pick(ImageSource.gallery),
+        ).thenAnswer((_) async => const DataSuccess<String?>(null));
       },
       build: createCubit,
       act: (cubit) async {
@@ -395,15 +386,15 @@ void main() {
     blocTest<ActivityFormCubit, ActivityFormState>(
       'replacing a photo deletes the previous photo file after save',
       setUp: () {
-        when(() => repo.getById(7)).thenAnswer(
-          (_) async => DataSuccess(makeActivity()),
-        );
-        when(() => images.pick(ImageSource.gallery)).thenAnswer(
-          (_) async => const DataSuccess('/tmp/new.jpg'),
-        );
-        when(() => repo.saveDraft(any())).thenAnswer(
-          (_) async => const DataSuccess(7),
-        );
+        when(
+          () => repo.getById(7),
+        ).thenAnswer((_) async => DataSuccess(makeActivity()));
+        when(
+          () => images.pick(ImageSource.gallery),
+        ).thenAnswer((_) async => const DataSuccess('/tmp/new.jpg'));
+        when(
+          () => repo.saveDraft(any()),
+        ).thenAnswer((_) async => const DataSuccess(7));
       },
       build: createCubit,
       act: (cubit) async {
@@ -434,9 +425,9 @@ void main() {
     blocTest<ActivityFormCubit, ActivityFormState>(
       'saveDraft saves a draft when only hole id is filled',
       setUp: () {
-        when(() => repo.saveDraft(any())).thenAnswer(
-          (_) async => const DataSuccess(1),
-        );
+        when(
+          () => repo.saveDraft(any()),
+        ).thenAnswer((_) async => const DataSuccess(1));
       },
       build: createCubit,
       act: (cubit) async {
@@ -475,12 +466,12 @@ void main() {
     blocTest<ActivityFormCubit, ActivityFormState>(
       'submit succeeds when all fields are filled',
       setUp: () {
-        when(() => repo.getById(7)).thenAnswer(
-          (_) async => DataSuccess(makeActivity()),
-        );
-        when(() => repo.submit(any())).thenAnswer(
-          (_) async => const DataSuccess(7),
-        );
+        when(
+          () => repo.getById(7),
+        ).thenAnswer((_) async => DataSuccess(makeActivity()));
+        when(
+          () => repo.submit(any()),
+        ).thenAnswer((_) async => const DataSuccess(7));
       },
       build: createCubit,
       act: (cubit) async {
@@ -496,12 +487,12 @@ void main() {
     test('two quick submits save once', () {
       fakeAsync((async) {
         final submitCompleter = Completer<DataState<int>>();
-        when(() => repo.getById(7)).thenAnswer(
-          (_) async => DataSuccess(makeActivity()),
-        );
-        when(() => repo.submit(any())).thenAnswer(
-          (_) => submitCompleter.future,
-        );
+        when(
+          () => repo.getById(7),
+        ).thenAnswer((_) async => DataSuccess(makeActivity()));
+        when(
+          () => repo.submit(any()),
+        ).thenAnswer((_) => submitCompleter.future);
 
         final cubit = createCubit();
         unawaited(cubit.load(7));
@@ -530,9 +521,9 @@ void main() {
       'submit with a duplicate emits the duplicate and does not save',
       setUp: () {
         final existing = makeActivity(id: 99, uuid: 'uuid-99');
-        when(() => repo.getById(7)).thenAnswer(
-          (_) async => DataSuccess(makeActivity()),
-        );
+        when(
+          () => repo.getById(7),
+        ).thenAnswer((_) async => DataSuccess(makeActivity()));
         when(
           () => repo.findDuplicate(
             holeId: any(named: 'holeId'),
@@ -556,9 +547,9 @@ void main() {
       'submit with ignoreDuplicate saves',
       setUp: () {
         final existing = makeActivity(id: 99, uuid: 'uuid-99');
-        when(() => repo.getById(7)).thenAnswer(
-          (_) async => DataSuccess(makeActivity()),
-        );
+        when(
+          () => repo.getById(7),
+        ).thenAnswer((_) async => DataSuccess(makeActivity()));
         when(
           () => repo.findDuplicate(
             holeId: any(named: 'holeId'),
@@ -566,9 +557,9 @@ void main() {
             excludeId: any(named: 'excludeId'),
           ),
         ).thenAnswer((_) async => existing);
-        when(() => repo.submit(any())).thenAnswer(
-          (_) async => const DataSuccess(7),
-        );
+        when(
+          () => repo.submit(any()),
+        ).thenAnswer((_) async => const DataSuccess(7));
       },
       build: createCubit,
       act: (cubit) async {
@@ -587,14 +578,11 @@ void main() {
         fakeAsync((async) {
           final existing = makeActivity(id: 99, uuid: 'uuid-99');
           when(
-            () => repo.findDuplicate(
-              holeId: ' dh-001 ',
-              activityDate: today,
-            ),
+            () => repo.findDuplicate(holeId: ' dh-001 ', activityDate: today),
           ).thenAnswer((_) async => existing);
-          when(() => repo.saveDraft(any())).thenAnswer(
-            (_) async => const DataSuccess(15),
-          );
+          when(
+            () => repo.saveDraft(any()),
+          ).thenAnswer((_) async => const DataSuccess(15));
 
           final cubit = createCubit();
           unawaited(cubit.load(null));
@@ -623,9 +611,9 @@ void main() {
             excludeId: any(named: 'excludeId'),
           ),
         ).thenAnswer((_) async => existing);
-        when(() => repo.saveDraft(any())).thenAnswer(
-          (_) async => const DataSuccess(16),
-        );
+        when(
+          () => repo.saveDraft(any()),
+        ).thenAnswer((_) async => const DataSuccess(16));
 
         final cubit = createCubit();
         unawaited(cubit.load(null));

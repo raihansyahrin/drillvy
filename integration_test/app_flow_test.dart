@@ -1,7 +1,7 @@
 import 'dart:io';
 
+import '../test/support/deps.dart';
 import 'package:drift/native.dart';
-import 'package:drillvy/app/bootstrap.dart';
 import 'package:drillvy/core/constants/app_limits.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/services/image_service.dart';

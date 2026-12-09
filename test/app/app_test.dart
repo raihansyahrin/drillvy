@@ -1,8 +1,8 @@
+import '../support/deps.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
-import 'package:drillvy/app/bootstrap.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';

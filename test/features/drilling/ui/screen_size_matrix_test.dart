@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
@@ -237,21 +238,18 @@ Future<void> _pumpScreen(
         builder: (_, state) =>
             ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
       ),
-      GoRoute(
-        path: '/settings',
-        builder: (_, _) => SettingsPage(),
-      ),
+      GoRoute(path: '/settings', builder: (_, _) => SettingsPage()),
     ],
   );
 
   await tester.pumpWidget(
-    MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider<DrillingRepository>.value(value: repo),
-        RepositoryProvider<SensorService>.value(value: sensors),
-        RepositoryProvider<ImageService>.value(value: images),
-        RepositoryProvider<SettingsService>.value(value: settings),
-        RepositoryProvider<SampleDataSeeder>.value(value: seeder),
+    DepsScope(
+      deps: [
+        Dep<DrillingRepository>(repo),
+        Dep<SensorService>(sensors),
+        Dep<ImageService>(images),
+        Dep<SettingsService>(settings),
+        Dep<SampleDataSeeder>(seeder),
       ],
       child: MultiBlocProvider(
         providers: [

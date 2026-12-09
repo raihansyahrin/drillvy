@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/resources/data_state.dart';
@@ -150,11 +151,11 @@ void main() {
     bool realDetail = false,
   }) async {
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<SensorService>.value(value: sensors),
-          RepositoryProvider<ImageService>.value(value: images),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<SensorService>(sensors),
+          Dep<ImageService>(images),
         ],
         child: MultiBlocProvider(
           providers: [

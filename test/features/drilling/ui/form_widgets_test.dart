@@ -24,7 +24,11 @@ void main() {
     final today = DateUtils.dateOnly(DateTime.now());
     await pump(
       tester,
-      DateFieldWidget(date: today, readOnly: false, onChanged: (d) => picked = d),
+      DateFieldWidget(
+        date: today,
+        readOnly: false,
+        onChanged: (d) => picked = d,
+      ),
     );
 
     await tester.tap(find.byType(DateFieldWidget));
@@ -40,11 +44,17 @@ void main() {
     expect(picked, today);
   });
 
-  testWidgets('closing the date picker keeps the date unchanged', (tester) async {
+  testWidgets('closing the date picker keeps the date unchanged', (
+    tester,
+  ) async {
     DateTime? picked;
     await pump(
       tester,
-      DateFieldWidget(date: null, readOnly: false, onChanged: (d) => picked = d),
+      DateFieldWidget(
+        date: null,
+        readOnly: false,
+        onChanged: (d) => picked = d,
+      ),
     );
 
     await tester.tap(find.byType(DateFieldWidget));
@@ -62,7 +72,9 @@ void main() {
     expect(picked, isNull);
   });
 
-  testWidgets('choosing gallery in the source sheet reports the gallery', (tester) async {
+  testWidgets('choosing gallery in the source sheet reports the gallery', (
+    tester,
+  ) async {
     ImageSource? source;
     await pump(
       tester,
@@ -82,7 +94,9 @@ void main() {
     expect(source, ImageSource.gallery);
   });
 
-  testWidgets('a photo file with no content shows a broken image icon', (tester) async {
+  testWidgets('a photo file with no content shows a broken image icon', (
+    tester,
+  ) async {
     final directory = Directory.systemTemp.createTempSync('photo_picker_');
     addTearDown(() => directory.deleteSync(recursive: true));
     final file = File('${directory.path}/bad.jpg')..writeAsBytesSync([]);

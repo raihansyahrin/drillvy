@@ -1,3 +1,4 @@
+import 'package:drillvy/injection_container.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -58,14 +59,8 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
   }
 
   Future<void> _onLoadSamples(BuildContext context) async {
-    SampleDataSeeder? seeder;
-    try {
-      seeder = context.read<SampleDataSeeder>();
-    } catch (_) {
-      seeder = null;
-    }
-    if (seeder != null) {
-      await seeder.seed();
+    if (sl.isRegistered<SampleDataSeeder>()) {
+      await sl<SampleDataSeeder>().seed();
     } else if (context.mounted) {
       await context.push('/settings');
     }

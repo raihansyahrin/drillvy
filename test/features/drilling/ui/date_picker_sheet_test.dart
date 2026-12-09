@@ -175,11 +175,7 @@ void main() {
         final handle = tester.ensureSemantics();
         final now = DateUtils.dateOnly(DateTime.now());
         DateTime? picked;
-        await pumpDateField(
-          tester,
-          date: now,
-          onChanged: (d) => picked = d,
-        );
+        await pumpDateField(tester, date: now, onChanged: (d) => picked = d);
 
         await tester.tap(find.byType(DateFieldWidget));
         await tester.pumpAndSettle();

@@ -1,6 +1,7 @@
 // Golden tests for the real screens at phone and tablet sizes.
 // Run `tool/update_goldens.sh` to write PNGs, then `flutter test test/golden`.
 // Data is fixed (no DateTime.now) so the PNGs do not change between runs.
+import '../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/services/image_service.dart';
@@ -75,7 +76,6 @@ final _draftB = _record(
 );
 final _sent = _record(id: 3, status: RecordStatus.submitted, holeId: 'DH-003');
 
-
 void main() {
   late _MockDrillingRepository repo;
   late _MockImageService images;
@@ -132,13 +132,12 @@ void main() {
     required Widget child,
     SettingsService? settings,
   }) {
-    return MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider<DrillingRepository>.value(value: repo),
-        RepositoryProvider<SensorService>.value(value: sensors),
-        RepositoryProvider<ImageService>.value(value: images),
-        if (settings != null)
-          RepositoryProvider<SettingsService>.value(value: settings),
+    return DepsScope(
+      deps: [
+        Dep<DrillingRepository>(repo),
+        Dep<SensorService>(sensors),
+        Dep<ImageService>(images),
+        if (settings != null) Dep<SettingsService>(settings),
       ],
       child: child,
     );
@@ -371,8 +370,8 @@ void main() {
       testWidgets('settings ${device.name} ${brightness.name}', (tester) async {
         setGoldenDevice(tester, device);
         await tester.pumpWidget(
-          RepositoryProvider<SampleDataSeeder>.value(
-            value: seeder,
+          DepsScope(
+            deps: [Dep<SampleDataSeeder>(seeder)],
             child: BlocProvider(
               create: (_) =>
                   SettingsCubit(SettingsService(SharedPreferencesAsync())),

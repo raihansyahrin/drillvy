@@ -1,3 +1,4 @@
+import 'package:drillvy/injection_container.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -51,11 +52,7 @@ class _HomePageState extends State<HomePage>
   }
 
   SettingsService? _maybeReadSettings() {
-    try {
-      return context.read<SettingsService>();
-    } on ProviderNotFoundException {
-      return null;
-    }
+    return sl.isRegistered<SettingsService>() ? sl<SettingsService>() : null;
   }
 
   Future<void> _loadGridLayout() async {

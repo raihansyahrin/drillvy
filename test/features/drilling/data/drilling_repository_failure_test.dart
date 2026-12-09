@@ -31,33 +31,47 @@ void main() {
         .data;
   }
 
-  test('reading an activity fails with a database failure when the database is closed', () async {
-    final activity = await savedActivity();
-    await db.close();
+  test(
+    'reading an activity fails with a database failure when the database is closed',
+    () async {
+      final activity = await savedActivity();
+      await db.close();
 
-    final result = await repo.getById(activity.id);
+      final result = await repo.getById(activity.id);
 
-    expect((result as DataFailed<DrillingActivityModel>).failure.code,
-        FailureCode.database);
-  });
+      expect(
+        (result as DataFailed<DrillingActivityModel>).failure.code,
+        FailureCode.database,
+      );
+    },
+  );
 
-  test('deleting a draft fails with a database failure when the database is closed', () async {
-    final activity = await savedActivity();
-    await db.close();
+  test(
+    'deleting a draft fails with a database failure when the database is closed',
+    () async {
+      final activity = await savedActivity();
+      await db.close();
 
-    final result = await repo.deleteDraft(activity.id);
+      final result = await repo.deleteDraft(activity.id);
 
-    expect((result as DataFailed<String?>).failure.code, FailureCode.database);
-  });
+      expect(
+        (result as DataFailed<String?>).failure.code,
+        FailureCode.database,
+      );
+    },
+  );
 
-  test('restoring a draft fails with a database failure when the database is closed', () async {
-    final activity = await savedActivity();
-    await db.close();
+  test(
+    'restoring a draft fails with a database failure when the database is closed',
+    () async {
+      final activity = await savedActivity();
+      await db.close();
 
-    final result = await repo.restoreDraft(activity);
+      final result = await repo.restoreDraft(activity);
 
-    expect((result as DataFailed<int>).failure.code, FailureCode.database);
-  });
+      expect((result as DataFailed<int>).failure.code, FailureCode.database);
+    },
+  );
 
   test('a restored draft keeps its activity date and work status', () async {
     final activity = await savedActivity();
@@ -72,20 +86,23 @@ void main() {
     expect(loaded.workStatus, WorkStatus.complete);
   });
 
-  test('adding samples refuses more submitted records than drafts given', () async {
-    expect(
-      () => repo.insertSamples(const [
-        ActivityDraftModel(holeId: 'DH-1'),
-      ], submitCount: 2),
-      throwsRangeError,
-    );
-    expect(
-      () => repo.insertSamples(const [
-        ActivityDraftModel(holeId: 'DH-1'),
-      ], submitCount: -1),
-      throwsRangeError,
-    );
-  });
+  test(
+    'adding samples refuses more submitted records than drafts given',
+    () async {
+      expect(
+        () => repo.insertSamples(const [
+          ActivityDraftModel(holeId: 'DH-1'),
+        ], submitCount: 2),
+        throwsRangeError,
+      );
+      expect(
+        () => repo.insertSamples(const [
+          ActivityDraftModel(holeId: 'DH-1'),
+        ], submitCount: -1),
+        throwsRangeError,
+      );
+    },
+  );
 
   test('a stored work status that the app does not know is rejected', () {
     expect(() => WorkStatus.fromDb('paused'), throwsArgumentError);

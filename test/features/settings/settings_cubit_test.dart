@@ -66,5 +66,4 @@ void main() {
       verify(() => service.setLocale(const Locale('id'))).called(1);
     },
   );
-
 }

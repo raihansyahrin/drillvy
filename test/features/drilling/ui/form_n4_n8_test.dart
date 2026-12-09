@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/resources/data_state.dart';
@@ -18,7 +19,6 @@ import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart'
 import 'package:drillvy/features/drilling/ui/widgets/work_status_dropdown_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -127,11 +127,11 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<SensorService>.value(value: sensors),
-          RepositoryProvider<ImageService>.value(value: images),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<SensorService>(sensors),
+          Dep<ImageService>(images),
         ],
         child: MaterialApp.router(
           routerConfig: router,

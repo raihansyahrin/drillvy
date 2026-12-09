@@ -1,3 +1,4 @@
+import '../../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/config/app_info.dart';
@@ -27,8 +28,8 @@ Future<void> _pump(
   SharedPreferencesAsyncPlatform.instance =
       InMemorySharedPreferencesAsync.empty();
   await tester.pumpWidget(
-    RepositoryProvider<SampleDataSeeder>.value(
-      value: seeder ?? _MockSeeder(),
+    DepsScope(
+      deps: [Dep<SampleDataSeeder>(seeder ?? _MockSeeder())],
       child: BlocProvider(
         create: (_) => SettingsCubit(SettingsService(SharedPreferencesAsync())),
         child: MaterialApp(

@@ -1,3 +1,4 @@
+import 'package:drillvy/injection_container.dart';
 // Activity form page: this file is wiring only (lifecycle, cubit, handlers).
 // Sections live in widgets/form/*, scroll state in form_scroll_controller.dart,
 // and all form logic in ActivityFormCubit.
@@ -5,15 +6,12 @@ import 'dart:async';
 
 import 'package:drillvy/core/layout/window_size_helper.dart';
 import 'package:drillvy/core/resources/app_failure.dart';
-import 'package:drillvy/core/services/image_service.dart';
-import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/theme/header_fade_background.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
-import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_cubit.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_state.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_workspace_cubit.dart';
@@ -80,11 +78,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       _cubit = provided;
       _ownsCubit = false;
     } else {
-      _cubit = ActivityFormCubit(
-        context.read<DrillingRepository>(),
-        context.read<SensorService>(),
-        context.read<ImageService>(),
-      );
+      _cubit = sl<ActivityFormCubit>();
       _ownsCubit = true;
     }
     _previousState = _cubit.state;

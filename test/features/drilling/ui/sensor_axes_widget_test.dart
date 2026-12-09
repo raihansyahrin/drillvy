@@ -124,9 +124,7 @@ void main() {
   ) async {
     await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'en');
     expect(
-      find.text(
-        'Arrow: measured acceleration. At rest it points up.',
-      ),
+      find.text('Arrow: measured acceleration. At rest it points up.'),
       findsOneWidget,
     );
     expect(find.text('Average of the last 1 second'), findsOneWidget);
@@ -152,9 +150,7 @@ void main() {
     expect(find.text('Rata-rata 1 detik terakhir'), findsOneWidget);
     await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'id');
     expect(
-      find.text(
-        'Panah: percepatan terukur. Saat diam menunjuk ke atas.',
-      ),
+      find.text('Panah: percepatan terukur. Saat diam menunjuk ke atas.'),
       findsOneWidget,
     );
   });

@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'package:drift/native.dart';
 import 'package:drillvy/core/constants/app_limits.dart';
 import 'package:drillvy/core/database/app_database.dart';
@@ -17,7 +18,6 @@ import 'package:drillvy/features/drilling/ui/widgets/discard_dialog_widget.dart'
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -232,12 +232,12 @@ void main() {
         ],
       );
       await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: [
-            RepositoryProvider<DrillingRepository>.value(value: pageRepo),
-            RepositoryProvider<SensorService>.value(value: sensors),
-            RepositoryProvider<ImageService>.value(value: images),
-            RepositoryProvider<SettingsService>.value(value: settings),
+        DepsScope(
+          deps: [
+            Dep<DrillingRepository>(pageRepo),
+            Dep<SensorService>(sensors),
+            Dep<ImageService>(images),
+            Dep<SettingsService>(settings),
           ],
           child: MaterialApp.router(
             routerConfig: router,

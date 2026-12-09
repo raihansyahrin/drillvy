@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/resources/app_failure.dart';
@@ -92,11 +93,8 @@ void main() {
       for (final theme in [AppTheme.dark(), AppTheme.light()]) {
         final tokens = theme.extension<AppTokens>()!;
         await tester.pumpWidget(
-          MultiRepositoryProvider(
-            providers: [
-              RepositoryProvider<DrillingRepository>.value(value: repo),
-              RepositoryProvider<ImageService>.value(value: images),
-            ],
+          DepsScope(
+            deps: [Dep<DrillingRepository>(repo), Dep<ImageService>(images)],
             child: MultiBlocProvider(
               providers: [
                 BlocProvider<DraftListCubit>(
@@ -133,11 +131,11 @@ void main() {
       addTearDown(router.dispose);
 
       await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: [
-            RepositoryProvider<DrillingRepository>.value(value: repo),
-            RepositoryProvider<SensorService>.value(value: sensors),
-            RepositoryProvider<ImageService>.value(value: images),
+        DepsScope(
+          deps: [
+            Dep<DrillingRepository>(repo),
+            Dep<SensorService>(sensors),
+            Dep<ImageService>(images),
           ],
           child: MaterialApp.router(
             routerConfig: router,
@@ -161,10 +159,8 @@ void main() {
       addTearDown(settingsCubit.close);
 
       await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: [
-            RepositoryProvider<SampleDataSeeder>.value(value: seeder),
-          ],
+        DepsScope(
+          deps: [Dep<SampleDataSeeder>(seeder)],
           child: BlocProvider<SettingsCubit>.value(
             value: settingsCubit,
             child: MaterialApp(

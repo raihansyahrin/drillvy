@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'dart:async';
 
 import 'package:drillvy/app/router.dart';
@@ -177,12 +178,12 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<SensorService>.value(value: sensors),
-          RepositoryProvider<ImageService>.value(value: images),
-          RepositoryProvider<SettingsService>.value(value: settings),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<SensorService>(sensors),
+          Dep<ImageService>(images),
+          Dep<SettingsService>(settings),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -228,11 +229,11 @@ void main() {
         });
 
         await tester.pumpWidget(
-          MultiRepositoryProvider(
-            providers: [
-              RepositoryProvider<DrillingRepository>.value(value: repo),
-              RepositoryProvider<SensorService>.value(value: sensors),
-              RepositoryProvider<ImageService>.value(value: images),
+          DepsScope(
+            deps: [
+              Dep<DrillingRepository>(repo),
+              Dep<SensorService>(sensors),
+              Dep<ImageService>(images),
             ],
             child: MaterialApp.router(
               locale: const Locale('id'),

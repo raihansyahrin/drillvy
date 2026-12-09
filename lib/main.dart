@@ -1,16 +1,13 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:path_provider/path_provider.dart';
 
-import 'core/config/app_info.dart';
+import 'app/app.dart';
 import 'core/services/error_log_service.dart';
-
-import 'app/bootstrap.dart';
+import 'injection_container.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,18 +15,15 @@ Future<void> main() async {
   await initializeDateFormatting('id');
   // Not awaited: the platform call took ~1.8 s on the phone (round 5b, 26).
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-  final errorLog = ErrorLogService(
-    logsDir: () async =>
-        Directory('${(await getApplicationDocumentsDirectory()).path}/logs'),
-    appVersion: AppInfo.full,
-  );
-  Future<void> recordSafely(
-    Object error,
-    StackTrace? stack,
-    String context,
-  ) async {
+  await initializeDependencies();
+  _logErrors(sl<ErrorLogService>());
+  runApp(await buildApp());
+}
+
+void _logErrors(ErrorLogService log) {
+  Future<void> record(Object error, StackTrace? stack, String context) async {
     try {
-      await errorLog.record(
+      await log.record(
         error.runtimeType.toString(),
         stack,
         context: context,
@@ -42,12 +36,11 @@ Future<void> main() async {
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
-    unawaited(recordSafely(details.exception, details.stack, 'flutter'));
+    unawaited(record(details.exception, details.stack, 'flutter'));
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     debugPrint('Unhandled ${error.runtimeType}');
-    unawaited(recordSafely(error, stack, 'platform'));
+    unawaited(record(error, stack, 'platform'));
     return true;
   };
-  runApp(await bootstrap(errorLog: errorLog));
 }

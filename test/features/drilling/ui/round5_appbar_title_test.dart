@@ -1,3 +1,4 @@
+import '../../../support/deps.dart';
 import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/error_log_service.dart';
 import 'package:drillvy/core/services/image_service.dart';
@@ -94,16 +95,14 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<SensorService>.value(value: _MockSensorService()),
-          RepositoryProvider<ImageService>.value(value: images),
-          RepositoryProvider<SettingsService>.value(value: settings),
-          RepositoryProvider<ErrorLogService>.value(value: errorLogs),
-          RepositoryProvider<SampleDataSeeder>.value(
-            value: _MockSampleDataSeeder(),
-          ),
+      DepsScope(
+        deps: [
+          Dep<DrillingRepository>(repo),
+          Dep<SensorService>(_MockSensorService()),
+          Dep<ImageService>(images),
+          Dep<SettingsService>(settings),
+          Dep<ErrorLogService>(errorLogs),
+          Dep<SampleDataSeeder>(_MockSampleDataSeeder()),
         ],
         child: MaterialApp.router(
           routerConfig: router,

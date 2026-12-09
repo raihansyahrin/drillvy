@@ -1,3 +1,4 @@
+import 'package:drillvy/injection_container.dart';
 import 'dart:async';
 
 import 'package:drillvy/core/services/sensor_service.dart';
@@ -38,7 +39,7 @@ class FormSensorField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final sensors = context.read<SensorService>();
+    final sensors = sl<SensorService>();
     return BlocBuilder<ActivityFormCubit, ActivityFormState>(
       buildWhen: (prev, curr) =>
           _readingOf(prev.draft) != _readingOf(curr.draft) ||

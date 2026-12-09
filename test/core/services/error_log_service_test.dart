@@ -1,9 +1,9 @@
+import '../../support/deps.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
-import 'package:drillvy/app/bootstrap.dart';
 import 'package:drillvy/app/app_bloc_observer.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/resources/app_failure.dart';
@@ -148,7 +148,7 @@ void main() {
     Bloc.observer = AppBlocObserver(
       ErrorLogService(
         logsDir: () async => throw FileSystemException('logs unavailable'),
-            appVersion: '1.0.0+1',
+        appVersion: '1.0.0+1',
       ),
     );
     addTearDown(() => Bloc.observer = previousObserver);

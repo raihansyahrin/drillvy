@@ -1,7 +1,7 @@
+import '../support/deps.dart';
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:drillvy/app/bootstrap.dart';
 import 'package:drillvy/app/router.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/resources/data_state.dart';
@@ -194,11 +194,8 @@ void main() {
   ) async {
     final repo = DrillingRepository(db);
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<ImageService>.value(value: images),
-        ],
+      DepsScope(
+        deps: [Dep<DrillingRepository>(repo), Dep<ImageService>(images)],
         child: MultiBlocProvider(
           providers: [
             BlocProvider<DraftListCubit>(
@@ -247,7 +244,7 @@ void main() {
 
       final app = await tester.runAsync(bootstrap);
 
-      expect(app, isA<MultiRepositoryProvider>());
+      expect(app, isA<MultiBlocProvider>());
     },
   );
 }

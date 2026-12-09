@@ -1,3 +1,4 @@
+import 'package:drillvy/injection_container.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +10,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/header_fade_background.dart';
 import '../../../../core/widgets/app_widgets.dart';
-import '../../data/sample_data_seeder.dart';
 import '../cubit/sample_data_cubit.dart';
 import '../cubit/sample_data_state.dart';
 import '../widgets/language_selector_widget.dart';
@@ -27,7 +27,7 @@ class SettingsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     return BlocProvider(
-      create: (context) => SampleDataCubit(context.read<SampleDataSeeder>()),
+      create: (_) => sl<SampleDataCubit>(),
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: AppTheme.overlayStyleFor(Theme.of(context).brightness),
         child: Scaffold(
