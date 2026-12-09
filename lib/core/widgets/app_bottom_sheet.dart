@@ -17,7 +17,9 @@ Future<T?> showAppSheet<T>({
     backgroundColor: Colors.transparent,
     elevation: 0,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppTokens.radius28),
+      ),
     ),
     builder: builder,
   );
@@ -27,6 +29,7 @@ class AppBottomSheet extends StatelessWidget {
   const AppBottomSheet({
     required this.child,
     this.title,
+    this.footer,
     this.padding = const EdgeInsets.fromLTRB(
       AppTokens.space20,
       AppTokens.space12,
@@ -37,6 +40,9 @@ class AppBottomSheet extends StatelessWidget {
   });
 
   final String? title;
+
+  /// Pinned under the scrolling content (e.g. Reset / Apply).
+  final Widget? footer;
   final Widget child;
   final EdgeInsetsGeometry padding;
 
@@ -45,7 +51,9 @@ class AppBottomSheet extends StatelessWidget {
     final tokens = context.tokens;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    const radius = BorderRadius.vertical(top: Radius.circular(28));
+    const radius = BorderRadius.vertical(
+      top: Radius.circular(AppTokens.radius28),
+    );
 
     return Material(
       color: tokens.surfaceRaised,
@@ -90,39 +98,57 @@ class AppBottomSheet extends StatelessWidget {
   }
 
   Widget _content(AppTokens tokens) {
-    return SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: padding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tokens.textSecondary.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: const SizedBox(width: 36, height: 5),
+    final scroll = SingleChildScrollView(
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: tokens.textSecondary.withValues(alpha: 0.5),
+                // Radius 2-3 dp: tiny bar/indicator corner, no token.
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: const SizedBox(width: 36, height: 5),
+            ),
+          ),
+          if (title != null) ...[
+            const SizedBox(height: AppTokens.space16),
+            Text(
+              title!,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: tokens.textPrimary,
               ),
             ),
-            if (title != null) ...[
-              const SizedBox(height: AppTokens.space16),
-              Text(
-                title!,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: tokens.textPrimary,
-                ),
-              ),
-            ],
-            const SizedBox(height: AppTokens.space12),
-            child,
           ],
-        ),
+          const SizedBox(height: AppTokens.space12),
+          child,
+        ],
       ),
+    );
+    return SafeArea(
+      top: false,
+      child: footer == null
+          ? scroll
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: scroll),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.space20,
+                    AppTokens.space8,
+                    AppTokens.space20,
+                    AppTokens.space20,
+                  ),
+                  child: footer,
+                ),
+              ],
+            ),
     );
   }
 }

@@ -30,7 +30,7 @@ class _AppFieldTileState extends State<AppFieldTile> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(AppTokens.radius16);
     final enabled = widget.onTap != null;
     return AnimatedScale(
       scale: _pressed ? 0.98 : 1,

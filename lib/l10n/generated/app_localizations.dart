@@ -620,12 +620,6 @@ abstract class AppLocalizations {
   /// **'Select date'**
   String get dateHint;
 
-  /// No description provided for @fillRemainingToSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill {count} more to submit'**
-  String fillRemainingToSubmit(int count);
-
   /// No description provided for @draftSavedSnackbar.
   ///
   /// In en, this message translates to:
@@ -833,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Filter'**
+  /// **'Filter & Sort'**
   String get filterTitle;
 
   /// No description provided for @filterStatusSection.
@@ -919,6 +913,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tilt {degrees}°'**
   String sensorTiltLabel(String degrees);
+
+  /// No description provided for @sensorTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get sensorTotalLabel;
+
+  /// No description provided for @sensorTotalSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {value}'**
+  String sensorTotalSemantics(String value);
+
+  /// No description provided for @emptyPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo yet'**
+  String get emptyPhoto;
+
+  /// No description provided for @emptySensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Not captured yet'**
+  String get emptySensor;
+
+  /// No description provided for @filterSortSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get filterSortSection;
+
+  /// No description provided for @sortCompleteFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete dulu'**
+  String get sortCompleteFirst;
+
+  /// No description provided for @sortNotCompleteFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Complete dulu'**
+  String get sortNotCompleteFirst;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get sortOldest;
+
+  /// No description provided for @sortHoleIdAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hole ID A-Z'**
+  String get sortHoleIdAsc;
+
+  /// No description provided for @progressMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing: {fields}'**
+  String progressMissing(String fields);
+
+  /// No description provided for @progressAllFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'All filled'**
+  String get progressAllFilled;
+
+  /// No description provided for @progressSegmentFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}, filled'**
+  String progressSegmentFilled(String field);
+
+  /// No description provided for @progressSegmentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}, not filled'**
+  String progressSegmentMissing(String field);
 }
 
 class _AppLocalizationsDelegate

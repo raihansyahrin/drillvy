@@ -130,12 +130,6 @@
   "statusHint": "Select status",
   "holeIdHint": "e.g. BH-07",
   "dateHint": "Select date",
-  "fillRemainingToSubmit": "Fill {count} more to submit",
-  "@fillRemainingToSubmit": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "draftSavedSnackbar": "Draft saved to Offline",
   "submittedSnackbar": "Submitted. View in Online",
   "saveDraftSemantics": "Save as Draft, you can finish it later",
@@ -201,7 +195,7 @@
   "listCaptionDraft": "Drafts",
   "listCaptionSubmitted": "Submitted",
   "submittedInfoBody": "Submitted records are saved on this device and are read-only. There is no server sync yet.",
-  "filterTitle": "Filter",
+  "filterTitle": "Filter & Sort",
   "filterStatusSection": "Status",
   "filterDateSection": "Date",
   "filterAll": "All",
@@ -220,5 +214,24 @@
     "placeholders": {
       "degrees": { "type": "String" }
     }
-  }
+  },
+  "sensorTotalLabel": "Total",
+  "sensorTotalSemantics": "Total {value}",
+  "@sensorTotalSemantics": {"placeholders": {"value": {"type": "String"}}},
+  "emptyPhoto": "No photo yet",
+  "emptySensor": "Not captured yet",
+  "filterSortSection": "Sort",
+  "sortCompleteFirst": "Complete dulu",
+  "sortNotCompleteFirst": "Not Complete dulu",
+  "sortNewest": "Newest",
+  "sortOldest": "Oldest",
+  "sortHoleIdAsc": "Hole ID A-Z",
+  "filterSortSection": "Sort",
+  "progressMissing": "Missing: {fields}",
+  "@progressMissing": {"placeholders": {"fields": {"type": "String"}}},
+  "progressAllFilled": "All filled",
+  "progressSegmentFilled": "{field}, filled",
+  "@progressSegmentFilled": {"placeholders": {"field": {"type": "String"}}},
+  "progressSegmentMissing": "{field}, not filled",
+  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}}
 }

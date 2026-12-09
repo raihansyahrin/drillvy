@@ -33,4 +33,4 @@ Read this first in the new session. Reply in short Indonesian (owner rules in ~/
 
 ## Useful paths
 - Law and briefs: docs/design-briefs/law-v3.md, round4.md, round4-green.md, approved-preview-v2.png.
-- README.md of the project describes real behavior (offline-first, 800 ms autosave, 8 s undo, photo < 100,000 bytes, Submit needs 6 fields).
+- README.md of the project describes real behavior (offline-first, 800 ms autosave, 4 s undo, photo < 100,000 bytes, Submit needs 6 fields).

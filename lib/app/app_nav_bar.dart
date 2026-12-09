@@ -79,7 +79,7 @@ class AppNavBar extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: fillColor,
-        borderRadius: BorderRadius.circular(36),
+        borderRadius: BorderRadius.circular(AppTokens.radius28),
         border: Border.all(color: borderColor, width: 1),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -123,7 +123,7 @@ class AppNavBar extends StatelessWidget {
         child: RepaintBoundary(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(36),
+              borderRadius: BorderRadius.circular(AppTokens.radius28),
               boxShadow: const [
                 BoxShadow(
                   offset: Offset(0, 8),
@@ -133,7 +133,7 @@ class AppNavBar extends StatelessWidget {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(36),
+              borderRadius: BorderRadius.circular(AppTokens.radius28),
               child: useOpaqueFallback
                   ? barContent
                   : BackdropFilter(
@@ -181,7 +181,7 @@ class _NavBarItem extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppTokens.radius28),
           splashFactory: NoSplash.splashFactory,
           highlightColor: Colors.transparent,
           onTap: onTap,
@@ -199,7 +199,7 @@ class _NavBarItem extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 decoration: BoxDecoration(
                   color: selected ? pillColor : Colors.transparent,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(AppTokens.radius28),
                   border: selected
                       ? Border.all(color: pillStrokeColor, width: 1)
                       : null,

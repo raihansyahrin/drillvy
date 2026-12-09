@@ -34,7 +34,7 @@ class HoleIdFieldWidget extends StatelessWidget {
     );
 
     return AppCard(
-      borderRadius: 28,
+      borderRadius: AppTokens.radius28,
       showShadow: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -113,7 +113,9 @@ class HoleIdFieldWidget extends StatelessWidget {
                         label: l10n.useSuggestionSemantics(suggestedHoleId!),
                         excludeSemantics: true,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(
+                            AppTokens.radius20,
+                          ),
                           onTap: () {
                             controller.value = TextEditingValue(
                               text: suggestedHoleId!,
@@ -133,7 +135,9 @@ class HoleIdFieldWidget extends StatelessWidget {
                                   horizontal: AppTokens.space16,
                                 ),
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(22),
+                                  borderRadius: BorderRadius.circular(
+                                    AppTokens.radius20,
+                                  ),
                                   border: Border.all(
                                     color: tokens.primary,
                                     width: 1.5,

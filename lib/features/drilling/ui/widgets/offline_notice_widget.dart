@@ -51,14 +51,23 @@ class OfflineNoticeWidget extends StatelessWidget {
       excludeSemantics: true,
       child: InkResponse(
         onTap: () => _showInfoSheet(context),
-        radius: 28,
+        radius: AppTokens.radius28,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+          constraints: const BoxConstraints.tightFor(width: 56, height: 56),
           child: Center(
-            child: AppIcon(
-              AppIcons.infoCircle,
-              size: AppTokens.icon20,
-              color: tokens.offlineChipFg,
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: tokens.fieldFill,
+                borderRadius: BorderRadius.circular(AppTokens.radius12),
+              ),
+              child: AppIcon(
+                AppIcons.infoCircle,
+                size: AppTokens.icon20,
+                color: tokens.offlineChipFg,
+              ),
             ),
           ),
         ),

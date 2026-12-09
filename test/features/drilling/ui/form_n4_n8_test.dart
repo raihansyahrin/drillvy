@@ -74,8 +74,12 @@ void main() {
         excludeId: any(named: 'excludeId'),
       ),
     ).thenAnswer((_) async => null);
-    when(() => repo.saveDraft(any())).thenAnswer((_) async => const DataSuccess(7));
-    when(() => repo.submit(any())).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.saveDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.submit(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
     when(() => images.delete(any())).thenAnswer((_) async {});
     when(
       () => images.cameraStatus(),
@@ -343,36 +347,40 @@ void main() {
           find.bySemanticsLabel('Kirim, catatan jadi baca-saja'),
           findsOneWidget,
         );
-        expect(find.text('Lengkapi 5 data lagi untuk mengirim'), findsOneWidget);
+        // Round 5 item 20d: the "Lengkapi N data lagi" caption is gone.
+        expect(find.text('Lengkapi 5 data lagi untuk mengirim'), findsNothing);
 
         handle.dispose();
       },
     );
 
-    testWidgets(
-      'Simpan draf and Kirim show distinct feedback snackbar copy',
-      (tester) async {
-        await pumpForm(tester, locale: const Locale('id'), size: const Size(400, 1400));
+    testWidgets('Simpan draf and Kirim show distinct feedback snackbar copy', (
+      tester,
+    ) async {
+      await pumpForm(
+        tester,
+        locale: const Locale('id'),
+        size: const Size(400, 1400),
+      );
 
-        await tester.enterText(
-          find.descendant(
-            of: find.byType(HoleIdFieldWidget),
-            matching: find.byType(TextField),
-          ),
-          'BH-07',
-        );
-        await tester.pump();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(HoleIdFieldWidget),
+          matching: find.byType(TextField),
+        ),
+        'BH-07',
+      );
+      await tester.pump();
 
-        await tester.tap(
-          find.descendant(
-            of: find.byType(FormActionsWidget),
-            matching: find.text('Simpan draf'),
-          ),
-        );
-        await tester.pump();
-        expect(find.text('Draf tersimpan di Offline'), findsOneWidget);
-      },
-    );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(FormActionsWidget),
+          matching: find.text('Simpan draf'),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Draf tersimpan di Offline'), findsOneWidget);
+    });
   });
 
   group('N8b Unsaved-changes dialog', () {
@@ -434,9 +442,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text(
-            'Data yang belum disimpan akan hilang kalau kamu keluar.',
-          ),
+          find.text('Data yang belum disimpan akan hilang kalau kamu keluar.'),
           findsOneWidget,
         );
         expect(find.text('Simpan sebagai draf'), findsOneWidget);

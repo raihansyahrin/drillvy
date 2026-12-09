@@ -162,7 +162,7 @@ class PhotoPickerWidget extends StatelessWidget {
     final actionLabel = hasPhoto ? l10n.changePhoto : l10n.takePicture;
 
     return AppCard(
-      borderRadius: 28,
+      borderRadius: AppTokens.radius28,
       showShadow: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -202,6 +202,10 @@ class PhotoPickerWidget extends StatelessWidget {
               ],
             ],
           ),
+          if (readOnly && !hasPhoto) ...[
+            const SizedBox(height: AppTokens.space16),
+            EmptyStateRow(icon: AppIcons.mediaImage, text: l10n.emptyPhoto),
+          ],
           if (hasPhoto) ...[
             const SizedBox(height: AppTokens.space16),
             _PhotoPreviewBox(
@@ -389,7 +393,7 @@ class _PhotoPreviewBoxState extends State<_PhotoPreviewBox> {
         return ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 320),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppTokens.radius20),
             child: Stack(
               children: [
                 GestureDetector(
@@ -432,7 +436,7 @@ class _PhotoPreviewBoxState extends State<_PhotoPreviewBox> {
                       excludeSemantics: true,
                       child: InkResponse(
                         onTap: widget.onRemoveTap,
-                        radius: 28,
+                        radius: AppTokens.radius28,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
                             minWidth: 56,
@@ -463,6 +467,30 @@ class _PhotoPreviewBoxState extends State<_PhotoPreviewBox> {
           ),
         );
       },
+    );
+  }
+}
+
+class EmptyStateRow extends StatelessWidget {
+  const EmptyStateRow({required this.icon, required this.text, super.key});
+
+  final AppIcons icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Row(
+      children: [
+        AppIcon(icon, size: AppTokens.icon24, color: tokens.textSecondary),
+        const SizedBox(width: AppTokens.space12),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+          ),
+        ),
+      ],
     );
   }
 }

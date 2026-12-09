@@ -1,9 +1,9 @@
+import 'package:drillvy/core/utils/app_date_format.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class DuplicateNoticeWidget extends StatelessWidget {
   const DuplicateNoticeWidget({
@@ -15,30 +15,20 @@ class DuplicateNoticeWidget extends StatelessWidget {
   final DrillingActivityModel duplicate;
   final VoidCallback onOpenExisting;
 
-  static final Map<String, DateFormat> _dateFormats = {};
-
-  static String _formatDate(DateTime date, String localeName) {
-    final formatter = _dateFormats.putIfAbsent(
-      localeName,
-      () => DateFormat.MMMd(localeName),
-    );
-    return formatter.format(date);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final dateText = duplicate.activityDate == null
         ? ''
-        : _formatDate(duplicate.activityDate!, l10n.localeName);
+        : AppDateFormat.date(duplicate.activityDate!, l10n.localeName);
 
     return Semantics(
       liveRegion: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: tokens.warning.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppTokens.radius12),
         ),
         child: Padding(
           padding: const EdgeInsets.only(

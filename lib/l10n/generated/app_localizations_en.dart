@@ -298,11 +298,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dateHint => 'Select date';
 
   @override
-  String fillRemainingToSubmit(int count) {
-    return 'Fill $count more to submit';
-  }
-
-  @override
   String get draftSavedSnackbar => 'Draft saved to Offline';
 
   @override
@@ -420,7 +415,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Submitted records are saved on this device and are read-only. There is no server sync yet.';
 
   @override
-  String get filterTitle => 'Filter';
+  String get filterTitle => 'Filter & Sort';
 
   @override
   String get filterStatusSection => 'Status';
@@ -464,5 +459,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sensorTiltLabel(String degrees) {
     return 'Tilt $degrees°';
+  }
+
+  @override
+  String get sensorTotalLabel => 'Total';
+
+  @override
+  String sensorTotalSemantics(String value) {
+    return 'Total $value';
+  }
+
+  @override
+  String get emptyPhoto => 'No photo yet';
+
+  @override
+  String get emptySensor => 'Not captured yet';
+
+  @override
+  String get filterSortSection => 'Sort';
+
+  @override
+  String get sortCompleteFirst => 'Complete dulu';
+
+  @override
+  String get sortNotCompleteFirst => 'Not Complete dulu';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortOldest => 'Oldest';
+
+  @override
+  String get sortHoleIdAsc => 'Hole ID A-Z';
+
+  @override
+  String progressMissing(String fields) {
+    return 'Missing: $fields';
+  }
+
+  @override
+  String get progressAllFilled => 'All filled';
+
+  @override
+  String progressSegmentFilled(String field) {
+    return '$field, filled';
+  }
+
+  @override
+  String progressSegmentMissing(String field) {
+    return '$field, not filled';
   }
 }

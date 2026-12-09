@@ -26,20 +26,20 @@ double contrast(Color a, Color b) {
 void main() {
   test('dark palette follows the Strava-like tokens', () {
     const t = AppTokens.dark;
-    expect(t.primary, const Color(0xFFFC4C02));
+    expect(t.primary, const Color(0xFFE8541A));
     expect(t.surface, const Color(0xFF000000));
     expect(t.surfaceRaised, const Color(0xFF141414));
     expect(t.fieldFill, const Color(0xFF1F1F1F));
     expect(t.textPrimary, const Color(0xFFFFFFFF));
     expect(t.textSecondary, const Color(0xFFB3B3B3));
     expect(t.onPrimary, const Color(0xFF000000));
-    expect(t.draftAccent, const Color(0xFFFC4C02));
+    expect(t.draftAccent, const Color(0xFFE8541A));
     expect(t.submittedAccent, const Color(0xFF8FE3A8));
   });
 
   test('light palette follows the Strava-like tokens', () {
     const t = AppTokens.light;
-    expect(t.primary, const Color(0xFFFC4C02));
+    expect(t.primary, const Color(0xFFE8541A));
     expect(t.surface, const Color(0xFFFFFFFF));
     expect(t.surfaceRaised, const Color(0xFFF7F7FA));
     expect(t.fieldFill, const Color(0xFFECECF1));
@@ -63,7 +63,10 @@ void main() {
   test('theme uses PlusJakartaSans as the only family', () {
     expect(AppTheme.fontFamily, 'PlusJakartaSans');
     expect(AppTheme.dark().textTheme.bodyMedium?.fontFamily, 'PlusJakartaSans');
-    expect(AppTheme.light().textTheme.titleLarge?.fontFamily, 'PlusJakartaSans');
+    expect(
+      AppTheme.light().textTheme.titleLarge?.fontFamily,
+      'PlusJakartaSans',
+    );
   });
 
   testWidgets('splash background is a full-screen radial glow', (tester) async {

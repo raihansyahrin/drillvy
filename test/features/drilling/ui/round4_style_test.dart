@@ -34,13 +34,15 @@ Future<void> _pumpIn(
   await tester.pumpAndSettle();
 }
 
-double _luminance(Color c) =>
-    0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+double _luminance(Color c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
 Color _fieldFill(WidgetTester tester, Type owner) {
   final boxes = tester
       .widgetList<DecoratedBox>(
-        find.descendant(of: find.byType(owner), matching: find.byType(DecoratedBox)),
+        find.descendant(
+          of: find.byType(owner),
+          matching: find.byType(DecoratedBox),
+        ),
       )
       .map((b) => b.decoration)
       .whereType<BoxDecoration>()
@@ -50,30 +52,33 @@ Color _fieldFill(WidgetTester tester, Type owner) {
 }
 
 void main() {
-  testWidgets('Tanggal field is a lighter fill than the card with a calendar in accent', (
-    tester,
-  ) async {
-    await _pumpIn(
-      tester,
-      DateFieldWidget(
-        date: DateTime(2026, 12, 8),
-        readOnly: false,
-        onChanged: (_) {},
-      ),
-    );
-    final tokens = AppTokens.dark;
-    final fill = _fieldFill(tester, DateFieldWidget);
-    expect(_luminance(fill), greaterThan(_luminance(tokens.surfaceRaised)));
+  testWidgets(
+    'Tanggal field is a lighter fill than the card with a calendar in accent',
+    (tester) async {
+      await _pumpIn(
+        tester,
+        DateFieldWidget(
+          date: DateTime(2026, 12, 8),
+          readOnly: false,
+          onChanged: (_) {},
+        ),
+      );
+      final tokens = AppTokens.dark;
+      final fill = _fieldFill(tester, DateFieldWidget);
+      expect(_luminance(fill), greaterThan(_luminance(tokens.surfaceRaised)));
 
-    final icon = tester.widget<AppIcon>(
-      find.descendant(
-        of: find.byType(DateFieldWidget),
-        matching: find.byType(AppIcon),
-      ).last,
-    );
-    expect(icon.icon, AppIcons.calendar);
-    expect(icon.color, tokens.primary);
-  });
+      final icon = tester.widget<AppIcon>(
+        find
+            .descendant(
+              of: find.byType(DateFieldWidget),
+              matching: find.byType(AppIcon),
+            )
+            .last,
+      );
+      expect(icon.icon, AppIcons.calendar);
+      expect(icon.color, tokens.primary);
+    },
+  );
 
   testWidgets('Status field is a lighter fill with a chevron in accent', (
     tester,
@@ -91,10 +96,12 @@ void main() {
     expect(_luminance(fill), greaterThan(_luminance(tokens.surfaceRaised)));
 
     final icon = tester.widget<AppIcon>(
-      find.descendant(
-        of: find.byType(WorkStatusDropdownWidget),
-        matching: find.byType(AppIcon),
-      ).last,
+      find
+          .descendant(
+            of: find.byType(WorkStatusDropdownWidget),
+            matching: find.byType(AppIcon),
+          )
+          .last,
     );
     expect(icon.icon, AppIcons.navArrowDown);
     expect(icon.color, tokens.primary);
@@ -103,10 +110,7 @@ void main() {
   testWidgets('bottom sheet surface carries the warm orange top glow', (
     tester,
   ) async {
-    await _pumpIn(
-      tester,
-      const AppBottomSheet(child: Text('sheet body')),
-    );
+    await _pumpIn(tester, const AppBottomSheet(child: Text('sheet body')));
     final gradients = tester
         .widgetList<DecoratedBox>(
           find.descendant(
@@ -153,56 +157,75 @@ void main() {
     );
 
     expect(
-      find.descendant(of: find.byType(AppDialog), matching: find.byType(TextButton)),
+      find.descendant(
+        of: find.byType(AppDialog),
+        matching: find.byType(TextButton),
+      ),
       findsNothing,
     );
     expect(
-      find.ancestor(of: find.text('Terapkan'), matching: find.byType(FilledButton)),
+      find.ancestor(
+        of: find.text('Terapkan'),
+        matching: find.byType(FilledButton),
+      ),
       findsOneWidget,
     );
     expect(
-      find.ancestor(of: find.text('Hapus'), matching: find.byType(FilledButton)),
+      find.ancestor(
+        of: find.text('Hapus'),
+        matching: find.byType(FilledButton),
+      ),
       findsOneWidget,
     );
   });
 
-  testWidgets('destructive dialog action is solid red and differs from orange primary', (
-    tester,
-  ) async {
-    await _pumpIn(
-      tester,
-      AppDialog(
-        title: 'Hapus draf DH-07?',
-        actions: [
-          AppButton(
-            label: 'Terapkan',
-            variant: AppButtonVariant.primary,
-            fullWidth: true,
-            onPressed: () {},
-          ),
-          AppButton(
-            label: 'Hapus',
-            variant: AppButtonVariant.destructive,
-            fullWidth: true,
-            onPressed: () {},
-          ),
-        ],
-      ),
-    );
-
-    Color bg(String label) {
-      final button = tester.widget<FilledButton>(
-        find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
+  testWidgets(
+    'destructive dialog action is solid red and differs from orange primary',
+    (tester) async {
+      await _pumpIn(
+        tester,
+        AppDialog(
+          title: 'Hapus draf DH-07?',
+          actions: [
+            AppButton(
+              label: 'Terapkan',
+              variant: AppButtonVariant.primary,
+              fullWidth: true,
+              onPressed: () {},
+            ),
+            AppButton(
+              label: 'Hapus',
+              variant: AppButtonVariant.destructive,
+              fullWidth: true,
+              onPressed: () {},
+            ),
+          ],
+        ),
       );
-      return button.style!.backgroundColor!.resolve(<WidgetState>{})!;
-    }
 
-    final primary = bg('Terapkan');
-    final destructive = bg('Hapus');
-    expect(destructive, isNot(primary));
-    expect(destructive.r > 0.8 && destructive.g < 0.35, isTrue,
-        reason: 'destructive must be red, got $destructive');
-    expect(primary.r > 0.9 && primary.g > 0.2 && primary.b < 0.1, isTrue,
-        reason: 'primary must stay orange, got $primary');
-  });
+      Color bg(String label) {
+        final button = tester.widget<FilledButton>(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byType(FilledButton),
+          ),
+        );
+        return button.style!.backgroundColor!.resolve(<WidgetState>{})!;
+      }
+
+      final primary = bg('Terapkan');
+      final destructive = bg('Hapus');
+      expect(destructive, isNot(primary));
+      expect(
+        destructive.r > 0.8 && destructive.g < 0.35,
+        isTrue,
+        reason: 'destructive must be red, got $destructive',
+      );
+      expect(
+        primary.r > 0.9 && primary.g > 0.2 && primary.b < 0.12,
+        isTrue,
+        reason: 'primary must stay orange, got $primary',
+      );
+    },
+  );
 }

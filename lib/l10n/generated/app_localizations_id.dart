@@ -298,11 +298,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get dateHint => 'Pilih tanggal';
 
   @override
-  String fillRemainingToSubmit(int count) {
-    return 'Lengkapi $count data lagi untuk mengirim';
-  }
-
-  @override
   String get draftSavedSnackbar => 'Draf tersimpan di Offline';
 
   @override
@@ -419,7 +414,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Catatan terkirim disimpan di perangkat ini dan hanya bisa dibaca. Belum ada sinkronisasi ke server.';
 
   @override
-  String get filterTitle => 'Filter';
+  String get filterTitle => 'Filter & Urutkan';
 
   @override
   String get filterStatusSection => 'Status';
@@ -463,5 +458,55 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String sensorTiltLabel(String degrees) {
     return 'Kemiringan $degrees°';
+  }
+
+  @override
+  String get sensorTotalLabel => 'Total';
+
+  @override
+  String sensorTotalSemantics(String value) {
+    return 'Total $value';
+  }
+
+  @override
+  String get emptyPhoto => 'Belum ada foto';
+
+  @override
+  String get emptySensor => 'Belum diambil';
+
+  @override
+  String get filterSortSection => 'Urutkan';
+
+  @override
+  String get sortCompleteFirst => 'Complete dulu';
+
+  @override
+  String get sortNotCompleteFirst => 'Not Complete dulu';
+
+  @override
+  String get sortNewest => 'Terbaru';
+
+  @override
+  String get sortOldest => 'Terlama';
+
+  @override
+  String get sortHoleIdAsc => 'Hole ID A-Z';
+
+  @override
+  String progressMissing(String fields) {
+    return 'Belum: $fields';
+  }
+
+  @override
+  String get progressAllFilled => 'Semua terisi';
+
+  @override
+  String progressSegmentFilled(String field) {
+    return '$field, terisi';
+  }
+
+  @override
+  String progressSegmentMissing(String field) {
+    return '$field, belum diisi';
   }
 }

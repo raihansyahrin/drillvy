@@ -178,7 +178,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
           child: Align(
             alignment: Alignment.centerLeft,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTokens.radius12),
               onTap: () => setState(() {
                 _view = switch (_view) {
                   _DatePickerView.day => _DatePickerView.month,
@@ -377,7 +377,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
       excludeSemantics: true,
       child: InkResponse(
         onTap: isDisabled ? null : () => setState(() => _selectedDate = date),
-        radius: 24,
+        radius: AppTokens.radius24,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Stack(
@@ -446,7 +446,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
     return Padding(
       padding: const EdgeInsets.all(AppTokens.space4),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppTokens.radius12),
         onTap: enabled
             ? () => setState(() {
                 _displayedMonth = DateTime(_displayedMonth.year, month);
@@ -458,7 +458,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: isCurrent ? tokens.primary : tokens.fieldFill,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppTokens.radius12),
             ),
             child: Center(
               child: FittedBox(
@@ -505,7 +505,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
           final year = years[index];
           final isCurrent = year == _displayedMonth.year;
           return InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppTokens.radius12),
             onTap: () => setState(() {
               var nextMonth = _displayedMonth.month;
               if (year == _firstDate.year && nextMonth < _firstDate.month) {
@@ -520,7 +520,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: isCurrent ? tokens.primary : tokens.fieldFill,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppTokens.radius12),
               ),
               child: Center(
                 child: FittedBox(

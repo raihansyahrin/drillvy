@@ -4,6 +4,8 @@ import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart'
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
+import 'photo_picker_widget.dart' show EmptyStateRow;
+
 import 'sensor_axes_widget.dart';
 
 class SensorCaptureWidget extends StatelessWidget {
@@ -36,7 +38,7 @@ class SensorCaptureWidget extends StatelessWidget {
     final tokens = context.tokens;
 
     return AppCard(
-      borderRadius: 28,
+      borderRadius: AppTokens.radius28,
       showShadow: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -80,12 +82,15 @@ class SensorCaptureWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppTokens.space16),
-          SensorAxesWidget(
-            title: title,
-            unit: unit,
-            scale: scale,
-            reading: reading,
-          ),
+          if (readOnly && reading == null)
+            EmptyStateRow(icon: AppIcons.activity, text: l10n.emptySensor)
+          else
+            SensorAxesWidget(
+              title: title,
+              unit: unit,
+              scale: scale,
+              reading: reading,
+            ),
           if (isUnsteady) ...[
             const SizedBox(height: AppTokens.space12),
             Row(

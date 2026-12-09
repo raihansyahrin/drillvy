@@ -53,10 +53,7 @@ Future<void> _pump(
       home: Scaffold(
         body: Padding(
           padding: const EdgeInsets.all(16),
-          child: ActivityCardWidget(
-            activity: activity,
-            onTap: () {},
-          ),
+          child: ActivityCardWidget(activity: activity, onTap: () {}),
         ),
       ),
     ),
@@ -83,9 +80,7 @@ void main() {
     await _pump(tester, _draft());
     expect(find.byType(DeleteDraftButtonWidget), findsNothing);
     expect(
-      find.byWidgetPredicate(
-        (w) => w is AppIcon && w.icon == AppIcons.trash,
-      ),
+      find.byWidgetPredicate((w) => w is AppIcon && w.icon == AppIcons.trash),
       findsNothing,
     );
   });
@@ -102,7 +97,8 @@ void main() {
 
       final card = tester.getRect(find.byType(ActivityCardWidget));
       final pillRect = tester.getRect(pill);
-      expect((pillRect.center.dy - card.center.dy).abs(), lessThan(4));
+      // Round 5 item 21: the pill sits on line 1 (with the Hole ID).
+      expect(pillRect.center.dy, lessThan(card.center.dy));
       expect(pillRect.center.dx, greaterThan(card.center.dx));
 
       final text = tester.widget<Text>(pill);
@@ -114,10 +110,7 @@ void main() {
   testWidgets('card shows a 56 dp thumbnail decoded at 112 px from photo', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      _draft(photoPath: '/nonexistent/round4-thumb.jpg'),
-    );
+    await _pump(tester, _draft(photoPath: '/nonexistent/round4-thumb.jpg'));
     final thumb = find.descendant(
       of: find.byType(ActivityCardWidget),
       matching: find.byType(Image),

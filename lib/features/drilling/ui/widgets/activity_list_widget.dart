@@ -69,7 +69,11 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
               ),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: AppSkeleton(width: 140, height: 12, borderRadius: 6),
+                child: AppSkeleton(
+                  width: 140,
+                  height: 12,
+                  borderRadius: AppTokens.radius8,
+                ),
               ),
             ),
             Expanded(
@@ -100,6 +104,7 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
           controller: _scrollController,
           thumbVisibility: true,
           thickness: 4,
+          // Radius 2-3 dp: tiny bar/indicator corner, no token.
           radius: const Radius.circular(2),
           child: CustomScrollView(
             controller: _scrollController,
@@ -193,7 +198,7 @@ class _ListHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(
         AppTokens.space8,
         AppTokens.space8,
-        AppTokens.space12,
+        AppTokens.space8,
         0,
       ),
       child: Row(
@@ -202,6 +207,7 @@ class _ListHeader extends StatelessWidget {
           Expanded(
             child: Text(
               caption,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
@@ -214,7 +220,7 @@ class _ListHeader extends StatelessWidget {
             button: true,
             label: l10n.filterButtonLabel,
             child: InkResponse(
-              radius: 28,
+              radius: AppTokens.radius28,
               onTap: () async {
                 final cubit = context.read<ActivityListCubit>();
                 final next = await showActivityFilterSheet(context, filter);
@@ -232,7 +238,9 @@ class _ListHeader extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: tokens.fieldFill,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(
+                            AppTokens.radius12,
+                          ),
                         ),
                         child: AppIcon(
                           AppIcons.filterList,

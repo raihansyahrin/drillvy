@@ -37,11 +37,11 @@ class LanguageSelectorWidget extends StatelessWidget {
                       options[i]?.languageCode == current?.languageCode;
                   return Material(
                     color: selected ? tokens.fieldFill : Colors.transparent,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppTokens.radius16),
                     child: InkWell(
                       onTap: () =>
                           Navigator.of(sheetContext).pop((true, options[i])),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppTokens.radius16),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 64),
                         child: Padding(
@@ -106,10 +106,10 @@ class LanguageSelectorWidget extends StatelessWidget {
               button: true,
               child: Material(
                 color: tokens.fieldFill,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AppTokens.radius16),
                 child: InkWell(
                   onTap: () => _openSheet(context, state.locale),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppTokens.radius16),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 58),
                     child: Padding(

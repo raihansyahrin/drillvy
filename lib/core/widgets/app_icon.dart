@@ -27,6 +27,7 @@ enum AppIcons {
   archive,
   pasteClipboard,
   filterList,
+  editPencil,
 }
 
 class AppIcon extends StatelessWidget {
@@ -173,6 +174,11 @@ class AppIcon extends StatelessWidget {
         color: effectiveColor,
       ),
       AppIcons.pasteClipboard => iconoir.PasteClipboard(
+        width: size,
+        height: size,
+        color: effectiveColor,
+      ),
+      AppIcons.editPencil => iconoir.EditPencil(
         width: size,
         height: size,
         color: effectiveColor,

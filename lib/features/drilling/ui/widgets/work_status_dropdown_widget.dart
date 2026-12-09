@@ -95,7 +95,7 @@ class _WorkStatusDropdownWidgetState extends State<WorkStatusDropdownWidget> {
     }
 
     return AppCard(
-      borderRadius: 28,
+      borderRadius: AppTokens.radius28,
       showShadow: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,

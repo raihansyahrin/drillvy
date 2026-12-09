@@ -139,7 +139,7 @@ void main() {
       'AppNavBar selected icon uses theme accent and unselected uses textSecondary',
       (tester) async {
         for (final entry in <String, (ThemeData, Color)>{
-          'dark': (AppTheme.dark(), const Color(0xFFFC4C02)),
+          'dark': (AppTheme.dark(), const Color(0xFFE8541A)),
           'light': (AppTheme.light(), const Color(0xFFC23A00)),
         }.entries) {
           final tokens = entry.value.$1.extension<AppTokens>()!;
@@ -169,7 +169,10 @@ void main() {
           expect(selectedIcon.color, entry.value.$2);
           expect(unselectedIcon.color, tokens.textSecondary);
           expect(
-            find.descendant(of: find.byType(AppNavBar), matching: find.byType(Text)),
+            find.descendant(
+              of: find.byType(AppNavBar),
+              matching: find.byType(Text),
+            ),
             findsNothing,
           );
         }
@@ -178,29 +181,30 @@ void main() {
   });
 
   group('R13 Safe areas, SystemUiOverlayStyle, and TabBar non-overlap', () {
-    testWidgets('HomePage configures transparent overlay style and surface bg', (
-      tester,
-    ) async {
-      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
-        final tokens = theme.extension<AppTokens>()!;
-        await pumpHome(
-          tester,
-          theme: theme,
-          padding: const EdgeInsets.only(top: 24, bottom: 34),
-        );
-        drafts.add(const []);
-        submitted.add(const []);
-        await tester.pumpAndSettle();
-        expectOverlayStyle(tester, theme.brightness);
+    testWidgets(
+      'HomePage configures transparent overlay style and surface bg',
+      (tester) async {
+        for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+          final tokens = theme.extension<AppTokens>()!;
+          await pumpHome(
+            tester,
+            theme: theme,
+            padding: const EdgeInsets.only(top: 24, bottom: 34),
+          );
+          drafts.add(const []);
+          submitted.add(const []);
+          await tester.pumpAndSettle();
+          expectOverlayStyle(tester, theme.brightness);
 
-        final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-        expect(scaffold.extendBody, isTrue);
-        expect(
-          scaffold.backgroundColor ?? theme.scaffoldBackgroundColor,
-          tokens.surface,
-        );
-      }
-    });
+          final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+          expect(scaffold.extendBody, isTrue);
+          expect(
+            scaffold.backgroundColor ?? theme.scaffoldBackgroundColor,
+            tokens.surface,
+          );
+        }
+      },
+    );
 
     testWidgets('ActivityFormPage configures overlay style per theme', (
       tester,
@@ -232,41 +236,43 @@ void main() {
       }
     });
 
-    testWidgets('SettingsPage configures overlay style and surface around nav bar', (
-      tester,
-    ) async {
-      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
-        final settingsCubit = SettingsCubit(
-          SettingsService(SharedPreferencesAsync()),
-        );
-        addTearDown(settingsCubit.close);
-        final tokens = theme.extension<AppTokens>()!;
-        await tester.pumpWidget(
-          MultiRepositoryProvider(
-            providers: [
-              RepositoryProvider<SampleDataSeeder>.value(value: seeder),
-            ],
-            child: BlocProvider<SettingsCubit>.value(
-              value: settingsCubit,
-              child: MaterialApp(
-                theme: theme,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                home: const SettingsPage(),
+    testWidgets(
+      'SettingsPage configures overlay style and surface around nav bar',
+      (tester) async {
+        for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+          final settingsCubit = SettingsCubit(
+            SettingsService(SharedPreferencesAsync()),
+          );
+          addTearDown(settingsCubit.close);
+          final tokens = theme.extension<AppTokens>()!;
+          await tester.pumpWidget(
+            MultiRepositoryProvider(
+              providers: [
+                RepositoryProvider<SampleDataSeeder>.value(value: seeder),
+              ],
+              child: BlocProvider<SettingsCubit>.value(
+                value: settingsCubit,
+                child: MaterialApp(
+                  theme: theme,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  home: const SettingsPage(),
+                ),
               ),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expectOverlayStyle(tester, theme.brightness);
-        final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-        expect(scaffold.extendBody, isTrue);
-        expect(
-          scaffold.backgroundColor ?? theme.scaffoldBackgroundColor,
-          tokens.surface,
-        );
-      }
-    });
+          );
+          await tester.pumpAndSettle();
+          expectOverlayStyle(tester, theme.brightness);
+          final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+          expect(scaffold.extendBody, isTrue);
+          expect(
+            scaffold.backgroundColor ?? theme.scaffoldBackgroundColor,
+            tokens.surface,
+          );
+        }
+      },
+    );
 
     testWidgets('CameraPermissionPage configures overlay style per theme', (
       tester,

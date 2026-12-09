@@ -40,7 +40,7 @@ abstract final class AppTheme {
       StadiumBorder(),
     );
     final inputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppTokens.radius12),
       borderSide: BorderSide(color: tokens.border),
     );
     return ThemeData(
@@ -49,6 +49,9 @@ abstract final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: tokens.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      // No big press ripple anywhere; buttons keep their M3 state overlay.
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
       appBarTheme: AppBarTheme(
         backgroundColor: tokens.surface,
         foregroundColor: tokens.textPrimary,
@@ -61,7 +64,9 @@ abstract final class AppTheme {
         color: tokens.surfaceRaised,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radius20),
+        ),
       ),
       textTheme: TextTheme(
         headlineLarge: TextStyle(
@@ -156,7 +161,7 @@ abstract final class AppTheme {
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppTokens.radius12),
           borderSide: BorderSide(color: tokens.primary, width: 2),
         ),
       ),
@@ -166,6 +171,7 @@ abstract final class AppTheme {
           tokens.textSecondary.withValues(alpha: 0.40),
         ),
         thickness: const WidgetStatePropertyAll(4),
+        // Radius 2-3 dp: tiny bar/indicator corner, no token.
         radius: const Radius.circular(2),
         crossAxisMargin: 4,
         mainAxisMargin: 4,

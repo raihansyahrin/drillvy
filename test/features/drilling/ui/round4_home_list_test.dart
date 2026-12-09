@@ -242,7 +242,7 @@ void main() {
     await openFilterSheet(tester);
 
     expect(find.byType(AppBottomSheet), findsOneWidget);
-    expect(inSheet(find.text('Filter')), findsOneWidget);
+    expect(inSheet(find.text('Filter & Urutkan')), findsOneWidget);
     expect(inSheet(find.text('Status')), findsOneWidget);
     expect(inSheet(find.text('Tanggal')), findsOneWidget);
     final text = l10n(tester);

@@ -60,7 +60,7 @@ class AppSkeleton extends StatelessWidget {
   const AppSkeleton({
     this.width,
     required this.height,
-    this.borderRadius = 8,
+    this.borderRadius = AppTokens.radius8,
     this.isCircle = false,
     super.key,
   });
@@ -173,17 +173,33 @@ class AppSkeletonCard extends StatelessWidget {
           children: const [
             Row(
               children: [
-                AppSkeleton(width: 96, height: 24, borderRadius: 8),
+                AppSkeleton(
+                  width: 96,
+                  height: 24,
+                  borderRadius: AppTokens.radius8,
+                ),
                 Spacer(),
-                AppSkeleton(width: 52, height: 14, borderRadius: 6),
+                AppSkeleton(
+                  width: 52,
+                  height: 14,
+                  borderRadius: AppTokens.radius8,
+                ),
               ],
             ),
             SizedBox(height: AppTokens.space12),
             Row(
               children: [
-                AppSkeleton(width: 88, height: 14, borderRadius: 6),
+                AppSkeleton(
+                  width: 88,
+                  height: 14,
+                  borderRadius: AppTokens.radius8,
+                ),
                 SizedBox(width: AppTokens.space12),
-                AppSkeleton(width: 72, height: 14, borderRadius: 6),
+                AppSkeleton(
+                  width: 72,
+                  height: 14,
+                  borderRadius: AppTokens.radius8,
+                ),
               ],
             ),
           ],
@@ -225,11 +241,7 @@ class AppSkeletonList extends StatelessWidget {
 }
 
 class AppSkeletonPill extends StatelessWidget {
-  const AppSkeletonPill({
-    this.width = 24,
-    this.height = 14,
-    super.key,
-  });
+  const AppSkeletonPill({this.width = 24, this.height = 14, super.key});
 
   final double width;
   final double height;
@@ -269,7 +281,7 @@ class AppSkeletonRows extends StatelessWidget {
           children: [
             for (var i = 0; i < rowCount; i++) ...[
               if (i > 0) const SizedBox(height: AppTokens.space8),
-              const AppSkeleton(height: 16, borderRadius: 6),
+              const AppSkeleton(height: 16, borderRadius: AppTokens.radius8),
             ],
           ],
         ),

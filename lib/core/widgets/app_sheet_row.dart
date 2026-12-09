@@ -22,7 +22,7 @@ class AppSheetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(AppTokens.radius16);
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(

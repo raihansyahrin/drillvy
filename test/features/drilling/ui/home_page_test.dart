@@ -71,7 +71,13 @@ void main() {
     registerFallbackValue(draftA);
     registerFallbackValue(SensorType.accelerometer);
     registerFallbackValue(
-      SensorReadingModel(x: 0, y: 0, z: 0, stdDev: 0, capturedAt: DateTime(2026)),
+      SensorReadingModel(
+        x: 0,
+        y: 0,
+        z: 0,
+        stdDev: 0,
+        capturedAt: DateTime(2026),
+      ),
     );
   });
 
@@ -123,9 +129,7 @@ void main() {
       GoRoute(
         path: '/activity/:id',
         builder: (_, state) => realDetail
-            ? ActivityFormPage(
-                id: int.parse(state.pathParameters['id']!),
-              )
+            ? ActivityFormPage(id: int.parse(state.pathParameters['id']!))
             : Scaffold(
                 body: Text('route /activity/${state.pathParameters['id']}'),
               ),
@@ -272,7 +276,7 @@ void main() {
 
     await tester.tap(find.text('DH-1'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n(tester).deleteAction));
+    await tester.tap(find.byTooltip(l10n(tester).deleteAction));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -439,7 +443,9 @@ void main() {
       expect(find.byType(OfflineNoticeWidget), findsOneWidget);
       expect(
         tester.getTopLeft(find.byType(OfflineNoticeWidget)).dx,
-        lessThan(tester.getTopLeft(find.text(l10n(tester).listCaptionSubmitted)).dx),
+        lessThan(
+          tester.getTopLeft(find.text(l10n(tester).listCaptionSubmitted)).dx,
+        ),
       );
     });
   });
@@ -531,7 +537,7 @@ void main() {
 
     await tester.tap(find.text('DH-1'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l10n(tester).deleteAction));
+    await tester.tap(find.byTooltip(l10n(tester).deleteAction));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(

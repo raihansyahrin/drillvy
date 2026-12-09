@@ -99,9 +99,7 @@ void main() {
         capturedAt: DateTime(2026, 12, 9),
       ),
     );
-    registerFallbackValue(
-      _activity(id: 1, holeId: 'BH-07'),
-    );
+    registerFallbackValue(_activity(id: 1, holeId: 'BH-07'));
   });
 
   setUp(() {
@@ -116,12 +114,18 @@ void main() {
         excludeId: any(named: 'excludeId'),
       ),
     ).thenAnswer((_) async => null);
-    when(() => repo.saveDraft(any())).thenAnswer((_) async => const DataSuccess(7));
-    when(() => repo.submit(any())).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.saveDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.submit(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
     when(
       () => repo.deleteDraft(any()),
     ).thenAnswer((_) async => const DataSuccess<String?>(null));
-    when(() => repo.restoreDraft(any())).thenAnswer((_) async => const DataSuccess(1));
+    when(
+      () => repo.restoreDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess(1));
     when(() => images.delete(any())).thenAnswer((_) async {});
     when(
       () => images.cameraStatus(),
@@ -234,7 +238,8 @@ void main() {
               ),
               GoRoute(
                 path: '/camera-permission',
-                builder: (_, _) => const Scaffold(body: Text('camera-permission')),
+                builder: (_, _) =>
+                    const Scaffold(body: Text('camera-permission')),
               ),
             ],
           ),
@@ -293,24 +298,23 @@ void main() {
       },
     );
 
-    testWidgets(
-      'landscape wide photo clamps aspect ratio to 16/9',
-      (tester) async {
-        final dir = Directory.systemTemp.createTempSync('n10_wide_');
-        addTearDown(() => dir.deleteSync(recursive: true));
-        late File photoFile;
-        await tester.runAsync(() async {
-          final bytes = await _createPngBytes(300, 100);
-          photoFile = File('${dir.path}/wide.png')..writeAsBytesSync(bytes);
-        });
+    testWidgets('landscape wide photo clamps aspect ratio to 16/9', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('n10_wide_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      late File photoFile;
+      await tester.runAsync(() async {
+        final bytes = await _createPngBytes(300, 100);
+        photoFile = File('${dir.path}/wide.png')..writeAsBytesSync(bytes);
+      });
 
-        await pumpPhotoPicker(tester, photoPath: photoFile.path);
+      await pumpPhotoPicker(tester, photoPath: photoFile.path);
 
-        final imageRect = tester.getRect(find.byType(Image));
-        expect(imageRect.height, lessThanOrEqualTo(320.0));
-        expect(imageRect.width / imageRect.height, closeTo(16 / 9, 0.06));
-      },
-    );
+      final imageRect = tester.getRect(find.byType(Image));
+      expect(imageRect.height, lessThanOrEqualTo(320.0));
+      expect(imageRect.width / imageRect.height, closeTo(16 / 9, 0.06));
+    });
 
     testWidgets(
       'tapping photo preview opens full-screen viewer with InteractiveViewer, BoxFit.contain, and >= 48 dp close button',
@@ -462,20 +466,17 @@ void main() {
             (widget) =>
                 widget is Material &&
                 widget.color == AppTokens.dark.fieldFillRaised &&
-                widget.borderRadius == BorderRadius.circular(18),
+                widget.borderRadius ==
+                    BorderRadius.circular(AppTokens.radius16),
           ),
         );
         expect(fieldMaterial, findsOneWidget);
-        expect(
-          tester.getSize(fieldMaterial).height,
-          greaterThanOrEqualTo(58),
-        );
+        expect(tester.getSize(fieldMaterial).height, greaterThanOrEqualTo(58));
 
         final semFinder = find.descendant(
           of: find.byType(WorkStatusDropdownWidget),
           matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Semantics && widget.properties.button == true,
+            (widget) => widget is Semantics && widget.properties.button == true,
           ),
         );
         expect(semFinder, findsOneWidget);
@@ -592,10 +593,7 @@ void main() {
               supportedLocales: AppLocalizations.supportedLocales,
               home: const Scaffold(
                 body: Column(
-                  children: [
-                    ThemeSelectorWidget(),
-                    LanguageSelectorWidget(),
-                  ],
+                  children: [ThemeSelectorWidget(), LanguageSelectorWidget()],
                 ),
               ),
             ),
@@ -642,7 +640,8 @@ void main() {
       'tapping trash shows AppDialog with Hole ID, Batal or outside tap cancels, Hapus deletes and shows undo snackbar, and dialog actions expose button semantics',
       (tester) async {
         final handle = tester.ensureSemantics();
-        final drafts = StreamController<List<DrillingActivityModel>>.broadcast();
+        final drafts =
+            StreamController<List<DrillingActivityModel>>.broadcast();
         final submitted =
             StreamController<List<DrillingActivityModel>>.broadcast();
         addTearDown(() async {
@@ -694,9 +693,7 @@ void main() {
         // Card opens the read-only detail; Hapus there opens the confirm dialog.
         await tester.tap(find.text('BH-07'));
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.widgetWithText(AppButton, 'Hapus').first,
-        );
+        await tester.tap(find.byTooltip('Hapus'));
         await tester.pumpAndSettle();
 
         expect(find.byType(AppDialog), findsOneWidget);
@@ -737,7 +734,7 @@ void main() {
         expect(find.byType(AppDialog), findsNothing);
         verifyNever(() => repo.deleteDraft(any()));
 
-        await tester.tap(find.widgetWithText(AppButton, 'Hapus').first);
+        await tester.tap(find.byTooltip('Hapus'));
         await tester.pumpAndSettle();
         expect(find.byType(AppDialog), findsOneWidget);
         await tester.tapAt(const Offset(5, 5));
@@ -745,7 +742,7 @@ void main() {
         expect(find.byType(AppDialog), findsNothing);
         verifyNever(() => repo.deleteDraft(any()));
 
-        await tester.tap(find.widgetWithText(AppButton, 'Hapus').first);
+        await tester.tap(find.byTooltip('Hapus'));
         await tester.pumpAndSettle();
         await tester.tap(hapusButton);
         await tester.pump();
@@ -787,10 +784,7 @@ void main() {
 
         expect(find.byType(AppDialog), findsOneWidget);
         expect(find.text('Hapus foto?'), findsOneWidget);
-        expect(
-          find.text('Foto ini akan dihapus dari draf.'),
-          findsOneWidget,
-        );
+        expect(find.text('Foto ini akan dihapus dari draf.'), findsOneWidget);
 
         await tester.tap(
           find.descendant(

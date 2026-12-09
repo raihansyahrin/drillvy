@@ -114,11 +114,15 @@ void main() {
         excludeId: any(named: 'excludeId'),
       ),
     ).thenAnswer((_) async => null);
-    when(() => repo.saveDraft(any())).thenAnswer((_) async => const DataSuccess(7));
-    when(() => repo.submit(any())).thenAnswer((_) async => const DataSuccess(7));
-    when(() => repo.getById(any())).thenAnswer(
-      (_) async => DataSuccess(_activity(id: 1, holeId: 'DH-106')),
-    );
+    when(
+      () => repo.saveDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.submit(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.getById(any()),
+    ).thenAnswer((_) async => DataSuccess(_activity(id: 1, holeId: 'DH-106')));
     when(
       () => repo.deleteDraft(any()),
     ).thenAnswer((_) async => const DataSuccess<String?>(null));
@@ -381,7 +385,7 @@ void main() {
 
   group('B3 Scrolling Submit & bottom fade', () {
     testWidgets(
-      'Kirim is inside SingleChildScrollView below Status card and IgnorePointer 112 dp bottom fade hides at bottom',
+      'Kirim is inside SingleChildScrollView below Status card and IgnorePointer 160 dp bottom fade hides at bottom',
       (tester) async {
         await pumpAppShell(tester, initialLocation: '/activity/new');
         await tester.pumpAndSettle();
@@ -394,20 +398,28 @@ void main() {
         );
         expect(
           tester.getTopLeft(formActions).dy,
-          greaterThan(tester.getBottomLeft(find.byType(WorkStatusDropdownWidget)).dy),
+          greaterThan(
+            tester.getBottomLeft(find.byType(WorkStatusDropdownWidget)).dy,
+          ),
         );
 
         final bottomFade = find.byWidgetPredicate((widget) {
           if (widget is! DecoratedBox) return false;
           final d = widget.decoration;
-          if (d is! BoxDecoration || d.gradient is! LinearGradient) return false;
+          if (d is! BoxDecoration || d.gradient is! LinearGradient) {
+            return false;
+          }
           final g = d.gradient as LinearGradient;
           return g.colors.length >= 2 &&
               g.colors.first.a == 0 &&
-              g.colors.last == AppTokens.dark.surface;
+              g.colors.last ==
+                  Color.alphaBlend(
+                    AppTokens.dark.primary.withValues(alpha: 0.18),
+                    AppTokens.dark.surface,
+                  );
         });
         expect(bottomFade, findsOneWidget);
-        expect(tester.getSize(bottomFade).height, closeTo(112, 1));
+        expect(tester.getSize(bottomFade).height, closeTo(160, 1));
         expect(
           find.ancestor(of: bottomFade, matching: find.byType(IgnorePointer)),
           findsAtLeastNWidgets(1),
@@ -422,44 +434,41 @@ void main() {
   });
 
   group('B4 Scrollbar on Beranda and Form', () {
-    testWidgets('HomePage lists and ActivityFormPage expose 4 dp visible Scrollbar', (
-      tester,
-    ) async {
-      await pumpAppShell(tester, initialLocation: '/');
-      drafts.add([
-        for (var i = 1; i <= 15; i++) _activity(id: i, holeId: 'DH-$i'),
-      ]);
-      submitted.add(const []);
-      await tester.pumpAndSettle();
+    testWidgets(
+      'HomePage lists and ActivityFormPage expose 4 dp visible Scrollbar',
+      (tester) async {
+        await pumpAppShell(tester, initialLocation: '/');
+        drafts.add([
+          for (var i = 1; i <= 15; i++) _activity(id: i, holeId: 'DH-$i'),
+        ]);
+        submitted.add(const []);
+        await tester.pumpAndSettle();
 
-      final homeScrollbarFinder = find.byType(Scrollbar);
-      expect(homeScrollbarFinder, findsAtLeastNWidgets(1));
-      final homeBar = tester.widget<Scrollbar>(homeScrollbarFinder.first);
-      expect(homeBar.thumbVisibility, isTrue);
-      expect(homeBar.thickness, 4.0);
-      expect(homeBar.radius, const Radius.circular(2));
+        final homeScrollbarFinder = find.byType(Scrollbar);
+        expect(homeScrollbarFinder, findsAtLeastNWidgets(1));
+        final homeBar = tester.widget<Scrollbar>(homeScrollbarFinder.first);
+        expect(homeBar.thumbVisibility, isTrue);
+        expect(homeBar.thickness, 4.0);
+        expect(homeBar.radius, const Radius.circular(2));
 
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
 
-      final formScrollbarFinder = find.byType(Scrollbar);
-      expect(formScrollbarFinder, findsAtLeastNWidgets(1));
-      final formBar = tester.widget<Scrollbar>(formScrollbarFinder.first);
-      expect(formBar.thumbVisibility, isTrue);
-      expect(formBar.thickness, 4.0);
-      expect(formBar.radius, const Radius.circular(2));
-    });
+        final formScrollbarFinder = find.byType(Scrollbar);
+        expect(formScrollbarFinder, findsAtLeastNWidgets(1));
+        final formBar = tester.widget<Scrollbar>(formScrollbarFinder.first);
+        expect(formBar.thumbVisibility, isTrue);
+        expect(formBar.thickness, 4.0);
+        expect(formBar.radius, const Radius.circular(2));
+      },
+    );
   });
 
   group('B5 Empty Hole ID and incremental suggestion', () {
     testWidgets(
       'opening new activity with shared app-level ActivityFormCubit starts empty on frame 0 and after load',
       (tester) async {
-        await pumpAppShell(
-          tester,
-          initialLocation: '/',
-          sharedFormCubit: true,
-        );
+        await pumpAppShell(tester, initialLocation: '/', sharedFormCubit: true);
         drafts.add([_activity(id: 1, holeId: 'DH-106')]);
         submitted.add(const []);
         await tester.pumpAndSettle();
@@ -594,29 +603,44 @@ void main() {
   });
 
   group('B7 Centered equal-width Strava tabs', () {
-    testWidgets('Offline and Online tabs are equal halves with centered labels', (
-      tester,
-    ) async {
-      await pumpAppShell(tester, initialLocation: '/', size: const Size(400, 800));
-      drafts.add([_activity(id: 1, holeId: 'DH-1')]);
-      submitted.add([
-        _activity(id: 2, holeId: 'DH-2', status: RecordStatus.submitted),
-      ]);
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Offline and Online tabs are equal halves with centered labels',
+      (tester) async {
+        await pumpAppShell(
+          tester,
+          initialLocation: '/',
+          size: const Size(400, 800),
+        );
+        drafts.add([_activity(id: 1, holeId: 'DH-1')]);
+        submitted.add([
+          _activity(id: 2, holeId: 'DH-2', status: RecordStatus.submitted),
+        ]);
+        await tester.pumpAndSettle();
 
-      final tabBar = tester.widget<TabBar>(find.byType(TabBar));
-      expect(tabBar.isScrollable, isFalse);
+        final tabBar = tester.widget<TabBar>(find.byType(TabBar));
+        expect(tabBar.isScrollable, isFalse);
 
-      final offlineCenterX = tester
-          .getCenter(find.descendant(of: find.byType(TabBar), matching: find.text('Offline')))
-          .dx;
-      final onlineCenterX = tester
-          .getCenter(find.descendant(of: find.byType(TabBar), matching: find.text('Online')))
-          .dx;
+        final offlineCenterX = tester
+            .getCenter(
+              find.descendant(
+                of: find.byType(TabBar),
+                matching: find.text('Offline'),
+              ),
+            )
+            .dx;
+        final onlineCenterX = tester
+            .getCenter(
+              find.descendant(
+                of: find.byType(TabBar),
+                matching: find.text('Online'),
+              ),
+            )
+            .dx;
 
-      expect(offlineCenterX, closeTo(100, 32));
-      expect(onlineCenterX, closeTo(300, 32));
-    });
+        expect(offlineCenterX, closeTo(100, 32));
+        expect(onlineCenterX, closeTo(300, 32));
+      },
+    );
   });
 
   group('B8 Info button beside the list caption', () {
@@ -636,7 +660,10 @@ void main() {
         expect(infoFinder, findsOneWidget);
         final infoRect = tester.getRect(infoFinder);
 
-        expect((infoRect.center.dy - captionRect.center.dy).abs(), lessThanOrEqualTo(16));
+        expect(
+          (infoRect.center.dy - captionRect.center.dy).abs(),
+          lessThanOrEqualTo(16),
+        );
         expect(infoRect.right, lessThanOrEqualTo(captionRect.left + 1));
         expect(infoRect.width, greaterThanOrEqualTo(56));
         expect(infoRect.height, greaterThanOrEqualTo(56));
@@ -649,7 +676,10 @@ void main() {
 
         final tabBarTopBefore = tester.getTopLeft(find.byType(TabBar)).dy;
         await tester.tap(
-          find.descendant(of: find.byType(TabBar), matching: find.text('Online')),
+          find.descendant(
+            of: find.byType(TabBar),
+            matching: find.text('Online'),
+          ),
         );
         await tester.pumpAndSettle();
         expect(tester.getTopLeft(find.byType(TabBar)).dy, tabBarTopBefore);
@@ -683,10 +713,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        expect(
-          tester.widget<Text>(find.text('Aktivitas')).style?.fontSize,
-          28,
-        );
+        expect(tester.widget<Text>(find.text('Aktivitas')).style?.fontSize, 28);
         expect(
           tester
               .widget<Text>(
@@ -701,7 +728,8 @@ void main() {
         );
 
         when(() => repo.getById(1)).thenAnswer(
-          (_) async => DataSuccess(_activity(id: 1, holeId: 'DH-101', accel: accel)),
+          (_) async =>
+              DataSuccess(_activity(id: 1, holeId: 'DH-101', accel: accel)),
         );
         await pumpAppShell(
           tester,

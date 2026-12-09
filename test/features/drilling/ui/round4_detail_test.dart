@@ -31,10 +31,7 @@ class _MockImageService extends Mock implements ImageService {}
 
 class _MockErrorLogService extends Mock implements ErrorLogService {}
 
-DrillingActivityModel _activity({
-  required RecordStatus status,
-  int id = 1,
-}) {
+DrillingActivityModel _activity({required RecordStatus status, int id = 1}) {
   final now = DateTime(2026, 12, 8, 10, 30);
   return DrillingActivityModel(
     id: id,
@@ -65,7 +62,13 @@ void main() {
     registerFallbackValue(draft);
     registerFallbackValue(SensorType.accelerometer);
     registerFallbackValue(
-      SensorReadingModel(x: 0, y: 0, z: 0, stdDev: 0, capturedAt: DateTime(2026)),
+      SensorReadingModel(
+        x: 0,
+        y: 0,
+        z: 0,
+        stdDev: 0,
+        capturedAt: DateTime(2026),
+      ),
     );
   });
 
@@ -81,12 +84,8 @@ void main() {
         excludeId: any(named: 'excludeId'),
       ),
     ).thenAnswer((_) async => null);
-    when(
-      () => repo.getById(1),
-    ).thenAnswer((_) async => DataSuccess(draft));
-    when(
-      () => repo.getById(2),
-    ).thenAnswer((_) async => DataSuccess(sent));
+    when(() => repo.getById(1)).thenAnswer((_) async => DataSuccess(draft));
+    when(() => repo.getById(2)).thenAnswer((_) async => DataSuccess(sent));
     when(
       () => repo.deleteDraft(any()),
     ).thenAnswer((_) async => const DataSuccess<String?>(null));
@@ -120,15 +119,13 @@ void main() {
         ),
         GoRoute(
           path: '/activity/:id',
-          builder: (_, state) => ActivityFormPage(
-            id: int.parse(state.pathParameters['id']!),
-          ),
+          builder: (_, state) =>
+              ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
           routes: [
             GoRoute(
               path: 'edit',
-              builder: (_, state) => ActivityFormPage(
-                id: int.parse(state.pathParameters['id']!),
-              ),
+              builder: (_, state) =>
+                  ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
             ),
           ],
         ),
@@ -153,26 +150,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder buttonWithText(String text) => find.ancestor(
-    of: find.text(text),
-    matching: find.bySubtype<ButtonStyleButton>(),
-  );
-
   testWidgets('tapping a draft opens a read-only detail with Ubah and Hapus', (
     tester,
   ) async {
     await pumpRoutes(tester, initialLocation: '/activity/1');
 
     expect(find.text('Detail catatan'), findsOneWidget);
-    expect(find.text('Ubah'), findsOneWidget);
-    expect(find.text('Hapus'), findsOneWidget);
+    expect(find.byTooltip('Ubah'), findsOneWidget);
+    expect(find.byTooltip('Hapus'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('Ubah opens the edit route for the draft', (tester) async {
     await pumpRoutes(tester, initialLocation: '/activity/1');
 
-    await tester.tap(buttonWithText('Ubah'));
+    await tester.tap(find.byTooltip('Ubah'));
     await tester.pumpAndSettle();
 
     expect(find.text('Ubah draf'), findsOneWidget);
@@ -190,14 +182,13 @@ void main() {
   testWidgets('Hapus asks to confirm, then deletes the draft', (tester) async {
     await pumpRoutes(tester, initialLocation: '/activity/1');
 
-    await tester.tap(buttonWithText('Hapus'));
+    await tester.tap(find.byTooltip('Hapus'));
     await tester.pumpAndSettle();
     expect(find.text('Hapus draf DH-07?'), findsOneWidget);
 
-    await tester.tap(find.descendant(
-      of: find.byType(AppDialog),
-      matching: find.text('Hapus'),
-    ));
+    await tester.tap(
+      find.descendant(of: find.byType(AppDialog), matching: find.text('Hapus')),
+    );
     await tester.pumpAndSettle();
 
     verify(() => repo.deleteDraft(1)).called(1);
@@ -212,7 +203,7 @@ void main() {
     await pumpRoutes(tester, initialLocation: '/activity/1');
 
     for (final label in ['Ubah', 'Hapus']) {
-      final size = tester.getSize(buttonWithText(label));
+      final size = tester.getSize(find.byTooltip(label));
       expect(size.height, greaterThanOrEqualTo(56), reason: '$label height');
       expect(size.width, greaterThanOrEqualTo(56), reason: '$label width');
       expect(find.bySemanticsLabel(RegExp(label)), findsWidgets);

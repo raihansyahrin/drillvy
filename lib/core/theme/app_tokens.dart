@@ -13,6 +13,13 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const double icon20 = 20;
   static const double icon24 = 24;
   static const double icon28 = 28;
+  static const double radius8 = 8;
+  static const double radius12 = 12;
+  static const double radius16 = 16;
+  static const double radius20 = 20;
+  static const double radius24 = 24;
+  static const double radius28 = 28;
+  static const double radiusPill = 999;
 
   const AppTokens({
     required this.textPrimary,
@@ -35,6 +42,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.warning,
     required this.headerFadeStart,
     required this.headerFadeEnd,
+    required this.axisX,
+    required this.axisY,
+    required this.axisZ,
   });
 
   final Color textPrimary;
@@ -57,6 +67,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final Color warning;
   final Color headerFadeStart;
   final Color headerFadeEnd;
+  final Color axisX;
+  final Color axisY;
+  final Color axisZ;
 
   static const light = AppTokens(
     textPrimary: AppColors.lightTextPrimary,
@@ -79,6 +92,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
     warning: AppColors.lightWarning,
     headerFadeStart: AppColors.lightHeaderFadeStart,
     headerFadeEnd: AppColors.lightHeaderFadeEnd,
+    axisX: AppColors.lightAxisX,
+    axisY: AppColors.lightAxisY,
+    axisZ: AppColors.lightAxisZ,
   );
 
   static const dark = AppTokens(
@@ -102,6 +118,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
     warning: AppColors.darkWarning,
     headerFadeStart: AppColors.darkHeaderFadeStart,
     headerFadeEnd: AppColors.darkHeaderFadeEnd,
+    axisX: AppColors.darkAxisX,
+    axisY: AppColors.darkAxisY,
+    axisZ: AppColors.darkAxisZ,
   );
 
   @override
@@ -126,6 +145,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
     Color? warning,
     Color? headerFadeStart,
     Color? headerFadeEnd,
+    Color? axisX,
+    Color? axisY,
+    Color? axisZ,
   }) => AppTokens(
     textPrimary: textPrimary ?? this.textPrimary,
     textSecondary: textSecondary ?? this.textSecondary,
@@ -147,6 +169,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
     warning: warning ?? this.warning,
     headerFadeStart: headerFadeStart ?? this.headerFadeStart,
     headerFadeEnd: headerFadeEnd ?? this.headerFadeEnd,
+    axisX: axisX ?? this.axisX,
+    axisY: axisY ?? this.axisY,
+    axisZ: axisZ ?? this.axisZ,
   );
 
   @override
@@ -173,6 +198,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
       warning: Color.lerp(warning, other.warning, t)!,
       headerFadeStart: Color.lerp(headerFadeStart, other.headerFadeStart, t)!,
       headerFadeEnd: Color.lerp(headerFadeEnd, other.headerFadeEnd, t)!,
+      axisX: Color.lerp(axisX, other.axisX, t)!,
+      axisY: Color.lerp(axisY, other.axisY, t)!,
+      axisZ: Color.lerp(axisZ, other.axisZ, t)!,
     );
   }
 }

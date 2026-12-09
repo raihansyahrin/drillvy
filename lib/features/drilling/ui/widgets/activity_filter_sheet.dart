@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
+import 'package:drillvy/core/utils/app_date_format.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -33,6 +33,7 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
   late StatusFilter _status = widget.initial.status;
   late DateFilter _date = widget.initial.date;
   late DateTime? _picked = widget.initial.pickedDate;
+  late ListSort _sort = widget.initial.sort;
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -56,10 +57,42 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
     final tokens = context.tokens;
     final pickedLabel = _picked == null
         ? l10n.filterPickDate
-        : DateFormat.yMMMd(l10n.localeName).format(_picked!);
+        : AppDateFormat.date(_picked!, l10n.localeName);
 
     return AppBottomSheet(
       title: l10n.filterTitle,
+      footer: Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              label: l10n.filterReset,
+              variant: AppButtonVariant.outline,
+              fullWidth: true,
+              onPressed: () => setState(() {
+                _status = StatusFilter.all;
+                _date = DateFilter.all;
+                _picked = null;
+                _sort = ListSort.newest;
+              }),
+            ),
+          ),
+          const SizedBox(width: AppTokens.space12),
+          Expanded(
+            child: AppButton(
+              label: l10n.filterApply,
+              fullWidth: true,
+              onPressed: () => Navigator.of(context).pop(
+                ActivityListFilter(
+                  status: _status,
+                  date: _date,
+                  pickedDate: _date == DateFilter.picked ? _picked : null,
+                  sort: _sort,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,34 +154,37 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
               ),
             ],
           ),
-          const SizedBox(height: AppTokens.space24),
-          Row(
+          const SizedBox(height: AppTokens.space20),
+          _SectionLabel(text: l10n.filterSortSection, tokens: tokens),
+          const SizedBox(height: AppTokens.space8),
+          Wrap(
+            spacing: AppTokens.space8,
+            runSpacing: AppTokens.space8,
             children: [
-              Expanded(
-                child: AppButton(
-                  label: l10n.filterReset,
-                  variant: AppButtonVariant.outline,
-                  fullWidth: true,
-                  onPressed: () => setState(() {
-                    _status = StatusFilter.all;
-                    _date = DateFilter.all;
-                    _picked = null;
-                  }),
-                ),
+              _FilterChip(
+                label: l10n.sortNewest,
+                selected: _sort == ListSort.newest,
+                onTap: () => setState(() => _sort = ListSort.newest),
               ),
-              const SizedBox(width: AppTokens.space12),
-              Expanded(
-                child: AppButton(
-                  label: l10n.filterApply,
-                  fullWidth: true,
-                  onPressed: () => Navigator.of(context).pop(
-                    ActivityListFilter(
-                      status: _status,
-                      date: _date,
-                      pickedDate: _date == DateFilter.picked ? _picked : null,
-                    ),
-                  ),
-                ),
+              _FilterChip(
+                label: l10n.sortOldest,
+                selected: _sort == ListSort.oldest,
+                onTap: () => setState(() => _sort = ListSort.oldest),
+              ),
+              _FilterChip(
+                label: l10n.sortHoleIdAsc,
+                selected: _sort == ListSort.holeIdAsc,
+                onTap: () => setState(() => _sort = ListSort.holeIdAsc),
+              ),
+              _FilterChip(
+                label: l10n.sortCompleteFirst,
+                selected: _sort == ListSort.completeFirst,
+                onTap: () => setState(() => _sort = ListSort.completeFirst),
+              ),
+              _FilterChip(
+                label: l10n.sortNotCompleteFirst,
+                selected: _sort == ListSort.notCompleteFirst,
+                onTap: () => setState(() => _sort = ListSort.notCompleteFirst),
               ),
             ],
           ),
@@ -208,7 +244,7 @@ class _FilterChip extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? tokens.primary : tokens.fieldFill,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
           ),
           child: Text(
             label,

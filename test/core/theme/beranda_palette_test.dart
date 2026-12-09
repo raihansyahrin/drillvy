@@ -24,11 +24,11 @@ void main() {
       expect(tokens.surfaceRaised, const Color(0xFF141414));
       expect(tokens.textPrimary, const Color(0xFFFFFFFF));
       expect(tokens.textSecondary, const Color(0xFFB3B3B3));
-      expect(tokens.primary, const Color(0xFFFC4C02));
+      expect(tokens.primary, const Color(0xFFE8541A));
       expect(tokens.onPrimary, const Color(0xFF000000));
-      expect(tokens.draftAccent, const Color(0xFFFC4C02));
+      expect(tokens.draftAccent, const Color(0xFFE8541A));
       expect(tokens.submittedAccent, const Color(0xFF8FE3A8));
-      expect(tokens.headerFadeStart, const Color(0x4DFC4C02));
+      expect(tokens.headerFadeStart, const Color(0x4DE8541A));
       expect(tokens.headerFadeEnd, tokens.surface);
 
       expect(AppColors.darkSurface, tokens.surface);
@@ -57,11 +57,11 @@ void main() {
       expect(tokens.surfaceRaised, const Color(0xFFF7F7FA));
       expect(tokens.textPrimary, const Color(0xFF242428));
       expect(tokens.textSecondary, const Color(0xFF4A4A55));
-      expect(tokens.primary, const Color(0xFFFC4C02));
+      expect(tokens.primary, const Color(0xFFE8541A));
       expect(tokens.onPrimary, const Color(0xFF000000));
       expect(tokens.draftAccent, const Color(0xFFC23A00));
       expect(tokens.submittedAccent, const Color(0xFF17703F));
-      expect(tokens.headerFadeStart, const Color(0x38FC4C02));
+      expect(tokens.headerFadeStart, const Color(0x38E8541A));
       expect(tokens.headerFadeEnd, tokens.surface);
 
       expect(AppColors.lightSurface, tokens.surface);

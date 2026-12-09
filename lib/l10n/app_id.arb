@@ -130,12 +130,6 @@
   "statusHint": "Pilih status",
   "holeIdHint": "mis. BH-07",
   "dateHint": "Pilih tanggal",
-  "fillRemainingToSubmit": "Lengkapi {count} data lagi untuk mengirim",
-  "@fillRemainingToSubmit": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "draftSavedSnackbar": "Draf tersimpan di Offline",
   "submittedSnackbar": "Terkirim. Lihat di Online",
   "saveDraftSemantics": "Simpan draf, bisa dilengkapi nanti",
@@ -201,7 +195,7 @@
   "listCaptionDraft": "Draf",
   "listCaptionSubmitted": "Terkirim",
   "submittedInfoBody": "Catatan terkirim disimpan di perangkat ini dan hanya bisa dibaca. Belum ada sinkronisasi ke server.",
-  "filterTitle": "Filter",
+  "filterTitle": "Filter & Urutkan",
   "filterStatusSection": "Status",
   "filterDateSection": "Tanggal",
   "filterAll": "Semua",
@@ -220,5 +214,23 @@
     "placeholders": {
       "degrees": { "type": "String" }
     }
-  }
+  },
+  "sensorTotalLabel": "Total",
+  "sensorTotalSemantics": "Total {value}",
+  "@sensorTotalSemantics": {"placeholders": {"value": {"type": "String"}}},
+  "emptyPhoto": "Belum ada foto",
+  "emptySensor": "Belum diambil",
+  "filterSortSection": "Urutkan",
+  "sortCompleteFirst": "Complete dulu",
+  "sortNotCompleteFirst": "Not Complete dulu",
+  "sortNewest": "Terbaru",
+  "sortOldest": "Terlama",
+  "sortHoleIdAsc": "Hole ID A-Z",
+  "progressMissing": "Belum: {fields}",
+  "@progressMissing": {"placeholders": {"fields": {"type": "String"}}},
+  "progressAllFilled": "Semua terisi",
+  "progressSegmentFilled": "{field}, terisi",
+  "@progressSegmentFilled": {"placeholders": {"field": {"type": "String"}}},
+  "progressSegmentMissing": "{field}, belum diisi",
+  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}}
 }

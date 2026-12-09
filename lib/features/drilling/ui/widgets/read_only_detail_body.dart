@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/models/activity_draft_model.dart';
@@ -22,38 +23,12 @@ class ReadOnlyDetailBody extends StatelessWidget {
   // Submit time for a submitted record, last save time for a draft.
   final DateTime? timestamp;
 
-  static final Map<String, DateFormat> _chipDateFormats = {};
-  static final Map<String, DateFormat> _chipTimeFormats = {};
-  static final Map<String, DateFormat> _fieldDateFormats = {};
-
-  static String _formatChipText(
-    AppLocalizations l10n,
-    bool isSubmitted,
-    DateTime? ts,
-  ) {
-    if (ts == null) {
-      return isSubmitted ? l10n.readOnlyChip : l10n.draftChip;
-    }
-    final d = _chipDateFormats.putIfAbsent(
-      l10n.localeName,
-      () => DateFormat.MMMd(l10n.localeName),
+  static String _formatChipText(AppLocalizations l10n, DateTime? ts) {
+    if (ts == null) return l10n.readOnlyChip;
+    final t = DateFormat.Hm(l10n.localeName).format(ts);
+    return l10n.readOnlyChipWithTime(
+      '${AppDateFormat.date(ts, l10n.localeName)} $t',
     );
-    final t = _chipTimeFormats.putIfAbsent(
-      l10n.localeName,
-      () => DateFormat.Hm(l10n.localeName),
-    );
-    final when = '${d.format(ts)} ${t.format(ts)}';
-    return isSubmitted
-        ? l10n.readOnlyChipWithTime(when)
-        : l10n.draftEditedChipWithTime(when);
-  }
-
-  static String _formatFieldDate(DateTime date, String localeName) {
-    final formatter = _fieldDateFormats.putIfAbsent(
-      localeName,
-      () => DateFormat.yMMMMd(localeName),
-    );
-    return formatter.format(date);
   }
 
   @override
@@ -67,50 +42,49 @@ class ReadOnlyDetailBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          readOnly: true,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: tokens.fieldFill,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppTokens.space12,
-                  vertical: AppTokens.space8,
+        if (isSubmitted)
+          Semantics(
+            readOnly: true,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tokens.fieldFill,
+                  borderRadius: BorderRadius.circular(AppTokens.radius16),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (isSubmitted) ...[
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.space12,
+                    vertical: AppTokens.space8,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       AppIcon(
                         AppIcons.lock,
                         size: AppTokens.icon16,
                         color: tokens.textSecondary,
                       ),
                       const SizedBox(width: AppTokens.space8),
-                    ],
-                    Flexible(
-                      child: Text(
-                        _formatChipText(l10n, isSubmitted, timestamp),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: tokens.textSecondary,
+                      Flexible(
+                        child: Text(
+                          _formatChipText(l10n, timestamp),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: tokens.textSecondary,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: AppTokens.space12),
+        if (isSubmitted) const SizedBox(height: AppTokens.space12),
         AppCard(
-          borderRadius: 28,
+          borderRadius: AppTokens.radius28,
           showShadow: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,7 +94,7 @@ class ReadOnlyDetailBody extends StatelessWidget {
               Text(
                 draft.activityDate == null
                     ? '–'
-                    : _formatFieldDate(draft.activityDate!, l10n.localeName),
+                    : AppDateFormat.date(draft.activityDate!, l10n.localeName),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,

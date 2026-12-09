@@ -9,51 +9,23 @@ class FormActionsWidget extends StatelessWidget {
     required this.isSaving,
     required this.remainingCount,
     required this.onSubmit,
-    required this.onGoToMissing,
     required this.onSaveDraft,
   });
 
   final bool isSaving;
   final int remainingCount;
   final VoidCallback onSubmit;
-  // Scrolls to and focuses the first missing field.
-  final VoidCallback onGoToMissing;
   final VoidCallback onSaveDraft;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
     final incomplete = remainingCount > 0;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (incomplete) ...[
-          Semantics(
-            button: true,
-            label: l10n.goToMissingField,
-            excludeSemantics: true,
-            child: InkWell(
-              onTap: onGoToMissing,
-              child: SizedBox(
-                height: 56,
-                child: Center(
-                  child: Text(
-                    l10n.fillRemainingToSubmit(remainingCount),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: tokens.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
         AppButton(
           label: l10n.saveAsDraft,
           variant: AppButtonVariant.outline,

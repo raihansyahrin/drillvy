@@ -164,8 +164,12 @@ void main() {
         excludeId: any(named: 'excludeId'),
       ),
     ).thenAnswer((_) async => null);
-    when(() => repo.saveDraft(any())).thenAnswer((_) async => const DataSuccess(7));
-    when(() => repo.submit(any())).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.saveDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
+    when(
+      () => repo.submit(any()),
+    ).thenAnswer((_) async => const DataSuccess(7));
     when(() => images.delete(any())).thenAnswer((_) async {});
     when(
       () => images.cameraStatus(),
@@ -184,48 +188,53 @@ void main() {
   });
 
   group('S6 Form header, progress math, and typography', () {
-    testWidgets('app bar shows close X and centered 17 bold title; accent Simpan draf sits above Kirim', (
-      tester,
-    ) async {
-      await pumpForm(tester, locale: const Locale('id'), theme: AppTheme.dark());
+    testWidgets(
+      'app bar shows close X and centered 17 bold title; accent Simpan draf sits above Kirim',
+      (tester) async {
+        await pumpForm(
+          tester,
+          locale: const Locale('id'),
+          theme: AppTheme.dark(),
+        );
 
-      final appBar = find.byType(AppBar);
-      expect(
-        find.descendant(
-          of: appBar,
-          matching: find.byWidgetPredicate(
-            (w) => w is AppIcon && w.icon == AppIcons.xmark,
+        final appBar = find.byType(AppBar);
+        expect(
+          find.descendant(
+            of: appBar,
+            matching: find.byWidgetPredicate(
+              (w) => w is AppIcon && w.icon == AppIcons.xmark,
+            ),
           ),
-        ),
-        findsOneWidget,
-      );
-      final titleText = tester.widget<Text>(
-        find.descendant(of: appBar, matching: find.text('Aktivitas baru')),
-      );
-      expect(titleText.style?.fontSize, 17);
-      expect(titleText.style?.fontWeight, FontWeight.bold);
+          findsOneWidget,
+        );
+        final titleText = tester.widget<Text>(
+          find.descendant(of: appBar, matching: find.text('Aktivitas baru')),
+        );
+        expect(titleText.style?.fontSize, 17);
+        expect(titleText.style?.fontWeight, FontWeight.bold);
 
-      final saveText = tester.widget<Text>(
-        find.descendant(
-          of: find.byType(FormActionsWidget),
-          matching: find.text('Simpan draf'),
-        ),
-      );
-      expect(
-        saveText.style?.color ??
-            tester
-                .widget<TextButton>(
-                  find.descendant(
-                    of: appBar,
-                    matching: find.byType(TextButton),
-                  ),
-                )
-                .style
-                ?.foregroundColor
-                ?.resolve(<WidgetState>{}),
-        AppTokens.dark.draftAccent,
-      );
-    });
+        final saveText = tester.widget<Text>(
+          find.descendant(
+            of: find.byType(FormActionsWidget),
+            matching: find.text('Simpan draf'),
+          ),
+        );
+        expect(
+          saveText.style?.color ??
+              tester
+                  .widget<TextButton>(
+                    find.descendant(
+                      of: appBar,
+                      matching: find.byType(TextButton),
+                    ),
+                  )
+                  .style
+                  ?.foregroundColor
+                  ?.resolve(<WidgetState>{}),
+          AppTokens.dark.draftAccent,
+        );
+      },
+    );
 
     testWidgets('shows 1/6 by default, 4/6, and 6/6 progress math', (
       tester,
@@ -265,21 +274,22 @@ void main() {
   });
 
   group('S6 Form fields, diverging bars, photo card, and sticky Kirim', () {
-    testWidgets('Hole ID uses 32 bold input and hides counter until near limit', (
-      tester,
-    ) async {
-      await pumpForm(tester, locale: const Locale('id'));
+    testWidgets(
+      'Hole ID uses 32 bold input and hides counter until near limit',
+      (tester) async {
+        await pumpForm(tester, locale: const Locale('id'));
 
-      final field = tester.widget<TextField>(
-        find.descendant(
-          of: find.byType(HoleIdFieldWidget),
-          matching: find.byType(TextField),
-        ),
-      );
-      expect(field.style?.fontSize, 24);
-      expect(field.style?.fontWeight, FontWeight.bold);
-      expect(find.text('0/50'), findsNothing);
-    });
+        final field = tester.widget<TextField>(
+          find.descendant(
+            of: find.byType(HoleIdFieldWidget),
+            matching: find.byType(TextField),
+          ),
+        );
+        expect(field.style?.fontSize, 24);
+        expect(field.style?.fontWeight, FontWeight.bold);
+        expect(find.text('0/50'), findsNothing);
+      },
+    );
 
     testWidgets('Date field opens custom BottomSheet picker when tapped', (
       tester,
@@ -369,7 +379,7 @@ void main() {
       'DivergingAxisBar paints right orange for positive, left secondary for negative, and clamps',
       (tester) async {
         const track = Color(0xFF2A2A2A);
-        const pos = Color(0xFFFC4C02);
+        const pos = Color(0xFFE8541A);
         const neg = Color(0xFFB3B3B3);
         const tick = Color(0x99B3B3B3);
 
@@ -482,9 +492,7 @@ void main() {
         final file = File('${dir.path}/core_BH07.jpg')..writeAsBytesSync([]);
 
         when(() => repo.getById(7)).thenAnswer(
-          (_) async => DataSuccess(
-            makeActivity(photoPath: file.path),
-          ),
+          (_) async => DataSuccess(makeActivity(photoPath: file.path)),
         );
         await pumpForm(tester, id: 7, locale: const Locale('id'));
 
@@ -501,7 +509,11 @@ void main() {
     testWidgets(
       'sticky Kirim capsule uses disabled palette when incomplete and orange with black text when 6/6 complete',
       (tester) async {
-        await pumpForm(tester, locale: const Locale('id'), theme: AppTheme.dark());
+        await pumpForm(
+          tester,
+          locale: const Locale('id'),
+          theme: AppTheme.dark(),
+        );
 
         final submitFinder = find.descendant(
           of: find.byType(FormActionsWidget),

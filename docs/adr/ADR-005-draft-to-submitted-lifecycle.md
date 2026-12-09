@@ -14,7 +14,7 @@ Model every activity with a two-state lifecycle (`record_status` in `'draft' | '
 1. **Draft (`record_status = 'draft'`)**:
    - Displayed on the **Offline** tab.
    - Requires only a non-empty trimmed `holeId` (max 50 characters) via `ActivityValidatorHelper.forDraft`.
-   - Supports 800 ms debounced autosave (`AppLimits.autosaveDebounce`), manual **Save as Draft**, editing, and deletion with an 8-second undo window (`AppLimits.undoDuration`).
+   - Supports 800 ms debounced autosave (`AppLimits.autosaveDebounce`), manual **Save as Draft**, editing, and deletion with a 4-second undo window (`AppLimits.undoDuration`).
 2. **Submitted (`record_status = 'submitted'`)**:
    - Displayed on the **Online** tab.
    - Transition requires all 6 fields (`activityDate`, `holeId`, `accelerometer`, `gyroscope`, `photoPath`, `workStatus`) via `ActivityValidatorHelper.forSubmit`.

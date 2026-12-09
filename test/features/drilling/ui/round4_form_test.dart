@@ -69,7 +69,13 @@ void main() {
     registerFallbackValue(today);
     registerFallbackValue(SensorType.accelerometer);
     registerFallbackValue(
-      SensorReadingModel(x: 0, y: 0, z: 0, stdDev: 0, capturedAt: DateTime(2026)),
+      SensorReadingModel(
+        x: 0,
+        y: 0,
+        z: 0,
+        stdDev: 0,
+        capturedAt: DateTime(2026),
+      ),
     );
   });
 
@@ -85,9 +91,7 @@ void main() {
       ),
     ).thenAnswer((_) async => null);
     when(() => repo.latestHoleId()).thenAnswer((_) async => 'DH-107');
-    when(
-      () => repo.getById(7),
-    ).thenAnswer((_) async => DataSuccess(fullDraft));
+    when(() => repo.getById(7)).thenAnswer((_) async => DataSuccess(fullDraft));
     when(
       () => repo.saveDraft(any()),
     ).thenAnswer((_) async => const DataSuccess(7));
@@ -118,15 +122,13 @@ void main() {
         ),
         GoRoute(
           path: '/activity/:id',
-          builder: (_, state) => ActivityFormPage(
-            id: int.parse(state.pathParameters['id']!),
-          ),
+          builder: (_, state) =>
+              ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
           routes: [
             GoRoute(
               path: 'edit',
-              builder: (_, state) => ActivityFormPage(
-                id: int.parse(state.pathParameters['id']!),
-              ),
+              builder: (_, state) =>
+                  ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
             ),
           ],
         ),
@@ -169,7 +171,8 @@ void main() {
     final submit = tester.widget<ButtonStyleButton>(buttonWithText('Kirim'));
     expect(submit.onPressed, isNull);
     expect(find.text('Wajib diisi'), findsNothing);
-    expect(find.text('Lengkapi 5 data lagi untuk mengirim'), findsOneWidget);
+    // Round 5 item 20d: the "Lengkapi N data lagi" caption is gone.
+    expect(find.text('Lengkapi 5 data lagi untuk mengirim'), findsNothing);
   });
 
   testWidgets('tapping the caption focuses the first missing field', (
@@ -266,12 +269,18 @@ void main() {
     await tester.tap(find.text('Gunakan DH-108'));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<EditableText>(
-      find.descendant(
-        of: find.byType(HoleIdFieldWidget),
-        matching: find.byType(EditableText),
-      ),
-    ).controller.text, 'DH-108');
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byType(HoleIdFieldWidget),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text,
+      'DH-108',
+    );
     expect(find.text('Gunakan DH-108'), findsNothing);
   });
 }

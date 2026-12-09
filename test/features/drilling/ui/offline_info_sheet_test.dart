@@ -94,7 +94,11 @@ void main() {
       'renders ghost info button left of the list caption in >= 56 dp tap target',
       (tester) async {
         final handle = tester.ensureSemantics();
-        await pumpHome(tester, locale: const Locale('id'), theme: AppTheme.dark());
+        await pumpHome(
+          tester,
+          locale: const Locale('id'),
+          theme: AppTheme.dark(),
+        );
         drafts.add([_activity(1, RecordStatus.draft)]);
         submitted.add([_activity(2, RecordStatus.submitted)]);
         await tester.pumpAndSettle();
@@ -127,7 +131,7 @@ void main() {
           lessThan(tester.getTopLeft(find.text('Draf')).dx),
         );
 
-        // >= 56 dp tap area around ghost icon (no filled circle).
+        // >= 56 dp tap area around the 40 dp filled box (round 5 item 7).
         final tapTarget = find.descendant(
           of: notice,
           matching: find.bySemanticsLabel('Info'),
@@ -147,7 +151,7 @@ void main() {
                     AppTokens.dark.offlineChipBg,
           ),
         );
-        expect(circleFinder, findsNothing);
+        expect(circleFinder, findsOneWidget);
 
         // Shown on Online tab too (owner: both tabs), with the read-only copy.
         await tester.tap(
@@ -166,7 +170,11 @@ void main() {
     testWidgets(
       'tapping info button opens sheet with Disimpan di perangkat copy and Mengerti button',
       (tester) async {
-        await pumpHome(tester, locale: const Locale('id'), theme: AppTheme.dark());
+        await pumpHome(
+          tester,
+          locale: const Locale('id'),
+          theme: AppTheme.dark(),
+        );
         drafts.add([_activity(1, RecordStatus.draft)]);
         await tester.pumpAndSettle();
 

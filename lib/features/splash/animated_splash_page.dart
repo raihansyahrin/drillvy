@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 
 /// In-app splash shown after the native one: same glow as the home header,
@@ -192,7 +193,7 @@ class _FullScreenGlow extends StatelessWidget {
               // Radius is a multiple of the shortest side: 2.0 reaches
               // about 85% of the screen diagonal on phone sizes.
               radius: 2.0,
-              colors: [Color(0x73FC4C02), Color(0x00FC4C02)],
+              colors: [AppColors.splashGlowTop, AppColors.splashGlowClear],
             ),
           ),
         ),
@@ -201,7 +202,7 @@ class _FullScreenGlow extends StatelessWidget {
             gradient: RadialGradient(
               center: Alignment.bottomRight,
               radius: 1.1,
-              colors: [Color(0x2EFC4C02), Color(0x00FC4C02)],
+              colors: [AppColors.splashGlowBottom, AppColors.splashGlowClear],
             ),
           ),
         ),

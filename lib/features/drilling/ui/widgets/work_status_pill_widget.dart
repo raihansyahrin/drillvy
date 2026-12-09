@@ -22,7 +22,7 @@ class WorkStatusPillWidget extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color.withValues(alpha: isDark ? 0.16 : 0.12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

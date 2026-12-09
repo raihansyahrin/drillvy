@@ -1,8 +1,8 @@
+import 'package:drillvy/core/utils/app_date_format.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import 'app_date_picker_sheet.dart';
 
@@ -19,16 +19,6 @@ class DateFieldWidget extends StatelessWidget {
   final bool readOnly;
   final ValueChanged<DateTime> onChanged;
   final String? errorText;
-
-  static final Map<String, DateFormat> _dateFormats = {};
-
-  static String _formatDate(DateTime date, String localeName) {
-    final formatter = _dateFormats.putIfAbsent(
-      localeName,
-      () => DateFormat.yMMMMd(localeName),
-    );
-    return formatter.format(date);
-  }
 
   Future<void> _pickDate(BuildContext context) async {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -49,10 +39,12 @@ class DateFieldWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final formatted = date == null ? '' : _formatDate(date!, l10n.localeName);
+    final formatted = date == null
+        ? ''
+        : AppDateFormat.date(date!, l10n.localeName);
 
     return AppCard(
-      borderRadius: 28,
+      borderRadius: AppTokens.radius28,
       showShadow: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -260,9 +260,7 @@ void main() {
         'Accelerometer': tester.getTopLeft(find.text(en.accelerometer)).dy,
         'Gyroscope': tester.getTopLeft(find.text(en.gyroscope)).dy,
         'Take a Picture': tester.getTopLeft(find.text(en.takePicture)).dy,
-        'Status': tester
-            .getTopLeft(find.byType(WorkStatusDropdownWidget))
-            .dy,
+        'Status': tester.getTopLeft(find.byType(WorkStatusDropdownWidget)).dy,
         'Submit': tester
             .getTopLeft(
               find.descendant(
@@ -285,26 +283,27 @@ void main() {
       }
     });
 
-    testWidgets('Save as Draft is a button right above Submit, not in the app bar', (
-      tester,
-    ) async {
-      await pumpForm(tester);
+    testWidgets(
+      'Save as Draft is a button right above Submit, not in the app bar',
+      (tester) async {
+        await pumpForm(tester);
 
-      final inAppBar = find.descendant(
-        of: find.byType(AppBar),
-        matching: buttonWithText(en.saveAsDraft),
-      );
-      expect(inAppBar, findsNothing);
-      final draft = find.descendant(
-        of: find.byType(FormActionsWidget),
-        matching: buttonWithText(en.saveAsDraft),
-      );
-      expect(draft, findsOneWidget);
-      expect(
-        tester.getCenter(draft).dy,
-        lessThan(tester.getCenter(buttonWithText(en.submit)).dy),
-      );
-    });
+        final inAppBar = find.descendant(
+          of: find.byType(AppBar),
+          matching: buttonWithText(en.saveAsDraft),
+        );
+        expect(inAppBar, findsNothing);
+        final draft = find.descendant(
+          of: find.byType(FormActionsWidget),
+          matching: buttonWithText(en.saveAsDraft),
+        );
+        expect(draft, findsOneWidget);
+        expect(
+          tester.getCenter(draft).dy,
+          lessThan(tester.getCenter(buttonWithText(en.submit)).dy),
+        );
+      },
+    );
 
     testWidgets('date picker does not allow dates after today', (tester) async {
       await pumpForm(tester);
@@ -336,10 +335,7 @@ void main() {
       final dateField = tester.widget<DateFieldWidget>(
         find.byType(DateFieldWidget),
       );
-      expect(
-        dateField.date == null || !dateField.date!.isAfter(today),
-        isTrue,
-      );
+      expect(dateField.date == null || !dateField.date!.isAfter(today), isTrue);
     });
 
     testWidgets('status dropdown offers only Complete and Not Complete', (
@@ -418,34 +414,32 @@ void main() {
         );
         expect(submit.onPressed, isNull);
         expect(find.text(en.required), findsNothing);
-        expect(find.textContaining('to submit'), findsOneWidget);
+        // Round 5 item 20d: the caption is replaced by the sticky progress line.
+        expect(find.textContaining('to submit'), findsNothing);
         verifyNever(() => repo.submit(any()));
       },
     );
 
-    testWidgets('tapping the missing-data caption focuses the first missing field', (
-      tester,
-    ) async {
-      await pumpForm(tester);
+    testWidgets(
+      'tapping the missing-data caption focuses the first missing field',
+      (tester) async {
+        await pumpForm(tester);
 
-      final caption = find.textContaining('to submit');
-      await tester.scrollUntilVisible(
-        caption,
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(caption);
-      await tester.pumpAndSettle();
+        // Round 5 item 20: the sticky progress line replaces the caption.
+        final caption = find.byKey(const ValueKey('progress-missing-line'));
+        await tester.tap(caption);
+        await tester.pumpAndSettle();
 
-      final holeInput = tester.widget<EditableText>(
-        find.descendant(
-          of: find.byType(HoleIdFieldWidget),
-          matching: find.byType(EditableText),
-        ),
-      );
-      expect(holeInput.focusNode.hasFocus, isTrue);
-      expect(find.text(en.required), findsNothing);
-    });
+        final holeInput = tester.widget<EditableText>(
+          find.descendant(
+            of: find.byType(HoleIdFieldWidget),
+            matching: find.byType(EditableText),
+          ),
+        );
+        expect(holeInput.focusNode.hasFocus, isTrue);
+        expect(find.text(en.required), findsNothing);
+      },
+    );
 
     testWidgets('caption scrolls the first missing field into view', (
       tester,
@@ -455,12 +449,8 @@ void main() {
       ).thenAnswer((_) async => DataSuccess(makeActivity(withPhoto: false)));
       await pumpForm(tester, id: 7, size: const Size(400, 500));
 
-      final caption = find.textContaining('to submit');
-      await tester.scrollUntilVisible(
-        caption,
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      // Round 5 item 20: the sticky progress line replaces the caption.
+      final caption = find.byKey(const ValueKey('progress-missing-line'));
       await tester.tap(caption);
       await tester.pumpAndSettle();
 
@@ -720,22 +710,27 @@ void main() {
       expect(find.byType(ActivityFormPage), findsNothing);
     });
 
-    testWidgets('back after hole id flushes autosave without a dialog', (
-      tester,
-    ) async {
-      await pumpForm(tester, pushed: true);
+    testWidgets(
+      'back after hole id asks to discard; save draft saves and closes',
+      (tester) async {
+        await pumpForm(tester, pushed: true);
 
-      await tester.enterText(holeIdInput(), 'DH-BACK');
-      await tester.pump();
-      verifyNever(() => repo.saveDraft(any()));
+        await tester.enterText(holeIdInput(), 'DH-BACK');
+        await tester.pump();
+        verifyNever(() => repo.saveDraft(any()));
 
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
 
-      verify(() => repo.saveDraft(any())).called(1);
-      expect(find.byType(DiscardDialogWidget), findsNothing);
-      expect(find.byType(ActivityFormPage), findsNothing);
-    });
+        expect(find.byType(DiscardDialogWidget), findsOneWidget);
+        await tester.tap(find.text(en.saveAsDraftAction));
+        await tester.pumpAndSettle();
+
+        verify(() => repo.saveDraft(any())).called(1);
+        expect(find.byType(DiscardDialogWidget), findsNothing);
+        expect(find.byType(ActivityFormPage), findsNothing);
+      },
+    );
 
     testWidgets('pausing the app flushes autosave immediately', (tester) async {
       await pumpForm(tester);

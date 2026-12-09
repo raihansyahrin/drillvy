@@ -197,6 +197,7 @@ class _HomePageState extends State<HomePage>
                       ),
                       indicator: UnderlineTabIndicator(
                         borderSide: BorderSide(width: 3, color: tokens.primary),
+                        // Radius 2-3 dp: tiny bar/indicator corner, no token.
                         borderRadius: BorderRadius.circular(2),
                       ),
                       tabs: [
@@ -274,7 +275,7 @@ class _HomePageState extends State<HomePage>
             dimension: 60,
             child: FloatingActionButton(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppTokens.radius20),
               ),
               elevation: 0,
               highlightElevation: 0,

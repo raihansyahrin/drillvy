@@ -89,7 +89,10 @@ class AppButton extends StatelessWidget {
         foreground = isDisabled ? tokens.textSecondary : tokens.draftAccent;
         borderColor = null;
         dialogBackground = tokens.fieldFill;
-        dialogForeground = foreground;
+        // Neutral text on the gray fill: no orange or pink on gray.
+        dialogForeground = isDisabled
+            ? tokens.textSecondary
+            : tokens.textPrimary;
       case AppButtonVariant.destructive:
         background = null;
         foreground = tokens.danger;
@@ -103,6 +106,13 @@ class AppButton extends StatelessWidget {
             : (isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
     }
 
+    // Destructive is always a solid red fill; text is filled only in dialogs.
+    final filled =
+        variant != AppButtonVariant.primary &&
+        variant != AppButtonVariant.outline &&
+        (inDialog || variant == AppButtonVariant.destructive);
+    final textColor = filled ? dialogForeground : foreground;
+
     final textWidget = Text(
       label,
       maxLines: 1,
@@ -111,7 +121,7 @@ class AppButton extends StatelessWidget {
       style: TextStyle(
         fontSize: effectiveFontSize,
         fontWeight: effectiveFontWeight,
-        color: foreground,
+        color: textColor,
       ),
     );
 
@@ -122,7 +132,7 @@ class AppButton extends StatelessWidget {
         if (isLoading)
           SizedBox.square(
             dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
+            child: CircularProgressIndicator(strokeWidth: 2, color: textColor),
           ),
       ],
     );
@@ -149,7 +159,7 @@ class AppButton extends StatelessWidget {
         onPressed: effectiveOnPressed,
         child: innerContent,
       );
-    } else if (inDialog && variant != AppButtonVariant.outline) {
+    } else if (filled) {
       button = FilledButton(
         autofocus: autofocus,
         style: ButtonStyle(

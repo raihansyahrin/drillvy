@@ -9,7 +9,7 @@ abstract final class AppColors {
   static const lightTextSecondary = Color(0xFF4A4A55);
   static const lightHairline = Color(0xFFDCDCE3);
   static const lightBorder = Color(0xFF8E8E93);
-  static const lightPrimary = Color(0xFFFC4C02);
+  static const lightPrimary = Color(0xFFE8541A);
   static const lightOnPrimary = Color(0xFF000000);
   static const lightDraftAccent = Color(0xFFC23A00);
   static const lightSubmittedAccent = Color(0xFF17703F);
@@ -19,8 +19,11 @@ abstract final class AppColors {
   static const lightCardBorder = Color(0xFFE1E1E8);
   static const lightDanger = Color(0xFF9B1C1C);
   static const lightWarning = Color(0xFFC23A00);
-  static const lightHeaderFadeStart = Color(0x38FC4C02);
+  static const lightHeaderFadeStart = Color(0x38E8541A);
   static const lightHeaderFadeEnd = lightSurface;
+  static const lightAxisX = Color(0xFF8B1A1A);
+  static const lightAxisY = Color(0xFF0E5A24);
+  static const lightAxisZ = Color(0xFF12409A);
   static const lightGlassBorder = Color(0x14000000);
   static const lightGlassPill = Color(0x12000000);
 
@@ -32,22 +35,28 @@ abstract final class AppColors {
   static const darkTextSecondary = Color(0xFFB3B3B3);
   static const darkHairline = Color(0xFF2A2A2A);
   static const darkBorder = Color(0xFF8E8E93);
-  static const darkPrimary = Color(0xFFFC4C02);
+  static const darkPrimary = Color(0xFFE8541A);
   static const darkOnPrimary = Color(0xFF000000);
-  static const darkDraftAccent = Color(0xFFFC4C02);
+  static const darkDraftAccent = Color(0xFFE8541A);
   static const darkSubmittedAccent = Color(0xFF8FE3A8);
   static const darkOfflineChipBg = darkFieldFill;
   static const darkOfflineChipFg = darkTextSecondary;
   static const darkCardFill = Color(0xFF1C1C1C);
   static const darkCardBorder = Color(0xFF343434);
   static const darkDanger = Color(0xFFFFB4AB);
-  static const darkWarning = Color(0xFFFC4C02);
-  static const darkHeaderFadeStart = Color(0x4DFC4C02);
+  static const darkWarning = Color(0xFFE8541A);
+  static const darkHeaderFadeStart = Color(0x4DE8541A);
   static const darkHeaderFadeEnd = darkSurface;
+  static const darkAxisX = Color(0xFFFF8A80);
+  static const darkAxisY = Color(0xFF5EDC8A);
+  static const darkAxisZ = Color(0xFF6DB3FF);
   static const darkGlassBorder = Color(0x17FFFFFF);
   static const darkGlassPill = Color(0x1FFFFFFF);
 
+  static const splashGlowTop = Color(0x73E8541A);
+  static const splashGlowBottom = Color(0x2EE8541A);
+  static const splashGlowClear = Color(0x00E8541A);
   static const glassShadow = Color(0x33000000);
-  static const fabShadow = Color(0x59FC4C02);
+  static const fabShadow = Color(0x59E8541A);
   static const lightCardShadow = Color(0x0F000000);
 }

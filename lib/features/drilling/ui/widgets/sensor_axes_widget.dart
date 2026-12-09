@@ -40,7 +40,8 @@ class SensorAxesWidget extends StatelessWidget {
 
     final isAccel = unit == 'm/s²';
     final caption = l10n.sensorAverageCaption;
-    final tiltText = current == null
+    // Tilt (acos of z/|v|) only makes sense for accelerometer gravity.
+    final tiltText = current == null || !isAccel
         ? null
         : l10n.sensorTiltLabel(
             NumberFormat(
@@ -48,9 +49,15 @@ class SensorAxesWidget extends StatelessWidget {
               l10n.localeName,
             ).format(tiltDegrees(current.x, current.y, current.z)),
           );
+    final total = current == null
+        ? null
+        : vectorTotal(current.x, current.y, current.z);
+    final totalText = total == null
+        ? null
+        : l10n.sensorTotalSemantics(total.toStringAsFixed(3));
 
     return Semantics(
-      label: tiltText == null ? semanticLabel : '$semanticLabel, $tiltText',
+      label: [semanticLabel, ?totalText, ?tiltText].join(', '),
       excludeSemantics: true,
       child: isAccel
           ? _AccelLayout(
@@ -60,6 +67,7 @@ class SensorAxesWidget extends StatelessWidget {
               tokens: tokens,
               caption: caption,
               tiltText: tiltText,
+              total: total,
             )
           : _GyroLayout(
               current: current,
@@ -67,6 +75,7 @@ class SensorAxesWidget extends StatelessWidget {
               unit: unit,
               tokens: tokens,
               caption: caption,
+              total: total,
             ),
     );
   }
@@ -81,6 +90,7 @@ class _AccelLayout extends StatelessWidget {
     required this.tokens,
     required this.caption,
     required this.tiltText,
+    required this.total,
   });
 
   final SensorReadingModel? current;
@@ -89,6 +99,7 @@ class _AccelLayout extends StatelessWidget {
   final AppTokens tokens;
   final String caption;
   final String? tiltText;
+  final double? total;
 
   @override
   Widget build(BuildContext context) {
@@ -123,21 +134,26 @@ class _AccelLayout extends StatelessWidget {
                     value: current?.x,
                     scale: scale,
                     tokens: tokens,
+                    color: tokens.axisX,
                   ),
-                  const SizedBox(height: AppTokens.space12),
+                  const SizedBox(height: AppTokens.space16),
                   _AxisCell(
                     axis: 'Y',
                     value: current?.y,
                     scale: scale,
                     tokens: tokens,
+                    color: tokens.axisY,
                   ),
-                  const SizedBox(height: AppTokens.space12),
+                  const SizedBox(height: AppTokens.space16),
                   _AxisCell(
                     axis: 'Z',
                     value: current?.z,
                     scale: scale,
                     tokens: tokens,
+                    color: tokens.axisZ,
                   ),
+                  const SizedBox(height: AppTokens.space16),
+                  _TotalRow(total: total, tokens: tokens),
                 ],
               ),
             ),
@@ -172,6 +188,7 @@ class _GyroLayout extends StatelessWidget {
     required this.unit,
     required this.tokens,
     required this.caption,
+    required this.total,
   });
 
   final SensorReadingModel? current;
@@ -179,6 +196,7 @@ class _GyroLayout extends StatelessWidget {
   final String unit;
   final AppTokens tokens;
   final String caption;
+  final double? total;
 
   @override
   Widget build(BuildContext context) {
@@ -194,31 +212,36 @@ class _GyroLayout extends StatelessWidget {
                 value: current?.x,
                 scale: scale,
                 tokens: tokens,
+                color: tokens.axisX,
                 barHeight: 8,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppTokens.space16),
             Expanded(
               child: _AxisCell(
                 axis: 'Y',
                 value: current?.y,
                 scale: scale,
                 tokens: tokens,
+                color: tokens.axisY,
                 barHeight: 8,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppTokens.space16),
             Expanded(
               child: _AxisCell(
                 axis: 'Z',
                 value: current?.z,
                 scale: scale,
                 tokens: tokens,
+                color: tokens.axisZ,
                 barHeight: 8,
               ),
             ),
           ],
         ),
+        const SizedBox(height: AppTokens.space12),
+        _TotalRow(total: total, tokens: tokens),
         const SizedBox(height: 8),
         SizedBox(
           width: double.infinity,
@@ -248,6 +271,10 @@ Offset bubbleOffset(double x, double y, double radius) {
   if (length <= radius || length == 0) return Offset(dx, dy);
   return Offset(dx / length * radius, dy / length * radius);
 }
+
+/// Length of the 3-axis vector.
+double vectorTotal(double x, double y, double z) =>
+    math.sqrt(x * x + y * y + z * z);
 
 /// Tilt from vertical in degrees, from the three axes (m/s2).
 double tiltDegrees(double x, double y, double z) {
@@ -335,6 +362,7 @@ class _AxisCell extends StatelessWidget {
     required this.value,
     required this.scale,
     required this.tokens,
+    required this.color,
     this.barHeight = 6,
   });
 
@@ -342,6 +370,7 @@ class _AxisCell extends StatelessWidget {
   final double? value;
   final double scale;
   final AppTokens tokens;
+  final Color color;
   final double barHeight;
 
   @override
@@ -351,29 +380,46 @@ class _AxisCell extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          axis,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-            color: tokens.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            text,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              letterSpacing: -0.5,
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: value == null ? tokens.textSecondary : tokens.textPrimary,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              key: ValueKey('axis-dot-$axis'),
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
-          ),
+            const SizedBox(width: 6),
+            SizedBox(
+              width: 14,
+              child: Text(
+                axis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.5,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: value == null
+                        ? tokens.textSecondary
+                        : tokens.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 6),
         DivergingAxisBar(
@@ -381,9 +427,57 @@ class _AxisCell extends StatelessWidget {
           scale: scale,
           height: barHeight,
           trackColor: tokens.hairline,
-          positiveColor: tokens.primary,
-          negativeColor: tokens.textSecondary,
+          positiveColor: color,
+          negativeColor: color,
           tickColor: tokens.textSecondary.withValues(alpha: 0.6),
+        ),
+      ],
+    );
+  }
+}
+
+/// Neutral "Total" row: length of the x/y/z vector, no bar.
+class _TotalRow extends StatelessWidget {
+  const _TotalRow({required this.total, required this.tokens});
+
+  final double? total;
+  final AppTokens tokens;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            l10n.sensorTotalLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: tokens.textSecondary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              total == null ? '–' : total!.toStringAsFixed(3),
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.5,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: total == null
+                    ? tokens.textSecondary
+                    : tokens.textPrimary,
+              ),
+            ),
+          ),
         ),
       ],
     );

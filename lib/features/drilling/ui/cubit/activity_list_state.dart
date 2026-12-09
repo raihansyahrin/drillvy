@@ -17,6 +17,9 @@ extension ActivityListStatusX on ActivityListStatus {
 /// Work status filter. `all` means no status filter.
 enum StatusFilter { all, complete, notComplete }
 
+/// Order of the list. `newest` is the stored order (updated_at DESC, L06).
+enum ListSort { newest, oldest, holeIdAsc, completeFirst, notCompleteFirst }
+
 /// Activity date filter. `picked` uses [ActivityListFilter.pickedDate].
 enum DateFilter { all, today, last7, last30, picked }
 
@@ -25,6 +28,7 @@ class ActivityListFilter extends Equatable {
     this.status = StatusFilter.all,
     this.date = DateFilter.all,
     this.pickedDate,
+    this.sort = ListSort.newest,
   });
 
   static const none = ActivityListFilter();
@@ -32,11 +36,15 @@ class ActivityListFilter extends Equatable {
   final StatusFilter status;
   final DateFilter date;
   final DateTime? pickedDate;
+  final ListSort sort;
 
-  bool get isActive => status != StatusFilter.all || date != DateFilter.all;
+  bool get isActive =>
+      status != StatusFilter.all ||
+      date != DateFilter.all ||
+      sort != ListSort.newest;
 
   @override
-  List<Object?> get props => [status, date, pickedDate];
+  List<Object?> get props => [status, date, pickedDate, sort];
 }
 
 class ActivityListState extends Equatable {

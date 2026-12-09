@@ -24,11 +24,7 @@ class _MockDrillingRepository extends Mock implements DrillingRepository {}
 
 class _MockImageService extends Mock implements ImageService {}
 
-DrillingActivityModel _activity(
-  int id,
-  RecordStatus status,
-  WorkStatus work,
-) {
+DrillingActivityModel _activity(int id, RecordStatus status, WorkStatus work) {
   final now = DateTime(2026, 12, 8, 10, 30);
   return DrillingActivityModel(
     id: id,
@@ -63,12 +59,15 @@ void main() {
     images = _MockImageService();
     drafts = StreamController<List<DrillingActivityModel>>.broadcast();
     submitted = StreamController<List<DrillingActivityModel>>.broadcast();
-    when(() => repo.watchByStatus(RecordStatus.draft))
-        .thenAnswer((_) => drafts.stream);
-    when(() => repo.watchByStatus(RecordStatus.submitted))
-        .thenAnswer((_) => submitted.stream);
-    when(() => repo.deleteDraft(any()))
-        .thenAnswer((_) async => const DataSuccess<String?>(null));
+    when(
+      () => repo.watchByStatus(RecordStatus.draft),
+    ).thenAnswer((_) => drafts.stream);
+    when(
+      () => repo.watchByStatus(RecordStatus.submitted),
+    ).thenAnswer((_) => submitted.stream);
+    when(
+      () => repo.deleteDraft(any()),
+    ).thenAnswer((_) async => const DataSuccess<String?>(null));
     when(() => images.delete(any())).thenAnswer((_) async {});
   });
 
@@ -161,45 +160,51 @@ void main() {
   }
 
   group('card pill', () {
-    testWidgets('shows Complete / Not Complete text and no record-status label', (
-      tester,
-    ) async {
-      await showCards(tester);
-      final t = l10n(tester);
-      for (final entry in {
-        'DH-1': t.statusComplete,
-        'DH-2': t.statusNotComplete,
-      }.entries) {
-        final card = cardOf(entry.key);
+    testWidgets(
+      'shows Complete / Not Complete text and no record-status label',
+      (tester) async {
+        await showCards(tester);
+        final t = l10n(tester);
+        for (final entry in {
+          'DH-1': t.statusComplete,
+          'DH-2': t.statusNotComplete,
+        }.entries) {
+          final card = cardOf(entry.key);
+          expect(
+            find.descendant(of: card, matching: find.text(entry.value)),
+            findsOneWidget,
+          );
+          for (final gone in [t.badgeDraft, t.badgeSubmitted]) {
+            expect(
+              find.descendant(
+                of: card,
+                matching: find.textContaining(
+                  RegExp(gone, caseSensitive: false),
+                ),
+              ),
+              findsNothing,
+            );
+          }
+        }
+        await openOnline(tester);
         expect(
-          find.descendant(of: card, matching: find.text(entry.value)),
+          find.descendant(
+            of: cardOf('DH-3'),
+            matching: find.text(t.statusComplete),
+          ),
           findsOneWidget,
         );
-        for (final gone in [t.badgeDraft, t.badgeSubmitted]) {
-          expect(
-            find.descendant(
-              of: card,
-              matching: find.textContaining(RegExp(gone, caseSensitive: false)),
+        expect(
+          find.descendant(
+            of: cardOf('DH-3'),
+            matching: find.textContaining(
+              RegExp(t.badgeSubmitted, caseSensitive: false),
             ),
-            findsNothing,
-          );
-        }
-      }
-      await openOnline(tester);
-      expect(
-        find.descendant(of: cardOf('DH-3'), matching: find.text(t.statusComplete)),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: cardOf('DH-3'),
-          matching: find.textContaining(
-            RegExp(t.badgeSubmitted, caseSensitive: false),
           ),
-        ),
-        findsNothing,
-      );
-    });
+          findsNothing,
+        );
+      },
+    );
 
     testWidgets('pill is tinted green (Complete) or amber (Not Complete)', (
       tester,
@@ -212,9 +217,7 @@ void main() {
           ((tester.widget<DecoratedBox>(pill)).decoration as BoxDecoration)
               .color!;
       Color fg(Finder card, String label) => tester
-          .widget<Text>(
-            find.descendant(of: card, matching: find.text(label)),
-          )
+          .widget<Text>(find.descendant(of: card, matching: find.text(label)))
           .style!
           .color!;
 
@@ -222,7 +225,10 @@ void main() {
       final completePill = pillOf(completeCard, t.statusComplete);
       expect(sameRgb(bg(completePill), tokens.submittedAccent), isTrue);
       expect(bg(completePill).a, inInclusiveRange(0.05, 0.35));
-      expect(sameRgb(fg(completeCard, t.statusComplete), tokens.submittedAccent), isTrue);
+      expect(
+        sameRgb(fg(completeCard, t.statusComplete), tokens.submittedAccent),
+        isTrue,
+      );
 
       final notCard = cardOf('DH-2');
       final notPill = pillOf(notCard, t.statusNotComplete);
@@ -234,35 +240,37 @@ void main() {
       expect(bg(notPill).a, inInclusiveRange(0.05, 0.35));
     });
 
-    testWidgets('pill is vertically centered on the card, draft and submitted', (
-      tester,
-    ) async {
-      await showCards(tester);
-      final t = l10n(tester);
-      for (final entry in {
-        'DH-1': t.statusComplete,
-        'DH-2': t.statusNotComplete,
-      }.entries) {
-        final card = cardOf(entry.key);
-        final pill = pillOf(card, entry.value);
+    testWidgets(
+      'pill is vertically centered on the card, draft and submitted',
+      (tester) async {
+        await showCards(tester);
+        final t = l10n(tester);
+        for (final entry in {
+          'DH-1': t.statusComplete,
+          'DH-2': t.statusNotComplete,
+        }.entries) {
+          final card = cardOf(entry.key);
+          final pill = pillOf(card, entry.value);
+          // Round 5 item 21: the pill sits on line 1, above the card centre.
+          expect(
+            tester.getCenter(pill).dy,
+            lessThan(tester.getCenter(card).dy),
+            reason: entry.key,
+          );
+          // right side of the card
+          expect(
+            tester.getCenter(pill).dx,
+            greaterThan(tester.getCenter(card).dx),
+          );
+        }
+        await openOnline(tester);
+        final card = cardOf('DH-3');
         expect(
-          tester.getCenter(pill).dy,
-          closeTo(tester.getCenter(card).dy, 2),
-          reason: entry.key,
+          tester.getCenter(pillOf(card, t.statusComplete)).dy,
+          lessThan(tester.getCenter(card).dy),
         );
-        // right side of the card
-        expect(
-          tester.getCenter(pill).dx,
-          greaterThan(tester.getCenter(card).dx),
-        );
-      }
-      await openOnline(tester);
-      final card = cardOf('DH-3');
-      expect(
-        tester.getCenter(pillOf(card, t.statusComplete)).dy,
-        closeTo(tester.getCenter(card).dy, 2),
-      );
-    });
+      },
+    );
 
     testWidgets('pill holds a plain small dot, not an Icon widget', (
       tester,
@@ -292,9 +300,7 @@ void main() {
       );
     });
 
-    testWidgets('only the chevron is an icon on a draft card', (
-      tester,
-    ) async {
+    testWidgets('only the chevron is an icon on a draft card', (tester) async {
       final handle = tester.ensureSemantics();
       await showCards(tester);
       final t = l10n(tester);
@@ -345,7 +351,10 @@ void main() {
       expect(find.text('Submitted'), findsOneWidget);
       // captions sit under the tabs, above the first card
       final capTop = tester.getTopLeft(find.text('Submitted')).dy;
-      expect(capTop, greaterThan(tester.getBottomLeft(find.byType(TabBar)).dy - 1));
+      expect(
+        capTop,
+        greaterThan(tester.getBottomLeft(find.byType(TabBar)).dy - 1),
+      );
       expect(capTop, lessThan(tester.getTopLeft(cardOf('DH-3')).dy));
     });
 
@@ -363,10 +372,7 @@ void main() {
       tester,
     ) async {
       await pumpHome(tester);
-      expect(
-        find.textContaining(RegExp(r'·\s*0\b')),
-        findsNothing,
-      );
+      expect(find.textContaining(RegExp(r'·\s*0\b')), findsNothing);
       drafts.add([]);
       await tester.pumpAndSettle();
       // loaded with zero items is allowed to show 0 or hide the caption,

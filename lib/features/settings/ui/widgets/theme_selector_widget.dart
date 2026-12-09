@@ -34,10 +34,10 @@ class ThemeSelectorWidget extends StatelessWidget {
                 color: options[i] == current
                     ? tokens.fieldFill
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppTokens.radius16),
                 child: InkWell(
                   onTap: () => Navigator.of(sheetContext).pop(options[i]),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppTokens.radius16),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 64),
                     child: Padding(
@@ -100,10 +100,10 @@ class ThemeSelectorWidget extends StatelessWidget {
               button: true,
               child: Material(
                 color: tokens.fieldFill,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AppTokens.radius16),
                 child: InkWell(
                   onTap: () => _openSheet(context, state.themeMode),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppTokens.radius16),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 58),
                     child: Padding(
