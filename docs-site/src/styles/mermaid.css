@@ -1,0 +1,32 @@
+/* Prevent Mermaid node labels from clipping inside SVG foreignObject */
+pre.mermaid svg foreignObject {
+  overflow: visible;
+}
+
+pre.mermaid svg foreignObject div,
+pre.mermaid svg foreignObject p,
+pre.mermaid svg foreignObject span {
+  line-height: 1.25;
+  margin: 0;
+  color: inherit !important;
+}
+
+/* Framed card for Mermaid diagrams */
+pre.mermaid {
+  display: block;
+  text-align: center;
+  background-color: var(--k-card);
+  border: 1px solid var(--k-line-3);
+  border-radius: var(--k-radius-lg);
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  box-shadow: none;
+}
+
+pre.mermaid svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}

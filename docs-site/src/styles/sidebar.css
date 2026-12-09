@@ -1,0 +1,263 @@
+/* Sidebar: single-line labels, sticky toolbar, collapse fixes, level-2 hierarchy, and editorial styling */
+
+.aside .sidebar {
+  padding-top: 0 !important;
+}
+
+.k-sidebar-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 0.25rem;
+  margin-bottom: 0.5rem;
+  background-color: var(--k-paper);
+  border-bottom: 1px solid var(--k-line);
+}
+
+.k-sidebar-toolbar--drawer {
+  top: -0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.k-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 0.45rem;
+  border: none;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--k-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.18s var(--k-ease-hover), background-color 0.18s var(--k-ease-hover);
+}
+
+.k-toolbar-btn svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.k-toolbar-label {
+  display: none;
+  white-space: nowrap;
+}
+
+.k-toolbar-btn:hover:not(:disabled),
+.k-toolbar-btn:focus-visible:not(:disabled) {
+  color: var(--k-ink);
+  background-color: var(--k-card);
+}
+
+.k-toolbar-btn:hover:not(:disabled) .k-toolbar-label,
+.k-toolbar-btn:focus-visible:not(:disabled) .k-toolbar-label {
+  display: inline;
+}
+
+.k-toolbar-btn:focus-visible {
+  outline: 2px solid var(--k-amber);
+  outline-offset: -2px;
+}
+
+.k-toolbar-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) a,
+:is(.sidebar, .k-drawer-sidebar-tree) a > span,
+:is(.sidebar, .k-drawer-sidebar-tree) .entry-link,
+:is(.sidebar, .k-drawer-sidebar-tree) .entry-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .entry-title {
+  min-width: 0;
+}
+
+/* Override Six theme base.css `overflow: inherit !important` on .container-group-link
+   so collapsed groups do not overflow and intercept clicks on groups below. */
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar-entry.collapsed > .container-group-link {
+  display: none !important;
+  overflow: hidden !important;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar-entry.is-expanded > .container-group-link {
+  max-height: none;
+}
+
+/* Group toggles: >= 32px hit target, full row width, visible chevron at every depth */
+:is(.sidebar, .k-drawer-sidebar-tree) [data-group-toggle] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 36px;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--k-tertiary) !important;
+  background: transparent !important;
+  border-radius: 0.25rem;
+  transition: color 0.18s var(--k-ease-hover);
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) [data-group-toggle]:hover {
+  color: var(--k-ink) !important;
+  background: transparent !important;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) [data-group-toggle]:focus-visible {
+  outline: 2px solid var(--k-amber);
+  outline-offset: -2px;
+  color: var(--k-ink) !important;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) [data-group-toggle] > .collapse-icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  min-width: 1rem;
+  min-height: 1rem;
+  flex-shrink: 0;
+  color: var(--k-secondary);
+  stroke: currentColor;
+  transition: transform 0.2s ease-in-out, color 0.18s var(--k-ease-hover);
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) [data-group-toggle]:hover > .collapse-icon,
+:is(.sidebar, .k-drawer-sidebar-tree) [data-group-toggle]:focus-visible > .collapse-icon {
+  color: var(--k-ink);
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar-entry.collapsed > [data-group-toggle] > .collapse-icon {
+  transform: rotate(-90deg);
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar-entry.is-expanded > [data-group-toggle] > .collapse-icon {
+  transform: rotate(0deg);
+}
+
+/* Level-2 nested groups: indented child hierarchy, sentence-case lighter heading, vertical guide */
+:is(.sidebar, .k-drawer-sidebar-tree) .container-group-link > .container-sidebar-entry {
+  padding-left: 0.75rem !important;
+  margin-top: 0.125rem;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-group-link > .container-sidebar-entry > [data-group-toggle] {
+  min-height: 32px;
+  padding: 0.3rem 0.5rem 0.3rem 0.35rem;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  color: var(--k-secondary) !important;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-group-link > .container-sidebar-entry > [data-group-toggle] .entry-title {
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-group-link > .container-sidebar-entry > [data-group-toggle]:hover,
+:is(.sidebar, .k-drawer-sidebar-tree) .container-group-link > .container-sidebar-entry > [data-group-toggle]:focus-visible {
+  color: var(--k-ink) !important;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-group-link > .container-sidebar-entry > .container-group-link {
+  margin-left: 0.5rem;
+  padding-left: 0.35rem;
+  border-left: 1px solid var(--k-line);
+}
+
+/* Sidebar items: 14px secondary, hover ink, no filled highlight */
+:is(.sidebar, .k-drawer-sidebar-tree) .entry-link {
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  color: var(--k-secondary) !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  border-left: 2px solid transparent !important;
+  transition: color 0.18s var(--k-ease-hover), border-color 0.18s var(--k-ease-hover);
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .entry-link:hover {
+  color: var(--k-ink) !important;
+  background: transparent !important;
+}
+
+/* Active item: ink with a 2px amber bar, no filled highlight */
+:is(.sidebar, .k-drawer-sidebar-tree) a[aria-current='page'],
+:is(.sidebar, .k-drawer-sidebar-tree) a[aria-current='page']:hover,
+:is(.sidebar, .k-drawer-sidebar-tree) a[aria-current='page']:focus {
+  color: var(--k-ink) !important;
+  font-weight: 500 !important;
+  background-color: transparent !important;
+  border-left: 2px solid var(--k-amber) !important;
+}
+
+/* Top-level sidebar links (e.g. Releases) match group headings */
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar > a.sidebar-top-link,
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar > a.entry-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.625rem;
+  margin-left: 0;
+  padding: 0.5rem 0.5rem;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  line-height: 1.25rem;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  text-decoration: none;
+  color: var(--k-tertiary) !important;
+  background: transparent !important;
+  border-left: 2px solid transparent !important;
+  border-radius: 0 !important;
+  transition: color 0.18s var(--k-ease-hover), border-color 0.18s var(--k-ease-hover);
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar > a.sidebar-top-link::before,
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar > a.entry-link::before {
+  content: '';
+  position: absolute;
+  top: -0.375rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  height: 1px;
+  background: var(--k-line);
+  pointer-events: none;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar > a.sidebar-top-link:hover,
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar > a.entry-link:hover {
+  background-color: transparent !important;
+  color: var(--k-ink) !important;
+}
+
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar > a.sidebar-top-link[aria-current='page'],
+:is(.sidebar, .k-drawer-sidebar-tree) .container-sidebar > a.entry-link[aria-current='page'] {
+  background-color: transparent !important;
+  color: var(--k-ink) !important;
+  border-left: 2px solid var(--k-amber) !important;
+}

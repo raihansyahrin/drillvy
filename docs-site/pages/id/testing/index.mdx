@@ -1,0 +1,20 @@
+---
+title: Pengujian dan kualitas
+description: Analisis statis, pengujian unit dan widget, pengujian integrasi, pengujian performa di perangkat, dan skrip verifikasi lengkap.
+---
+
+## Pemeriksaan
+
+| Pemeriksaan | Perintah | Cakupan |
+| --- | --- | --- |
+| Analisis statis | `flutter analyze --fatal-infos` | `lib/` dan `test/` |
+| Pengujian unit dan widget | `flutter test --dart-define-from-file=env/dev.json` | `test/` |
+| Pengujian integrasi | `flutter test integration_test/app_flow_test.dart -d DEVICE_ID` | Dijalankan di emulator atau perangkat |
+| Pengujian performa di perangkat | `flutter drive --profile --flavor dev -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart` | Waktu frame di Beranda dan formulir |
+| Verifikasi lengkap | `bash tool/verify.sh` | Menjalankan langkah di atas dan pemindaian rahasia |
+
+## Verifikasi lengkap
+
+`tool/verify.sh` menjalankan langkah berikut secara berurutan. Langkah itu menyalin berkas environment yang hilang, membuat kode, menganalisis, menguji, memeriksa cakupan, dan menjalankan `gitleaks detect`. Binary gitleaks harus sudah terpasang.
+
+Sumber: `tool/verify.sh`; `integration_test/app_flow_test.dart`; `integration_test/perf_scroll_test.dart`

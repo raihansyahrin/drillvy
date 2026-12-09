@@ -1,0 +1,620 @@
+---
+import config from 'virtual:starlight/user-config';
+import siteConfig from '../site.config.mjs';
+import userConfig from 'virtual:starlight-theme-six-config';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Search from '@six-tech/starlight-theme-six/overrides/Search.astro';
+import LanguageSelect from './LanguageSelect.astro';
+import ThemeSelect from './ThemeSelect.astro';
+import SiteTitle from './SiteTitle.astro';
+import MobileMenuToggle from './MobileMenuToggle.astro';
+
+const { sidebar } = Astro.locals.starlightRoute;
+const shouldRenderSearch = config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+const currentPath = Astro.url.pathname;
+const isId = Astro.currentLocale === 'id' || currentPath.startsWith('/id/') || currentPath === '/id';
+const lang = isId ? 'id' : 'en';
+
+const localize = (path: string) =>
+  Astro.currentLocale ? getRelativeLocaleUrl(Astro.currentLocale, path) : path;
+
+type LinkItem = { label: string; href: string; isCurrent: boolean };
+type SubGroup = { label: string; links: LinkItem[]; moreHref?: string };
+
+const collectLinks = (entries: any[]): LinkItem[] => {
+  const out: LinkItem[] = [];
+  for (const e of entries || []) {
+    if (e.type === 'link') {
+      out.push({ label: e.label, href: e.href, isCurrent: Boolean(e.isCurrent) });
+    } else if (e.type === 'group') {
+      out.push(...collectLinks(e.entries));
+    }
+  }
+  return out;
+};
+
+const findSidebarSection = (sectionPath: string) => {
+  const localizedPrefix = localize(sectionPath);
+  for (const entry of sidebar || []) {
+    if (entry.type !== 'group') continue;
+    const all = collectLinks(entry.entries);
+    if (all.some((l) => l.href === localizedPrefix || l.href.startsWith(localizedPrefix))) {
+      return entry;
+    }
+  }
+  return null;
+};
+
+const buildPanelData = (sectionPath: string) => {
+  const entry = findSidebarSection(sectionPath);
+  if (!entry) return { groups: [] as SubGroup[], flat: [] as LinkItem[], isGrouped: false };
+  const localizedPrefix = localize(sectionPath);
+  const hasSubgroups = (entry.entries || []).some((e: any) => e.type === 'group');
+  if (hasSubgroups) {
+    const groups: SubGroup[] = [];
+    const topLinks: LinkItem[] = [];
+    for (const child of entry.entries || []) {
+      if (child.type === 'link') {
+        if (child.href !== localizedPrefix) {
+          topLinks.push({ label: child.label, href: child.href, isCurrent: Boolean(child.isCurrent) });
+        }
+      } else if (child.type === 'group') {
+        const all = collectLinks(child.entries).filter((l) => l.href !== localizedPrefix);
+        if (all.length > 0) {
+          groups.push({
+            label: child.label,
+            links: all,
+          });
+        }
+      }
+    }
+    if (topLinks.length > 0) {
+      groups.unshift({ label: isId ? 'Lainnya' : 'General', links: topLinks });
+    }
+    return { groups, flat: [] as LinkItem[], isGrouped: true };
+  }
+  const flat = collectLinks(entry.entries).filter((l) => l.href !== localizedPrefix);
+  return { groups: [] as SubGroup[], flat, isGrouped: false };
+};
+
+const navTabs = siteConfig.nav.filter((item) => !item.more && (!item.releases || siteConfig.repo.releases.enabled)).map((item) => {
+  const href = /^https?:\/\//.test(item.path) ? item.path : localize(item.path);
+  const label = isId ? item.labelId : item.label;
+  const isActive = currentPath === href || (href !== '/' && href !== '/id/' && currentPath.startsWith(href));
+  const panel = buildPanelData(item.path);
+  const totalLinks = panel.isGrouped
+    ? panel.groups.reduce((acc, g) => acc + g.links.length, 0)
+    : panel.flat.length;
+  const hasDropdown = totalLinks > (siteConfig.repo.releases.enabled ? 1 : 0);
+  return {
+    id: item.path.replace(/\//g, '') || 'tab',
+    label,
+    href,
+    isActive,
+    hasDropdown,
+    panel,
+  };
+});
+
+const moreLinks = siteConfig.nav.filter((item) => item.more && (!item.releases || siteConfig.repo.releases.enabled)).map((item) => {
+  const href = localize(item.path);
+  return {
+    label: isId ? item.labelId : item.label,
+    href,
+    active: currentPath === href || currentPath.startsWith(href),
+  };
+});
+
+const isMoreActive = moreLinks.some((item) => item.active);
+---
+
+<div class="k-header-left">
+  <MobileMenuToggle />
+  <SiteTitle />
+  <nav class="nav-bar k-header-navbar" aria-label={isId ? 'Navigasi utama' : 'Main navigation'}>
+    {
+      navTabs.map((tab) =>
+        tab.hasDropdown ? (
+          <div class="k-nav-item" data-nav-dropdown>
+            <div class="k-nav-trigger-group">
+              <a
+                href={tab.href}
+                class:list={['k-nav-link', { active: tab.isActive }]}
+                data-nav-link
+              >
+                {tab.label}
+              </a>
+              <button
+                type="button"
+                class:list={['k-nav-chevron-btn', { active: tab.isActive }]}
+                data-dropdown-toggle
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-controls={`k-panel-${tab.id}`}
+                aria-label={isId ? `Menu ${tab.label}` : `${tab.label} menu`}
+              >
+                <svg class="k-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6l4 4 4-4" />
+                </svg>
+              </button>
+            </div>
+
+            <div
+              id={`k-panel-${tab.id}`}
+              class:list={['k-dropdown-panel', { 'k-dropdown-panel--wide': tab.panel.isGrouped }]}
+              data-dropdown-panel
+              hidden
+            >
+              <a href={tab.href} class:list={['k-panel-overview', { active: currentPath === tab.href }]} data-panel-link>
+                {isId ? `Ringkasan ${tab.label}` : `${tab.label} overview`}
+              </a>
+              {tab.panel.isGrouped ? (
+                <div class="k-panel-grid">
+                  {tab.panel.groups.map((grp) => (
+                    <div class="k-panel-group">
+                      <div class="k-panel-group-title">{grp.label}</div>
+                      <ul class="k-panel-list">
+                        {grp.links.map((item) => (
+                          <li>
+                            <a href={item.href} class:list={['k-panel-link', { active: item.isCurrent }]} data-panel-link>
+                              {item.label}
+                            </a>
+                          </li>
+                        ))}
+                        {grp.moreHref && (
+                          <li>
+                            <a href={grp.moreHref} class="k-panel-link k-panel-more-link" data-panel-link>
+                              {isId ? `Semua di ${grp.label}` : `All in ${grp.label}`}
+                            </a>
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <ul class="k-panel-list">
+                  {tab.panel.flat.map((item) => (
+                    <li>
+                      <a href={item.href} class:list={['k-panel-link', { active: item.isCurrent }]} data-panel-link>
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ) : (
+          <a class:list={['k-nav-link', { active: tab.isActive }]} href={tab.href}>
+            {tab.label}
+          </a>
+        )
+      )
+    }
+
+    <div class="k-nav-item" data-nav-dropdown>
+      <button
+        type="button"
+        class:list={['k-more-btn', { active: isMoreActive }]}
+        data-dropdown-toggle
+        aria-expanded="false"
+        aria-haspopup="true"
+        aria-controls="k-more-menu"
+      >
+        <span>{isId ? 'Lainnya' : 'More'}</span>
+        <svg class="k-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6l4 4 4-4" />
+        </svg>
+      </button>
+
+      <div id="k-more-menu" class="k-dropdown-panel k-dropdown-panel--compact" data-dropdown-panel hidden>
+        <ul class="k-panel-list">
+          {
+            moreLinks.map((item) => (
+              <li>
+                <a href={item.href} class:list={['k-panel-link', { active: item.active }]} data-panel-link>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<div class="k-header-right">
+  {shouldRenderSearch && <Search />}
+  <div class="k-header-controls">
+    <ThemeSelect />
+    <LanguageSelect />
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const items = Array.from(document.querySelectorAll('[data-nav-dropdown]'));
+    if (items.length === 0) return;
+
+    const isTouch = () => window.matchMedia('(hover: none)').matches;
+    let activeEntry = null;
+    let openTimer = null;
+    let closeTimer = null;
+
+    const clearTimers = () => {
+      if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    };
+
+    const positionPanel = (entry, panel) => {
+      panel.style.left = '0px';
+      panel.style.right = 'auto';
+      const rect = panel.getBoundingClientRect();
+      const vw = window.innerWidth;
+      if (rect.right > vw - 16) {
+        const overflow = rect.right - (vw - 16);
+        const parentRect = entry.getBoundingClientRect();
+        const maxLeft = Math.max(-(parentRect.left - 16), -overflow);
+        panel.style.left = `${maxLeft}px`;
+      }
+    };
+
+    const closeAll = (returnFocusEntry = null) => {
+      clearTimers();
+      items.forEach((entry) => {
+        const btn = entry.querySelector('[data-dropdown-toggle]');
+        const panel = entry.querySelector('[data-dropdown-panel]');
+        if (panel) panel.hidden = true;
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+      if (returnFocusEntry) {
+        const btn = returnFocusEntry.querySelector('[data-dropdown-toggle]');
+        if (btn) btn.focus();
+      }
+      activeEntry = null;
+    };
+
+    const openEntry = (entry, focusFirst = false) => {
+      clearTimers();
+      if (activeEntry && activeEntry !== entry) closeAll();
+      const btn = entry.querySelector('[data-dropdown-toggle]');
+      const panel = entry.querySelector('[data-dropdown-panel]');
+      if (!btn || !panel) return;
+      panel.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      activeEntry = entry;
+      positionPanel(entry, panel);
+      if (focusFirst) {
+        const firstLink = panel.querySelector('[data-panel-link]');
+        if (firstLink) firstLink.focus();
+      }
+    };
+
+    items.forEach((entry) => {
+      const btn = entry.querySelector('[data-dropdown-toggle]');
+      const navLink = entry.querySelector('[data-nav-link]');
+      const panel = entry.querySelector('[data-dropdown-panel]');
+      if (!btn || !panel) return;
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (panel.hidden) openEntry(entry, false);
+        else closeAll();
+      });
+
+      if (navLink) {
+        navLink.addEventListener('click', (e) => {
+          if (isTouch() && panel.hidden) {
+            e.preventDefault();
+            e.stopPropagation();
+            openEntry(entry, false);
+          }
+        });
+      }
+
+      entry.addEventListener('mouseenter', () => {
+        if (isTouch()) return;
+        clearTimers();
+        openTimer = setTimeout(() => openEntry(entry, false), 90);
+      });
+
+      entry.addEventListener('mouseleave', () => {
+        if (isTouch()) return;
+        clearTimers();
+        closeTimer = setTimeout(() => {
+          if (activeEntry === entry) closeAll();
+        }, 140);
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          openEntry(entry, true);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (panel.hidden) openEntry(entry, true);
+          else closeAll();
+        }
+      });
+
+      panel.addEventListener('keydown', (e) => {
+        const links = Array.from(panel.querySelectorAll('[data-panel-link]'));
+        const idx = links.indexOf(document.activeElement);
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeAll(entry);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          links[(idx + 1) % links.length]?.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          links[(idx - 1 + links.length) % links.length]?.focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          links[0]?.focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          links[links.length - 1]?.focus();
+        } else if (e.key === 'Tab') {
+          closeAll();
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (activeEntry && !activeEntry.contains(e.target)) {
+        closeAll();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeEntry) {
+        closeAll(activeEntry);
+      }
+    });
+  })();
+</script>
+
+<style>
+  .k-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  @media (min-width: 1024px) {
+    .k-header-left {
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .k-header-left {
+      gap: 2.25rem;
+    }
+  }
+
+  .k-header-navbar {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .k-header-navbar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .k-header-navbar {
+      gap: 1.25rem;
+    }
+  }
+
+  .k-nav-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .k-nav-trigger-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .k-nav-link {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--k-secondary) !important;
+    text-decoration: none !important;
+    white-space: nowrap;
+    padding: 0.25rem 0;
+    transition: color 0.18s var(--k-ease-hover);
+  }
+
+  .k-nav-link:hover,
+  .k-nav-link.active {
+    color: var(--k-ink) !important;
+  }
+
+  .k-nav-link.active {
+    font-weight: 500;
+  }
+
+  .k-nav-chevron-btn,
+  .k-more-btn {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    color: var(--k-secondary);
+    cursor: pointer;
+    padding: 0.25rem 0.2rem;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: color 0.18s var(--k-ease-hover);
+  }
+
+  .k-nav-chevron-btn:hover,
+  .k-nav-chevron-btn[aria-expanded='true'],
+  .k-nav-chevron-btn.active,
+  .k-more-btn:hover,
+  .k-more-btn[aria-expanded='true'],
+  .k-more-btn.active {
+    color: var(--k-ink);
+  }
+
+  .k-more-btn.active {
+    font-weight: 500;
+  }
+
+  .k-chevron {
+    width: 0.85rem;
+    height: 0.85rem;
+    transition: transform 0.18s var(--k-ease-hover);
+  }
+
+  [aria-expanded='true'] .k-chevron {
+    transform: rotate(180deg);
+  }
+
+  .k-dropdown-panel {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    left: 0;
+    z-index: 80;
+    min-width: 14rem;
+    max-width: min(720px, calc(100vw - 2rem));
+    max-height: min(70vh, calc(100vh - 5rem));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--k-faint) transparent;
+    padding: 0.75rem;
+    background-color: var(--k-card);
+    border: 1px solid var(--k-line-3);
+    border-radius: var(--k-radius-md, 12px);
+  }
+
+  .k-dropdown-panel--compact {
+    min-width: 12rem;
+    padding: 0.45rem;
+  }
+
+  .k-dropdown-panel--wide {
+    width: max-content;
+    min-width: 28rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .k-dropdown-panel[hidden] {
+    display: none;
+  }
+
+  .k-panel-overview {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.55rem;
+    margin-bottom: 0.55rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--k-ink) !important;
+    text-decoration: none !important;
+    border-radius: var(--k-radius-sm, 8px);
+    border: 1px solid var(--k-line-2);
+    transition: border-color 0.16s var(--k-ease-hover), background-color 0.16s var(--k-ease-hover);
+  }
+
+  .k-panel-overview:hover,
+  .k-panel-overview.active {
+    border-color: var(--k-faint);
+    background-color: var(--k-card-elevated);
+  }
+
+  .k-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    gap: 1rem 1.25rem;
+  }
+
+  .k-panel-group-title {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--k-tertiary);
+    padding: 0.2rem 0.5rem 0.3rem;
+  }
+
+  .k-panel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .k-panel-link {
+    display: flex;
+    align-items: center;
+    padding: 0.36rem 0.55rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--k-secondary) !important;
+    text-decoration: none !important;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.16s var(--k-ease-hover), background-color 0.16s var(--k-ease-hover);
+  }
+
+  .k-panel-link:hover,
+  .k-panel-link:focus-visible {
+    color: var(--k-ink) !important;
+    background-color: var(--k-card-elevated);
+  }
+
+  .k-panel-link.active {
+    color: var(--k-ink) !important;
+    font-weight: 500;
+    box-shadow: inset 2px 0 0 var(--k-amber);
+  }
+
+  .k-panel-more-link {
+    color: var(--k-tertiary) !important;
+    font-style: italic;
+  }
+
+  .k-header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+  }
+
+  .k-header-controls {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .k-header-controls {
+      display: flex;
+    }
+  }
+</style>

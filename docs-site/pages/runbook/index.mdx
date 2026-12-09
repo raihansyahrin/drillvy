@@ -1,0 +1,34 @@
+---
+title: Runbook
+description: How to triage, fix, and release a production bug without exposing field data.
+---
+
+This runbook applies to a future distributed release. Today, records exist only on each device. There is no server copy to restore from, so protect app storage.
+
+## Severity and response targets
+
+| Level | Example | Initial response target |
+| --- | --- | --- |
+| S1 | Reproducible data loss, corrupt records, or a widespread startup crash | 1 hour. Pause the rollout at once. |
+| S2 | Save or Submit fails for a large group of users | 4 hours. Decide on a rollout pause. |
+| S3 | A recoverable defect with a workaround | 1 business day |
+| S4 | A cosmetic issue without lost work | 3 business days |
+
+Record the owner, time, affected version, and next update time. Raise the severity if new evidence shows loss of local data.
+
+## Triage
+
+1. Record the device model, OS version, app build, environment, the exact action, and whether the issue happens offline. Ask for the time and the error message. Do not ask for Hole IDs or photos.
+2. Preserve app storage. Do not uninstall the app or clear its data on the only affected device.
+3. On a staging build, collect only the needed redacted log lines from Settings.
+4. Reproduce on an isolated device or test database. Add a regression test that fails first.
+
+## Fix and release
+
+1. Start a `hotfix/<id>` branch from the affected release. Change the root cause. Keep the existing tests.
+2. Run `tool/verify.sh`. Test the fix on a device when the staging flavor is available.
+3. For an Android update, roll out in stages: 5%, then 20%, then 100%. Check crash, save, and data-loss signals at each step.
+4. To roll back, ship the previous good code as a new version with a higher `versionCode`. Installed Android apps cannot downgrade in place.
+5. After recovery, write a short incident note. Include the timeline, impact, root cause, verification, release versions, and prevention. Remove device data and user content.
+
+Source: `docs/runbook/bug-di-produksi.md`; `tool/verify.sh`

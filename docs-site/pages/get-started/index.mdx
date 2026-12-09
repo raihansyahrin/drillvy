@@ -1,0 +1,37 @@
+---
+title: Get started
+description: Set up Drillvy, run it with each flavor, and run the tests.
+---
+
+## Requirements
+
+- Flutter 3.44.6 on the stable channel.
+- Dart 3.12.2. The project requires Dart SDK 3.12.2 or later.
+
+## Set up
+
+1. Download the packages. Run `flutter pub get`.
+2. Copy the environment templates. Run `cp env/dev.json.example env/dev.json`, and do the same for `staging` and `prod`. The templates contain no secrets.
+3. Run the app. Run `flutter run`.
+
+## Flavors
+
+Drillvy has three flavors. Each flavor uses its own environment file.
+
+| Flavor | Command | Android app suffix |
+| --- | --- | --- |
+| `dev` | `flutter run` (default) or `flutter run --flavor dev --dart-define-from-file=env/dev.json` | `.dev` |
+| `staging` | `flutter run --flavor staging --dart-define-from-file=env/staging.json` | `.stg` |
+| `prod` | `flutter run --flavor prod --dart-define-from-file=env/prod.json` | none |
+
+Plain `flutter run` uses the `dev` flavor. Local error logs appear under Settings in `dev` and `staging`.
+
+## Try the app with sample data
+
+Open Settings from the app bar, then tap **Fill sample data**. Return to Home to see draft and submitted records.
+
+## Run the tests
+
+Run `flutter test` for unit and widget tests. See [Testing](/testing/) for the full check list.
+
+Source: `pubspec.yaml`; `README.md`; `env/dev.json.example`

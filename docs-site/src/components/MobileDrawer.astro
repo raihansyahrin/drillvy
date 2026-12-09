@@ -1,0 +1,568 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import siteConfig from '../site.config.mjs';
+import SixSidebar from '@six-tech/starlight-theme-six/overrides/Sidebar.astro';
+import ThemeSelect from './ThemeSelect.astro';
+import LanguageSelect from './LanguageSelect.astro';
+import SiteTitle from './SiteTitle.astro';
+
+const currentPath = Astro.url.pathname;
+const isId = Astro.currentLocale === 'id' || currentPath.startsWith('/id/') || currentPath === '/id';
+const lang = isId ? 'id' : 'en';
+const collapseLabel = isId ? 'Tutup semua bagian' : 'Collapse all sections';
+const collapseTitle = isId ? 'Tutup semua' : 'Collapse all';
+const expandLabel = isId ? 'Buka semua bagian' : 'Expand all sections';
+const expandTitle = isId ? 'Buka semua' : 'Expand all';
+
+const localize = (path: string) =>
+  Astro.currentLocale ? getRelativeLocaleUrl(Astro.currentLocale, path) : path;
+
+const sectionGroups = [
+  { heading: { en: 'Explore', id: 'Jelajahi' }, items: siteConfig.nav.filter(item => ['/get-started/', '/features/', '/architecture/'].includes(item.path)) },
+  { heading: { en: 'Build and maintain', id: 'Membangun dan merawat' }, items: siteConfig.nav.filter(item => !['/get-started/', '/features/', '/architecture/'].includes(item.path) && (!item.releases || siteConfig.repo.releases.enabled)) },
+].map((group) => ({
+  heading: group.heading[lang],
+  items: group.items.map((item) => {
+    const href = localize(item.path);
+    return {
+      label: isId ? item.labelId : item.label,
+      href,
+      active: currentPath === href || currentPath.startsWith(href),
+    };
+  }),
+}));
+---
+
+<div
+  id="k-mobile-drawer"
+  class="k-mobile-drawer"
+  data-mobile-menu
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label={isId ? 'Menu navigasi' : 'Navigation menu'}
+>
+  <div class="k-drawer-backdrop" data-drawer-close></div>
+  <div class="k-drawer-panel" tabindex="-1">
+    <div class="k-drawer-header">
+      <SiteTitle />
+      <button
+        type="button"
+        class="k-drawer-close"
+        data-drawer-close
+        aria-label={isId ? 'Tutup menu' : 'Close menu'}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="k-drawer-scroll" data-drawer-scroll>
+      <nav class="k-drawer-nav" aria-label={isId ? 'Bagian utama' : 'Main sections'}>
+        {
+          sectionGroups.map((group) => (
+            <div class="k-drawer-nav-group">
+              <div class="k-drawer-nav-heading">{group.heading}</div>
+              {group.items.map((item) => (
+                <a class:list={['k-drawer-nav-link', { active: item.active }]} href={item.href}>
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </div>
+          ))
+        }
+      </nav>
+
+      <div class="k-drawer-sidebar">
+        <div class="k-sidebar-toolbar k-sidebar-toolbar--drawer" data-drawer-toolbar>
+          <button
+            type="button"
+            class="k-toolbar-btn"
+            data-collapse-all
+            aria-label={collapseLabel}
+            title={collapseTitle}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 4 5 5 5-5" />
+              <path d="m7 20 5-5 5 5" />
+            </svg>
+            <span class="k-toolbar-label">{collapseTitle}</span>
+          </button>
+          <button
+            type="button"
+            class="k-toolbar-btn"
+            data-expand-all
+            aria-label={expandLabel}
+            title={expandTitle}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 9 5-5 5 5" />
+              <path d="m7 15 5 5 5-5" />
+            </svg>
+            <span class="k-toolbar-label">{expandTitle}</span>
+          </button>
+        </div>
+        <SixSidebar />
+      </div>
+    </div>
+
+    <div class="k-drawer-footer">
+      <div class="k-drawer-control">
+        <ThemeSelect />
+      </div>
+      <div class="k-drawer-control">
+        <LanguageSelect dropUp={true} />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const drawer = document.getElementById('k-mobile-drawer');
+    if (!drawer) return;
+
+    const toggleBtn = document.querySelector('[data-mobile-menu-toggle]');
+    const panel = drawer.querySelector('.k-drawer-panel');
+    const scrollBox = drawer.querySelector('[data-drawer-scroll]');
+    const closeEls = drawer.querySelectorAll('[data-drawer-close]');
+    const GROUPS_KEY = 'sl-sidebar-groups';
+    const DRAWER_SCROLL_KEY = 'k-drawer-scroll';
+
+    const readGroups = () => {
+      try {
+        const raw = sessionStorage.getItem(GROUPS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    };
+
+    const writeGroups = (state) => {
+      try {
+        sessionStorage.setItem(GROUPS_KEY, JSON.stringify(state));
+      } catch {}
+    };
+
+    const getGroupPath = (btn) => {
+      const parts = [];
+      let entry = btn.closest('.container-sidebar-entry');
+      while (entry && drawer.contains(entry)) {
+        const title = entry.querySelector(':scope > [data-group-toggle] .entry-title')?.textContent?.trim();
+        if (title) parts.unshift(title);
+        entry = entry.parentElement ? entry.parentElement.closest('.container-sidebar-entry') : null;
+      }
+      return parts.join('/');
+    };
+
+    const drawerCollapseAll = drawer.querySelector('[data-drawer-toolbar] [data-collapse-all]');
+    const drawerExpandAll = drawer.querySelector('[data-drawer-toolbar] [data-expand-all]');
+
+    const updateDrawerToolbarState = () => {
+      const buttons = Array.from(drawer.querySelectorAll('[data-group-toggle]'));
+      const total = buttons.length;
+      const openCount = buttons.filter((btn) =>
+        btn.closest('.container-sidebar-entry')?.classList.contains('is-expanded')
+      ).length;
+      if (drawerCollapseAll) drawerCollapseAll.disabled = total === 0 || openCount === 0;
+      if (drawerExpandAll) drawerExpandAll.disabled = total === 0 || openCount === total;
+    };
+
+    const setExpanded = (entry, btn, expanded) => {
+      entry.classList.toggle('is-expanded', expanded);
+      entry.classList.toggle('collapsed', !expanded);
+      btn.setAttribute('aria-expanded', String(expanded));
+    };
+
+    const syncSidebarState = () => {
+      drawer.querySelectorAll('.k-drawer-sidebar > .sidebar').forEach((el) => {
+        el.classList.remove('sidebar');
+        el.classList.add('k-drawer-sidebar-tree');
+      });
+      const saved = readGroups();
+      const buttons = drawer.querySelectorAll('[data-group-toggle]');
+      buttons.forEach((btn, idx) => {
+        const entry = btn.closest('.container-sidebar-entry');
+        if (!entry) return;
+        const key = getGroupPath(btn) || `group-${idx}`;
+        const expanded = Object.prototype.hasOwnProperty.call(saved, key)
+          ? Boolean(saved[key])
+          : false;
+        setExpanded(entry, btn, expanded);
+      });
+
+      const active = drawer.querySelector('.k-drawer-sidebar a[aria-current="page"]');
+      if (active) {
+        let entry = active.closest('.container-sidebar-entry');
+        while (entry && drawer.contains(entry)) {
+          const btn = entry.querySelector(':scope > [data-group-toggle]');
+          if (btn) setExpanded(entry, btn, true);
+          entry = entry.parentElement ? entry.parentElement.closest('.container-sidebar-entry') : null;
+        }
+      }
+
+      drawer.querySelectorAll('.k-drawer-sidebar .container-sidebar > a.entry-link').forEach((a) => {
+        a.classList.remove('entry-link');
+        a.classList.add('sidebar-top-link');
+      });
+      updateDrawerToolbarState();
+    };
+
+    const restoreAndReveal = () => {
+      if (!scrollBox) return;
+      const savedTop = sessionStorage.getItem(DRAWER_SCROLL_KEY);
+      if (savedTop !== null && Number.isFinite(Number(savedTop))) {
+        scrollBox.scrollTop = Number(savedTop);
+      } else {
+        const active = drawer.querySelector('.k-drawer-sidebar a[aria-current="page"]');
+        if (active) {
+          const sRect = scrollBox.getBoundingClientRect();
+          const aRect = active.getBoundingClientRect();
+          if (aRect.top < sRect.top || aRect.bottom > sRect.bottom) {
+            active.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        }
+      }
+    };
+
+    const getFocusable = () =>
+      Array.from(
+        panel.querySelectorAll(
+          'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+
+    let isOpen = false;
+    let savedScrollY = 0;
+
+    const openDrawer = () => {
+      if (isOpen) return;
+      isOpen = true;
+      savedScrollY = window.scrollY;
+      const setDrawerAll = (expanded) => {
+      const state = readGroups();
+      drawer.querySelectorAll('[data-group-toggle]').forEach((btn, idx) => {
+        const entry = btn.closest('.container-sidebar-entry');
+        if (!entry) return;
+        setExpanded(entry, btn, expanded);
+        const key = getGroupPath(btn) || `group-${idx}`;
+        state[key] = expanded;
+      });
+      writeGroups(state);
+      updateDrawerToolbarState();
+    };
+
+    if (drawerCollapseAll) drawerCollapseAll.addEventListener('click', () => setDrawerAll(false));
+    if (drawerExpandAll) drawerExpandAll.addEventListener('click', () => setDrawerAll(true));
+
+    syncSidebarState();
+      document.documentElement.setAttribute('data-drawer-open', 'true');
+      drawer.setAttribute('data-open', 'true');
+      drawer.setAttribute('aria-hidden', 'false');
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => {
+        restoreAndReveal();
+        const closeBtn = drawer.querySelector('.k-drawer-close');
+        if (closeBtn) closeBtn.focus();
+      });
+    };
+
+    const closeDrawer = ({ returnFocus = true } = {}) => {
+      if (!isOpen) return;
+      isOpen = false;
+      if (scrollBox) {
+        try {
+          sessionStorage.setItem(DRAWER_SCROLL_KEY, String(scrollBox.scrollTop));
+        } catch {}
+      }
+      drawer.removeAttribute('data-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.documentElement.removeAttribute('data-drawer-open');
+      void document.documentElement.offsetHeight;
+      const prevBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+        document.documentElement.style.scrollBehavior = prevBehavior;
+      });
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        if (returnFocus) toggleBtn.focus({ preventScroll: true });
+      }
+    };
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        if (isOpen) closeDrawer();
+        else openDrawer();
+      });
+    }
+
+    closeEls.forEach((el) => {
+      el.addEventListener('click', () => closeDrawer());
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDrawer();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = getFocusable();
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    drawer.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target;
+        if (!target || !target.closest) return;
+        const btn = target.closest('[data-group-toggle]');
+        if (btn && drawer.contains(btn)) {
+          e.stopPropagation();
+          const entry = btn.closest('.container-sidebar-entry');
+          if (!entry) return;
+          const buttons = Array.from(drawer.querySelectorAll('[data-group-toggle]'));
+          const idx = buttons.indexOf(btn);
+          const key = getGroupPath(btn) || `group-${idx}`;
+          const nextExpanded = entry.classList.contains('collapsed');
+          setExpanded(entry, btn, nextExpanded);
+          const state = readGroups();
+          state[key] = nextExpanded;
+          writeGroups(state);
+          updateDrawerToolbarState();
+          return;
+        }
+        const link = target.closest('a[href]');
+        if (link && drawer.contains(link)) {
+          if (scrollBox) {
+            try {
+              sessionStorage.setItem(DRAWER_SCROLL_KEY, String(scrollBox.scrollTop));
+            } catch {}
+          }
+          closeDrawer({ returnFocus: false });
+        }
+      },
+      true
+    );
+
+    if (scrollBox) {
+      scrollBox.addEventListener(
+        'scroll',
+        () => {
+          try {
+            sessionStorage.setItem(DRAWER_SCROLL_KEY, String(scrollBox.scrollTop));
+          } catch {}
+        },
+        { passive: true }
+      );
+    }
+
+    const setDrawerAll = (expanded) => {
+      const state = readGroups();
+      drawer.querySelectorAll('[data-group-toggle]').forEach((btn, idx) => {
+        const entry = btn.closest('.container-sidebar-entry');
+        if (!entry) return;
+        setExpanded(entry, btn, expanded);
+        const key = getGroupPath(btn) || `group-${idx}`;
+        state[key] = expanded;
+      });
+      writeGroups(state);
+      updateDrawerToolbarState();
+    };
+
+    if (drawerCollapseAll) drawerCollapseAll.addEventListener('click', () => setDrawerAll(false));
+    if (drawerExpandAll) drawerExpandAll.addEventListener('click', () => setDrawerAll(true));
+
+    syncSidebarState();
+  })();
+</script>
+
+<style>
+  .k-mobile-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .k-mobile-drawer[data-open='true'] {
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  @media (min-width: 1024px) {
+    .k-mobile-drawer {
+      display: none !important;
+    }
+  }
+
+  .k-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    touch-action: none;
+    transition: opacity 0.22s var(--k-ease-in);
+  }
+
+  :global(html[data-drawer-open='true']),
+  :global(html[data-drawer-open='true'] body) {
+    overflow: hidden !important;
+    overscroll-behavior: contain !important;
+  }
+
+  .k-mobile-drawer[data-open='true'] .k-drawer-backdrop {
+    opacity: 1;
+  }
+
+  .k-drawer-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 86vw;
+    max-width: 360px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--k-paper);
+    border-right: 1px solid var(--k-line-3);
+    transform: translateX(-100%);
+    transition: transform 0.26s var(--k-ease-in);
+    outline: none;
+  }
+
+  .k-mobile-drawer[data-open='true'] .k-drawer-panel {
+    transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-drawer-backdrop,
+    .k-drawer-panel {
+      transition: none !important;
+    }
+  }
+
+  .k-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--k-line);
+    flex-shrink: 0;
+  }
+
+  .k-drawer-close {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: var(--k-radius-sm, 8px);
+    color: var(--k-secondary);
+    cursor: pointer;
+  }
+
+  .k-drawer-close:hover {
+    color: var(--k-ink);
+    background-color: var(--k-card);
+  }
+
+  .k-drawer-close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .k-drawer-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.75rem 1rem 1.25rem;
+    overscroll-behavior: contain;
+  }
+
+  .k-drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid var(--k-line);
+  }
+
+  .k-drawer-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .k-drawer-nav-heading {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--k-tertiary);
+    padding: 0.2rem 0.5rem;
+  }
+
+  .k-drawer-nav-link {
+    display: flex;
+    align-items: center;
+    padding: 0.38rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--k-secondary);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: color 0.18s var(--k-ease-hover);
+  }
+
+  .k-drawer-nav-link:hover,
+  .k-drawer-nav-link.active {
+    color: var(--k-ink);
+  }
+
+  .k-drawer-nav-link.active {
+    font-weight: 500;
+    border-left-color: var(--k-amber);
+  }
+
+  .k-drawer-sidebar {
+    padding: 0;
+  }
+
+  .k-drawer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--k-line);
+    background-color: var(--k-paper);
+    flex-shrink: 0;
+  }
+
+  .k-drawer-control {
+    display: flex;
+    align-items: center;
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+title: Mulai
+description: Siapkan Drillvy, jalankan setiap flavor, dan jalankan pengujian.
+---
+
+## Kebutuhan
+
+- Flutter 3.44.6 pada channel stable.
+- Dart 3.12.2. Proyek memerlukan Dart SDK 3.12.2 atau lebih baru.
+
+## Siapkan
+
+1. Unduh paket. Jalankan `flutter pub get`.
+2. Salin templat environment. Jalankan `cp env/dev.json.example env/dev.json`, lalu lakukan hal yang sama untuk `staging` dan `prod`. Templat tidak berisi rahasia.
+3. Jalankan aplikasi. Jalankan `flutter run`.
+
+## Flavor
+
+Drillvy memiliki tiga flavor. Setiap flavor memakai berkas environment sendiri.
+
+| Flavor | Perintah | Akhiran aplikasi Android |
+| --- | --- | --- |
+| `dev` | `flutter run` (bawaan) atau `flutter run --flavor dev --dart-define-from-file=env/dev.json` | `.dev` |
+| `staging` | `flutter run --flavor staging --dart-define-from-file=env/staging.json` | `.stg` |
+| `prod` | `flutter run --flavor prod --dart-define-from-file=env/prod.json` | tidak ada |
+
+`flutter run` biasa memakai flavor `dev`. Log error lokal tampil di Settings pada `dev` dan `staging`.
+
+## Coba aplikasi dengan data contoh
+
+Buka Settings dari app bar, lalu ketuk **Isi data contoh**. Kembali ke Beranda untuk melihat catatan draf dan catatan terkirim.
+
+## Jalankan pengujian
+
+Jalankan `flutter test` untuk pengujian unit dan widget. Lihat [Pengujian](/id/testing/) untuk daftar pemeriksaan lengkap.
+
+Sumber: `pubspec.yaml`; `README.md`; `env/dev.json.example`

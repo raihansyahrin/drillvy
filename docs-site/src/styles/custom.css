@@ -1,0 +1,411 @@
+/* warm editorial monochrome + dither design language (thisisask.com adapted for docs) */
+
+:root {
+  --sl-font: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sl-font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --k-ease-in: cubic-bezier(0.16, 1, 0.3, 1);
+  --k-ease-hover: cubic-bezier(0.2, 0, 0, 1);
+  --k-radius-sm: 8px;
+  --k-radius-md: 12px;
+  --k-radius-lg: 16px;
+  --k-radius-xl: 24px;
+  --radius: 0.5rem;
+}
+
+:root,
+:root[data-theme='dark'] {
+  /* Core palette (dark default) */
+  --k-paper: #0a0a09;
+  --k-card: #171716;
+  --k-card-elevated: #1e1e1c;
+  --k-ink: #edebe5;
+  --k-ink-2: #d4d2cb;
+  --k-secondary: #a3a199;
+  --k-tertiary: #858379;
+  --k-quaternary: #6e6c65;
+  --k-faint: #4a4943;
+  --k-line: #262521;
+  --k-line-2: #2e2d29;
+  --k-line-3: #33322d;
+  --k-btn-bg: #edebe5;
+  --k-btn-ink: #121211;
+  --k-dither-dot: rgba(237, 235, 229, 0.14);
+
+  /* Accents (used sparingly) */
+  --k-amber: #e2c98f;
+  --k-green: #c3ceb2;
+  --k-red: #e8a898;
+  --k-blue: #a8b4f5;
+
+  /* Starlight tokens */
+  --sl-color-white: #edebe5;
+  --sl-color-gray-1: #edebe5;
+  --sl-color-gray-2: #d4d2cb;
+  --sl-color-gray-3: #a3a199;
+  --sl-color-gray-4: #6e6c65;
+  --sl-color-gray-5: #262521;
+  --sl-color-gray-6: #171716;
+  --sl-color-black: #0a0a09;
+  --sl-color-bg: var(--k-paper);
+  --sl-color-bg-nav: var(--k-paper);
+  --sl-color-bg-sidebar: var(--k-paper);
+  --sl-color-bg-inline-code: var(--k-card-elevated);
+  --sl-color-text: var(--k-ink-2);
+  --sl-color-text-accent: #FC4C02;
+  --sl-color-hairline: var(--k-line);
+  --sl-color-hairline-light: var(--k-line-2);
+  --sl-color-hairline-shade: var(--k-line-3);
+  --sl-color-accent: #FC4C02;
+  --sl-color-accent-high: var(--k-ink);
+  --sl-color-accent-low: rgba(252, 76, 2, 0.12);
+
+  /* Six theme tokens */
+  --background: var(--k-paper);
+  --foreground: var(--k-ink-2);
+  --foreground-light: var(--k-ink);
+  --card: var(--k-card);
+  --card-foreground: var(--k-ink-2);
+  --popover: var(--k-card);
+  --popover-foreground: var(--k-ink-2);
+  --primary: var(--k-btn-bg);
+  --primary-foreground: var(--k-btn-ink);
+  --secondary: var(--k-card);
+  --secondary-foreground: var(--k-ink);
+  --muted: var(--k-card);
+  --muted-foreground: var(--k-secondary);
+  --accent: var(--k-card-elevated);
+  --accent-foreground: var(--k-ink);
+  --destructive: var(--k-red);
+  --border: var(--k-line);
+  --input: var(--k-line-3);
+  --ring: var(--k-amber);
+  --code-background: var(--k-card);
+  --ec-frm-edActTabBg: var(--k-card-elevated);
+  --ec-frm-edTabBarBg: var(--k-paper);
+
+  /* Asides */
+  --sl-color-blue: var(--k-blue);
+  --sl-color-blue-high: var(--k-ink);
+  --sl-color-blue-low: rgba(168, 180, 245, 0.1);
+  --sl-color-purple: var(--k-green);
+  --sl-color-purple-high: var(--k-ink);
+  --sl-color-purple-low: rgba(195, 206, 178, 0.1);
+  --sl-color-orange: var(--k-amber);
+  --sl-color-orange-high: var(--k-ink);
+  --sl-color-orange-low: rgba(226, 201, 143, 0.1);
+  --sl-color-red: var(--k-red);
+  --sl-color-red-high: var(--k-ink);
+  --sl-color-red-low: rgba(232, 168, 152, 0.1);
+  --sl-color-green: var(--k-green);
+  --sl-color-green-high: var(--k-ink);
+  --sl-color-green-low: rgba(195, 206, 178, 0.1);
+}
+
+:root[data-theme='light'] {
+  /* Core palette (warm paper light counterpart) */
+  --k-paper: #f6f4ef;
+  --k-card: #fffdf8;
+  --k-card-elevated: #ece9e1;
+  --k-ink: #1a1917;
+  --k-ink-2: #33312d;
+  --k-secondary: #6b6a63;
+  --k-tertiary: #5e5d56;
+  --k-quaternary: #78766e;
+  --k-faint: #c4c0b5;
+  --k-line: #dcd9d0;
+  --k-line-2: #d2cfc5;
+  --k-line-3: #c9c5ba;
+  --k-btn-bg: #1a1917;
+  --k-btn-ink: #f6f4ef;
+  --k-dither-dot: rgba(26, 25, 23, 0.13);
+
+  /* Darkened accents for AA contrast on #f6f4ef / #fffdf8 */
+  --k-amber: #8a5f00;
+  --k-green: #365924;
+  --k-red: #9e3b2b;
+  --k-blue: #2d469e;
+
+  /* Starlight tokens */
+  --sl-color-white: #1a1917;
+  --sl-color-gray-1: #1a1917;
+  --sl-color-gray-2: #33312d;
+  --sl-color-gray-3: #6b6a63;
+  --sl-color-gray-4: #78766e;
+  --sl-color-gray-5: #dcd9d0;
+  --sl-color-gray-6: #fffdf8;
+  --sl-color-black: #f6f4ef;
+  --sl-color-bg: var(--k-paper);
+  --sl-color-bg-nav: var(--k-paper);
+  --sl-color-bg-sidebar: var(--k-paper);
+  --sl-color-bg-inline-code: var(--k-card-elevated);
+  --sl-color-text: var(--k-ink-2);
+  --sl-color-text-accent: #FC4C02;
+  --sl-color-hairline: var(--k-line);
+  --sl-color-hairline-light: var(--k-line-2);
+  --sl-color-hairline-shade: var(--k-line-3);
+  --sl-color-accent: #FC4C02;
+  --sl-color-accent-high: var(--k-ink);
+  --sl-color-accent-low: rgba(252, 76, 2, 0.08);
+
+  /* Six theme tokens */
+  --background: var(--k-paper);
+  --foreground: var(--k-ink-2);
+  --foreground-light: var(--k-ink);
+  --card: var(--k-card);
+  --card-foreground: var(--k-ink-2);
+  --popover: var(--k-card);
+  --popover-foreground: var(--k-ink-2);
+  --primary: var(--k-btn-bg);
+  --primary-foreground: var(--k-btn-ink);
+  --secondary: var(--k-card);
+  --secondary-foreground: var(--k-ink);
+  --muted: var(--k-card-elevated);
+  --muted-foreground: var(--k-secondary);
+  --accent: var(--k-card-elevated);
+  --accent-foreground: var(--k-ink);
+  --destructive: var(--k-red);
+  --border: var(--k-line);
+  --input: var(--k-line-3);
+  --ring: var(--k-amber);
+  --code-background: var(--k-card);
+  --ec-frm-edActTabBg: var(--k-card);
+  --ec-frm-edTabBarBg: var(--k-paper);
+
+  /* Asides */
+  --sl-color-blue: var(--k-blue);
+  --sl-color-blue-high: var(--k-ink);
+  --sl-color-blue-low: rgba(45, 70, 158, 0.07);
+  --sl-color-purple: var(--k-green);
+  --sl-color-purple-high: var(--k-ink);
+  --sl-color-purple-low: rgba(54, 89, 36, 0.07);
+  --sl-color-orange: var(--k-amber);
+  --sl-color-orange-high: var(--k-ink);
+  --sl-color-orange-low: rgba(138, 95, 0, 0.07);
+  --sl-color-red: var(--k-red);
+  --sl-color-red-high: var(--k-ink);
+  --sl-color-red-low: rgba(158, 59, 43, 0.07);
+  --sl-color-green: var(--k-green);
+  --sl-color-green-high: var(--k-ink);
+  --sl-color-green-low: rgba(54, 89, 36, 0.07);
+}
+
+/* Base typography */
+html,
+body {
+  font-family: var(--sl-font);
+  font-size: 16px;
+  line-height: 1.65;
+  background-color: var(--k-paper);
+  color: var(--k-ink-2);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--sl-font-mono);
+}
+
+/* Focus rings in amber */
+:focus-visible {
+  outline: 2px solid var(--k-amber) !important;
+  outline-offset: 2px !important;
+}
+
+/* Documentation headings: weight 500, tight negative tracking, ink color */
+.sl-markdown-content h1,
+.content-panel h1#_top,
+main h1#_top {
+  font-family: var(--sl-font);
+  font-size: clamp(2.125rem, 3.5vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--k-ink);
+}
+
+.sl-markdown-content h2 {
+  font-family: var(--sl-font);
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--k-ink);
+  margin-top: 2.25rem;
+}
+
+.sl-markdown-content h3 {
+  font-family: var(--sl-font);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--k-ink);
+}
+
+.sl-markdown-content h4 {
+  font-family: var(--sl-font);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--k-ink);
+}
+
+.sl-markdown-content p,
+.sl-markdown-content li {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--k-ink-2);
+}
+
+/* Inline code */
+.sl-markdown-content :not(pre) > code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.8125rem;
+  background-color: var(--k-card-elevated);
+  border: 1px solid var(--k-line);
+  border-radius: 5px;
+  padding: 0.12em 0.38em;
+  color: var(--k-ink);
+}
+
+/* Links in prose: ink with hairline underline that brightens on hover */
+.sl-markdown-content a:not(:where(.not-content *)):not(.sl-link-card a) {
+  color: var(--k-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--k-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.18s var(--k-ease-hover), color 0.18s var(--k-ease-hover);
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):not(.sl-link-card a):hover {
+  color: var(--k-ink);
+  text-decoration-color: var(--k-ink);
+}
+
+/* Header: transparent paper with hairline bottom */
+header.header {
+  background-color: color-mix(in srgb, var(--k-paper) 88%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--k-line) !important;
+  box-shadow: none !important;
+}
+
+.site-title {
+  color: var(--k-ink) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+  gap: 0.6rem;
+}
+
+.site-title img,
+header a img {
+  height: 1.75rem;
+  width: auto;
+  max-height: 1.75rem;
+}
+
+/* Top nav links: 14px secondary, hover ink, single-line fit at 1280px */
+header .nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem !important;
+  flex-wrap: nowrap;
+}
+
+@media (min-width: 1280px) {
+  header .nav-bar {
+    gap: 1.15rem !important;
+  }
+}
+
+header .nav-bar a {
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  color: var(--k-secondary) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: color 0.18s var(--k-ease-hover);
+}
+
+header .nav-bar a:hover,
+header .nav-bar a.active {
+  color: var(--k-ink) !important;
+}
+
+/* Search button as hairline pill */
+site-search button[data-open-modal],
+header button[data-open-modal] {
+  height: 36px !important;
+  border-radius: 9999px !important;
+  border: 1px solid var(--k-line-3) !important;
+  background-color: transparent !important;
+  color: var(--k-secondary) !important;
+  font-size: 0.8125rem !important;
+  padding-inline: 0.85rem !important;
+  box-shadow: none !important;
+  transition: border-color 0.18s var(--k-ease-hover), color 0.18s var(--k-ease-hover);
+}
+
+site-search button[data-open-modal]:hover,
+header button[data-open-modal]:hover {
+  border-color: var(--k-faint) !important;
+  color: var(--k-ink) !important;
+}
+
+site-search button[data-open-modal] > kbd,
+header button[data-open-modal] > kbd {
+  background-color: var(--k-card) !important;
+  border: 1px solid var(--k-line-2) !important;
+  color: var(--k-tertiary) !important;
+  border-radius: 5px !important;
+  font-size: 0.7rem !important;
+  padding: 0.1rem 0.35rem !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+site-search button[data-open-modal] kbd kbd,
+header button[data-open-modal] kbd kbd {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  font-size: inherit !important;
+  color: inherit !important;
+}
+
+/* Theme & Language select controls in header */
+header starlight-theme-select select,
+header starlight-lang-select select,
+header .header-nav button {
+  color: var(--k-secondary) !important;
+  border-radius: var(--k-radius-sm) !important;
+  font-size: 0.8125rem !important;
+  box-shadow: none !important;
+}
+
+starlight-lang-select label {
+  --sl-select-width: 12em !important;
+  width: auto !important;
+}
+
+starlight-lang-select select {
+  width: auto !important;
+  min-width: 6.5em;
+  max-width: 13em;
+}
+
+header starlight-theme-select select:hover,
+header starlight-lang-select select:hover,
+header .header-nav button:hover {
+  color: var(--k-ink) !important;
+}

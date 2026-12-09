@@ -1,0 +1,17 @@
+---
+title: Performa
+description: Waktu startup dan frame yang diukur pada Samsung Galaxy A50 (SM-A507FN), serta target yang belum tercapai.
+---
+
+Pengukuran dilakukan pada Samsung Galaxy A50 (SM-A507FN). Perangkat ini tidak mendukung Vulkan.
+
+| Ukuran | Hasil | Catatan |
+| --- | --- | --- |
+| Frame pertama saat startup | 2304 ms dengan Impeller, 561 ms dengan Skia | Impeller dimatikan di manifest Android. |
+| Waktu buka aplikasi (`am start` TotalTime) | Sekitar 3000 ms sebelum, 1366 sampai 1608 ms sesudah | Diukur setelah Impeller dimatikan. |
+| Waktu frame p90, formulir dengan header kabur | 27,8 ms | Diukur dengan header formulir yang kabur. |
+| Waktu frame p90, formulir tanpa header kabur | Sekitar 18 ms | Diukur tanpa header formulir yang kabur. |
+
+Target yang belum tercapai: startup 800 ms, dan frame p99 20 ms.
+
+Sumber: `android/app/src/main/AndroidManifest.xml`; `integration_test/perf_scroll_test.dart`

@@ -1,0 +1,19 @@
+---
+title: Performance
+description: Measured startup and frame timing on a Samsung Galaxy A50 (SM-A507FN), and the targets not met yet.
+---
+
+Measurements were taken on a Samsung Galaxy A50 (SM-A507FN). The Galaxy A50 has no Vulkan support.
+
+| Measure | Result | Note |
+| --- | --- | --- |
+| Startup first frame | 2304 ms with Impeller, 561 ms with Skia | Impeller is disabled in the Android manifest. |
+| App start (`am start` TotalTime) | About 3000 ms before, 1366 to 1608 ms after | Measured after Impeller was disabled. |
+| Frame time p90, form with blurred header | 27.8 ms | Measured with the blurred form header. |
+| Frame time p90, form without blurred header | About 18 ms | Measured without the blurred form header. |
+
+Targets not met yet: startup 800 ms, and frame p99 20 ms.
+
+The on-device frame test is described on the [Testing](/testing/) page.
+
+Source: `android/app/src/main/AndroidManifest.xml`; `integration_test/perf_scroll_test.dart`

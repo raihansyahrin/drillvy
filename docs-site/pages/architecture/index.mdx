@@ -1,0 +1,61 @@
+---
+title: Architecture
+description: Layers under lib/, state management, the local database, and services.
+---
+
+Drillvy uses feature-first MVVM. Pages and widgets render state from Cubits. Cubits call repositories and services. Repositories write to a Drift SQLite database.
+
+```mermaid
+flowchart LR
+    subgraph View["View"]
+        Pages["Pages and widgets"]
+    end
+    subgraph ViewModel["ViewModel (Cubits)"]
+        Cubits["ActivityListCubit, ActivityFormCubit, SettingsCubit, and others"]
+    end
+    subgraph Model["Model"]
+        Repo["DrillingRepository"]
+        Services["SensorService, ImageService, SettingsService"]
+    end
+    subgraph Data["Persistence and platform"]
+        DB["Drift SQLite (AppDatabase)"]
+        Adapters["Platform adapters"]
+    end
+    Pages --> Cubits
+    Cubits --> Repo
+    Cubits --> Services
+    Repo --> DB
+    Services --> Adapters
+```
+
+## Layers under lib/
+
+| Folder | Contents |
+| --- | --- |
+| `app/` | Bootstrap, app widget, router, and platform adapters |
+| `core/` | Database, services, theme, layout helpers, and shared result types |
+| `features/drilling/` | Activity models, repository, cubits, pages, and widgets |
+| `features/settings/` | Settings cubits, page, and sample data seeder |
+| `l10n/` | English and Indonesian ARB files and generated localization code |
+
+## State
+
+- Each async cubit uses one five-value status: `initial`, `loading`, `loaded`, `empty`, or `error`.
+- Operations that run during a loaded form, such as saving or capturing a sensor, have their own fields.
+- Dependencies are provided with `RepositoryProvider` and `MultiBlocProvider` in the bootstrap code.
+
+## Database
+
+- Drift runs over SQLite. The schema uses Third Normal Form.
+- `drilling_activities` stores each activity. Each activity has a unique `uuid` for future sync.
+- `sensor_readings` stores one accelerometer and one gyroscope row per activity. Rows are deleted with their activity.
+- The database enables foreign keys and WAL journal mode.
+- Each record has a `record_status` of `draft` or `submitted`. Database checks enforce the allowed values.
+
+## Results and errors
+
+- Repository and service calls return `DataState<T>`. The result is either success or failure.
+- A failure carries an `AppFailure` with a code, such as `database`, `sensorUnavailable`, `photoTooLarge`, or `notEditable`.
+- The UI maps each code to a localized message.
+
+Source: `lib/app/bootstrap.dart`; `lib/core/database/app_database.dart`; `lib/core/resources/data_state.dart`; `lib/core/resources/app_failure.dart`

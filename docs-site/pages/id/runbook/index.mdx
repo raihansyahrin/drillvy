@@ -1,0 +1,31 @@
+---
+title: Runbook
+description: Cara memilah, memperbaiki, dan merilis bug produksi tanpa membuka data lapangan.
+---
+
+Runbook ini berlaku untuk rilis terdistribusi di masa depan. Saat ini, catatan hanya ada di setiap perangkat. Tidak ada salinan server untuk dipulihkan, jadi lindungi penyimpanan aplikasi.
+
+## Tingkat keparahan dan target respons
+
+| Tingkat | Contoh | Target respons awal |
+| --- | --- | --- |
+| S1 | Kehilangan data yang dapat diulang, catatan rusak, atau crash saat startup yang meluas | 1 jam. Hentikan rilis segera. |
+| S2 | Simpan atau Kirim gagal untuk banyak pengguna | 4 jam. Putuskan jeda rilis. |
+| S3 | Cacat yang dapat dipulihkan dan punya solusi sementara | 1 hari kerja |
+| S4 | Masalah kosmetik tanpa kehilangan pekerjaan | 3 hari kerja |
+
+## Pemilahan
+
+1. Catat model perangkat, versi OS, build aplikasi, environment, tindakan persis, dan apakah masalah terjadi saat offline. Jangan minta ID lubang atau foto.
+2. Jaga penyimpanan aplikasi. Jangan hapus aplikasi atau data aplikasi di perangkat yang terdampak.
+3. Reproduksi masalah di perangkat terisolasi atau basis data uji. Tambahkan pengujian regresi yang gagal lebih dulu.
+
+## Perbaikan dan rilis
+
+1. Mulai cabang `hotfix/<id>` dari rilis yang terdampak. Perbaiki akar masalah.
+2. Jalankan `tool/verify.sh`.
+3. Untuk pembaruan Android, rilis bertahap: 5%, 20%, lalu 100%.
+4. Untuk kembali ke versi sebelumnya, rilis kode yang baik sebagai versi baru dengan `versionCode` yang lebih tinggi.
+5. Setelah pulih, tulis catatan insiden singkat tanpa data perangkat atau isi pengguna.
+
+Sumber: `docs/runbook/bug-di-produksi.md`; `tool/verify.sh`
