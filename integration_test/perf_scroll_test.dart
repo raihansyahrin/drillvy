@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 /// Frame timing for scrolling Home and the new-activity form on a real device.
-/// Run: flutter drive --profile --flavor dev -d DEVICE_ID
+/// Run: flutter drive --profile -d DEVICE_ID
 ///   --driver=test_driver/perf_driver.dart
 ///   --target=integration_test/perf_scroll_test.dart
 void main() {

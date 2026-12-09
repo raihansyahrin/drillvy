@@ -36,6 +36,4 @@ GEMINI.md
 build/symbols/
 *.jks
 key.properties
-env/*.json
-!env/*.json.example
 test/golden/failures/
