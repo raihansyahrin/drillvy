@@ -713,7 +713,7 @@ void main() {
 
   group('B9 Refined smaller typography & Simpan draf pill', () {
     testWidgets(
-      'uses 28 title, 18 card Hole ID, 24 form Hole ID, 22 sensor numbers, 36/14 Simpan draf pill, and no 320 dp 200% overflow',
+      'uses 28 title, 18 card Hole ID, 20 form Hole ID, 22 sensor numbers, 36/14 Simpan draf pill, and no 320 dp 200% overflow',
       (tester) async {
         await pumpAppShell(
           tester,
@@ -759,7 +759,7 @@ void main() {
             matching: find.byType(TextField),
           ),
         );
-        expect(holeField.style?.fontSize, 24);
+        expect(holeField.style?.fontSize, 20);
 
         final accelText = tester.widget<Text>(
           find

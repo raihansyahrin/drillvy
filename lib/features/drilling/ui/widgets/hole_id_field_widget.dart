@@ -54,8 +54,9 @@ class HoleIdFieldWidget extends StatelessWidget {
               readOnly: readOnly,
               maxLength: AppLimits.maxHoleIdLength,
               cursorColor: tokens.primary,
+            textAlignVertical: TextAlignVertical.center,
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: tokens.textPrimary,
                 height: 1.2,
@@ -64,7 +65,7 @@ class HoleIdFieldWidget extends StatelessWidget {
                 filled: false,
                 hintText: suggestedHoleId ?? l10n.holeIdHint,
                 hintStyle: TextStyle(
-                  fontSize: 24,
+                  fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: tokens.textSecondary.withValues(alpha: 0.45),
                 ),
