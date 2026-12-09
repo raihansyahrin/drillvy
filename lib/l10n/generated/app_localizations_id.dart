@@ -42,7 +42,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get gyroscope => 'Giroskop';
 
   @override
-  String get takePicture => 'Ambil Foto';
+  String get takePicture => 'Ambil foto';
 
   @override
   String get camera => 'Kamera';
@@ -51,7 +51,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get gallery => 'Galeri';
 
   @override
-  String get saveAsDraft => 'Simpan Draf';
+  String get saveAsDraft => 'Simpan draf';
 
   @override
   String get submit => 'Kirim';
@@ -86,7 +86,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String savedOnDevice(String time) {
-    return 'Tersimpan di perangkat $time';
+    return 'Tersimpan $time';
   }
 
   @override
@@ -126,13 +126,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveAnyway => 'Tetap simpan';
 
   @override
-  String get discardTitle => 'Buang perubahan?';
+  String get discardTitle => 'Simpan perubahan?';
 
   @override
   String get discard => 'Buang';
 
   @override
-  String get keepEditing => 'Lanjut mengedit';
+  String get keepEditing => 'Lanjut mengisi';
 
   @override
   String get settings => 'Pengaturan';
@@ -211,4 +211,153 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noErrorLogs => 'Belum ada kesalahan';
+
+  @override
+  String get activitiesTitle => 'Aktivitas';
+
+  @override
+  String get badgeDraft => 'DRAF';
+
+  @override
+  String get badgeSubmitted => 'TERKIRIM';
+
+  @override
+  String fieldsCompleteCount(int count) {
+    return '$count/6 lengkap';
+  }
+
+  @override
+  String get captureData => 'Ambil data';
+
+  @override
+  String get photoLabel => 'Foto';
+
+  @override
+  String get replacePhoto => 'Ganti';
+
+  @override
+  String get removePhoto => 'Hapus';
+
+  @override
+  String get sensorUnitMps2 => 'meter per detik kuadrat';
+
+  @override
+  String get sensorUnitRadPerSec => 'radian per detik';
+
+  @override
+  String sensorCardSemantics(
+    String title,
+    String x,
+    String y,
+    String z,
+    String unit,
+  ) {
+    return '$title X $x, Y $y, Z $z $unit';
+  }
+
+  @override
+  String get infoButtonLabel => 'Info';
+
+  @override
+  String get offlineInfoTitle => 'Disimpan di perangkat';
+
+  @override
+  String get offlineInfoBody =>
+      'Draf disimpan di perangkat ini dan masih bisa diubah. Catatan terkirim juga disimpan di perangkat dan hanya bisa dibaca. Belum ada sinkronisasi ke server.';
+
+  @override
+  String get understood => 'Mengerti';
+
+  @override
+  String get pickDateTitle => 'Pilih tanggal';
+
+  @override
+  String get previousMonth => 'Bulan sebelumnya';
+
+  @override
+  String get nextMonth => 'Bulan berikutnya';
+
+  @override
+  String get cancelAction => 'Batal';
+
+  @override
+  String get selectAction => 'Pilih';
+
+  @override
+  String datePickerDaySelected(String date) {
+    return '$date, terpilih';
+  }
+
+  @override
+  String get statusHint => 'Pilih status';
+
+  @override
+  String get holeIdHint => 'mis. BH-07';
+
+  @override
+  String get dateHint => 'Pilih tanggal';
+
+  @override
+  String fillRemainingToSubmit(int count) {
+    return 'Lengkapi $count data lagi untuk mengirim';
+  }
+
+  @override
+  String get draftSavedSnackbar => 'Draf tersimpan di Offline';
+
+  @override
+  String get submittedSnackbar => 'Terkirim. Lihat di Online';
+
+  @override
+  String get saveDraftSemantics => 'Simpan draf, bisa dilengkapi nanti';
+
+  @override
+  String get submitSemantics => 'Kirim, catatan jadi baca-saja';
+
+  @override
+  String get unsavedChangesBody =>
+      'Data yang belum disimpan akan hilang kalau kamu keluar.';
+
+  @override
+  String get unsavedNeedHoleIdBody => 'Isi Hole ID dulu untuk menyimpan draf';
+
+  @override
+  String get saveAsDraftAction => 'Simpan sebagai draf';
+
+  @override
+  String get loading => 'Memuat';
+
+  @override
+  String get changePhoto => 'Ganti foto';
+
+  @override
+  String get removePhotoLabel => 'Hapus foto';
+
+  @override
+  String get photoRemovedSnackbar => 'Foto dihapus';
+
+  @override
+  String get closeAction => 'Tutup';
+
+  @override
+  String deleteDraftConfirmTitle(String holeId) {
+    return 'Hapus draf $holeId?';
+  }
+
+  @override
+  String get deleteDraftConfirmBody => 'Draf ini akan dihapus dari perangkat.';
+
+  @override
+  String get deletePhotoConfirmTitle => 'Hapus foto?';
+
+  @override
+  String get deletePhotoConfirmBody => 'Foto ini akan dihapus dari draf.';
+
+  @override
+  String get deleteAction => 'Hapus';
+
+  @override
+  String useSuggestion(String holeId) {
+    return 'Gunakan $holeId';
+  }
 }

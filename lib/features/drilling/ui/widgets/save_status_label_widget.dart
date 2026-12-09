@@ -17,7 +17,9 @@ class SaveStatusLabelWidget extends StatelessWidget {
 
     return Text(
       l10n.savedOnDevice(formattedTime),
-      style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 13, color: tokens.textSecondary),
     );
   }
 }

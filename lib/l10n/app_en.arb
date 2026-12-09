@@ -37,7 +37,7 @@
   "photoTooLarge": "Photo could not be reduced under 100 KB. Try another photo.",
   "photoPermissionDenied": "Allow camera or photo access in Settings.",
   "required": "Required",
-  "savedOnDevice": "Saved on device {time}",
+  "savedOnDevice": "Saved {time}",
   "@savedOnDevice": {
     "placeholders": {
       "time": { "type": "String" }
@@ -60,9 +60,9 @@
   },
   "openExisting": "Open existing",
   "saveAnyway": "Save anyway",
-  "discardTitle": "Discard changes?",
+  "discardTitle": "Save changes?",
   "discard": "Discard",
-  "keepEditing": "Keep editing",
+  "keepEditing": "Continue editing",
   "settings": "Settings",
   "navHome": "Home",
   "language": "Language",
@@ -86,5 +86,82 @@
   "errorGeneric": "Something went wrong. Try again.",
   "retry": "Retry",
   "errorLogs": "Error logs",
-  "noErrorLogs": "No errors recorded"
+  "noErrorLogs": "No errors recorded",
+  "activitiesTitle": "Activities",
+  "badgeDraft": "DRAFT",
+  "badgeSubmitted": "SUBMITTED",
+  "fieldsCompleteCount": "{count}/6 done",
+  "@fieldsCompleteCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "captureData": "Capture",
+  "photoLabel": "Photo",
+  "replacePhoto": "Replace",
+  "removePhoto": "Remove",
+  "sensorUnitMps2": "meters per second squared",
+  "sensorUnitRadPerSec": "radians per second",
+  "sensorCardSemantics": "{title} X {x}, Y {y}, Z {z} {unit}",
+  "@sensorCardSemantics": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "x": { "type": "String" },
+      "y": { "type": "String" },
+      "z": { "type": "String" },
+      "unit": { "type": "String" }
+    }
+  },
+  "infoButtonLabel": "Info",
+  "offlineInfoTitle": "Saved on device",
+  "offlineInfoBody": "Drafts are saved on this device and can still be edited. Submitted records are also saved on this device and are read-only. There is no server sync yet.",
+  "understood": "Got it",
+  "pickDateTitle": "Select date",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "cancelAction": "Cancel",
+  "selectAction": "Select",
+  "datePickerDaySelected": "{date}, selected",
+  "@datePickerDaySelected": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "statusHint": "Select status",
+  "holeIdHint": "e.g. BH-07",
+  "dateHint": "Select date",
+  "fillRemainingToSubmit": "Fill {count} more to submit",
+  "@fillRemainingToSubmit": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "draftSavedSnackbar": "Draft saved to Offline",
+  "submittedSnackbar": "Submitted. View in Online",
+  "saveDraftSemantics": "Save as Draft, you can finish it later",
+  "submitSemantics": "Submit, record becomes read-only",
+  "unsavedChangesBody": "Unsaved data will be lost if you leave.",
+  "unsavedNeedHoleIdBody": "Enter a Hole ID first to save a draft.",
+  "saveAsDraftAction": "Save as draft",
+  "loading": "Loading",
+  "changePhoto": "Change photo",
+  "removePhotoLabel": "Remove photo",
+  "photoRemovedSnackbar": "Photo removed",
+  "closeAction": "Close",
+  "deleteDraftConfirmTitle": "Delete draft {holeId}?",
+  "@deleteDraftConfirmTitle": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  },
+  "deleteDraftConfirmBody": "This draft will be removed from this device.",
+  "deletePhotoConfirmTitle": "Remove photo?",
+  "deletePhotoConfirmBody": "This photo will be removed from the draft.",
+  "deleteAction": "Delete",
+  "useSuggestion": "Use {holeId}",
+  "@useSuggestion": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  }
 }

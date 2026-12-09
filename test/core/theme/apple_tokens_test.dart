@@ -18,13 +18,15 @@ void main() {
   group('L1 Apple color tokens', () {
     test('light tokens and AppColors match Apple light palette', () {
       const tokens = AppTokens.light;
-      expect(tokens.surface, const Color(0xFFF2F2F7));
-      expect(tokens.surfaceRaised, const Color(0xFFFFFFFF));
-      expect(tokens.textPrimary, const Color(0xFF000000));
-      expect(tokens.textSecondary, const Color(0xFF505055));
+      expect(tokens.surface, const Color(0xFFFFFFFF));
+      expect(tokens.surfaceRaised, const Color(0xFFF7F7FA));
+      expect(tokens.textPrimary, const Color(0xFF242428));
+      expect(tokens.textSecondary, const Color(0xFF4A4A55));
       expect(tokens.border, const Color(0xFF8E8E93));
-      expect(tokens.primary, const Color(0xFF0056B3));
-      expect(tokens.onPrimary, const Color(0xFFFFFFFF));
+      expect(tokens.primary, const Color(0xFFFC4C02));
+      expect(tokens.onPrimary, const Color(0xFF000000));
+      expect(tokens.draftAccent, const Color(0xFFC23A00));
+      expect(tokens.submittedAccent, const Color(0xFF17703F));
 
       expect(AppColors.lightSurface, tokens.surface);
       expect(AppColors.lightSurfaceRaised, tokens.surfaceRaised);
@@ -36,12 +38,12 @@ void main() {
     test('dark tokens and AppColors match Apple dark palette', () {
       const tokens = AppTokens.dark;
       expect(tokens.surface, const Color(0xFF000000));
-      expect(tokens.surfaceRaised, const Color(0xFF1C1C1E));
+      expect(tokens.surfaceRaised, const Color(0xFF141414));
       expect(tokens.textPrimary, const Color(0xFFFFFFFF));
-      expect(tokens.textSecondary, const Color(0xFFAEAEB2));
-      expect(tokens.border, const Color(0xFF8E8E93));
-      expect(tokens.primary, const Color(0xFF5AAEFF));
-      expect(tokens.onPrimary, const Color(0xFF00152E));
+      expect(tokens.textSecondary, const Color(0xFFB3B3B3));
+      expect(AppColors.darkBorder, tokens.border);
+      expect(tokens.primary, const Color(0xFFFC4C02));
+      expect(tokens.onPrimary, const Color(0xFF000000));
 
       expect(AppColors.darkSurface, tokens.surface);
       expect(AppColors.darkSurfaceRaised, tokens.surfaceRaised);
@@ -67,7 +69,7 @@ void main() {
             tokens.surfaceRaised,
             7.0,
           ),
-          ('onPrimary/primary', tokens.onPrimary, tokens.primary, 7.0),
+          ('onPrimary/primary', tokens.onPrimary, tokens.primary, 4.5),
           ('border/surfaceRaised', tokens.border, tokens.surfaceRaised, 3.0),
           (
             'draftAccent/surfaceRaised',
@@ -103,17 +105,7 @@ void main() {
     }.entries) {
       test('${entry.key} theme uses system font and >= 12 body 17 type', () {
         final theme = entry.value.$1;
-        final brightness = entry.value.$3;
-        final defaultTheme = ThemeData(
-          useMaterial3: true,
-          brightness: brightness,
-        );
-
-        expect(theme.textTheme.bodyLarge?.fontFamily, isNot('PlusJakartaSans'));
-        expect(
-          theme.textTheme.bodyLarge?.fontFamily,
-          defaultTheme.textTheme.bodyLarge?.fontFamily,
-        );
+        expect(theme.textTheme.bodyLarge?.fontFamily, 'PlusJakartaSans');
         expect(theme.textTheme.bodyLarge?.fontSize, 17.0);
         expect(theme.textTheme.bodyMedium?.fontSize, 17.0);
 

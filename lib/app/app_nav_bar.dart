@@ -3,8 +3,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/config/app_perf.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_tokens.dart';
+import '../core/widgets/app_widgets.dart';
 import '../l10n/generated/app_localizations.dart';
 
 enum AppNavDestination { home, settings }
@@ -13,8 +15,7 @@ typedef _NavItemSpec = ({
   AppNavDestination destination,
   Key key,
   String route,
-  IconData activeIcon,
-  IconData inactiveIcon,
+  AppIcons icon,
   String Function(AppLocalizations l10n) label,
 });
 
@@ -35,16 +36,14 @@ class AppNavBar extends StatelessWidget {
       destination: AppNavDestination.home,
       key: const Key('nav-home'),
       route: '/',
-      activeIcon: Icons.home_rounded,
-      inactiveIcon: Icons.home_outlined,
+      icon: AppIcons.home,
       label: (l10n) => l10n.navHome,
     ),
     (
       destination: AppNavDestination.settings,
       key: const Key('nav-settings'),
       route: '/settings',
-      activeIcon: Icons.settings,
-      inactiveIcon: Icons.settings_outlined,
+      icon: AppIcons.settings,
       label: (l10n) => l10n.settings,
     ),
   ];
@@ -56,20 +55,25 @@ class AppNavBar extends StatelessWidget {
     final tokens =
         Theme.of(context).extension<AppTokens>() ??
         (isDark ? AppTokens.dark : AppTokens.light);
-    final reduceTransparency =
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final useOpaqueFallback =
+        !AppPerf.glassBlur ||
+        disableAnimations ||
         MediaQuery.highContrastOf(context) ||
         MediaQuery.accessibleNavigationOf(context);
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
-    final fillColor = reduceTransparency
+    final fillColor = useOpaqueFallback
         ? tokens.surfaceRaised
-        : tokens.surfaceRaised.withValues(alpha: isDark ? 0.50 : 0.60);
+        : tokens.surfaceRaised.withValues(alpha: isDark ? 0.82 : 0.86);
     final borderColor = isDark
         ? AppColors.darkGlassBorder
         : AppColors.lightGlassBorder;
     final pillColor = isDark
         ? AppColors.darkGlassPill
         : AppColors.lightGlassPill;
+    final pillStrokeColor = isDark
+        ? Colors.white.withValues(alpha: 0.14)
+        : Colors.black.withValues(alpha: 0.06);
 
     final barContent = Container(
       height: height,
@@ -86,11 +90,12 @@ class AppNavBar extends StatelessWidget {
               child: _NavBarItem(
                 key: item.key,
                 label: item.label(l10n),
-                icon: current == item.destination
-                    ? item.activeIcon
-                    : item.inactiveIcon,
-                iconColor: tokens.textPrimary,
+                icon: item.icon,
+                iconColor: current == item.destination
+                    ? tokens.draftAccent
+                    : tokens.textSecondary,
                 pillColor: pillColor,
+                pillStrokeColor: pillStrokeColor,
                 selected: current == item.destination,
                 disableAnimations: disableAnimations,
                 onTap: () {
@@ -115,25 +120,27 @@ class AppNavBar extends StatelessWidget {
           horizontalMargin,
           bottomMargin,
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(36),
-            boxShadow: const [
-              BoxShadow(
-                offset: Offset(0, 8),
-                blurRadius: 24,
-                color: AppColors.glassShadow,
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(36),
-            child: reduceTransparency
-                ? barContent
-                : BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                    child: barContent,
-                  ),
+        child: RepaintBoundary(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(36),
+              boxShadow: const [
+                BoxShadow(
+                  offset: Offset(0, 8),
+                  blurRadius: 24,
+                  color: AppColors.glassShadow,
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(36),
+              child: useOpaqueFallback
+                  ? barContent
+                  : BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: barContent,
+                    ),
+            ),
           ),
         ),
       ),
@@ -148,15 +155,17 @@ class _NavBarItem extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.pillColor,
+    required this.pillStrokeColor,
     required this.selected,
     required this.disableAnimations,
     required this.onTap,
   });
 
   final String label;
-  final IconData icon;
+  final AppIcons icon;
   final Color iconColor;
   final Color pillColor;
+  final Color pillStrokeColor;
   final bool selected;
   final bool disableAnimations;
   final VoidCallback onTap;
@@ -191,9 +200,17 @@ class _NavBarItem extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: selected ? pillColor : Colors.transparent,
                   borderRadius: BorderRadius.circular(28),
+                  border: selected
+                      ? Border.all(color: pillStrokeColor, width: 1)
+                      : null,
                 ),
                 child: Center(
-                  child: Icon(icon, size: 28, color: iconColor),
+                  child: AppIcon(
+                    icon,
+                    size: selected ? AppTokens.icon28 : AppTokens.icon24,
+                    color: iconColor,
+                    selected: selected,
+                  ),
                 ),
               ),
             ),

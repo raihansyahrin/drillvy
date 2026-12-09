@@ -16,6 +16,7 @@ import 'package:drillvy/features/drilling/ui/widgets/activity_list_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/constrained_body_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/list_detail_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -216,7 +217,15 @@ void main() {
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.tap(buttonWithText(en.accelerometer));
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(en.accelerometer),
+          matching: find.byType(SensorCaptureWidget),
+        ),
+        matching: buttonWithText(en.captureData),
+      ),
+    );
     await tester.pump();
 
     await resize(tester, landscape);
@@ -228,7 +237,9 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => sensors.capture(SensorType.accelerometer)).called(1);
-    expect(find.textContaining('x 0.100  y 9.800  z 0.150'), findsOneWidget);
+    expect(find.text('0.100'), findsOneWidget);
+    expect(find.text('9.800'), findsOneWidget);
+    expect(find.text('0.150'), findsOneWidget);
     expect(find.textContaining('m/s²'), findsOneWidget);
 
     await closeApp(tester);

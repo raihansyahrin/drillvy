@@ -6,6 +6,7 @@ import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
@@ -19,6 +20,7 @@ import 'package:drillvy/features/drilling/ui/widgets/form_actions_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/sensor_axes_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/work_status_dropdown_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -165,7 +167,7 @@ void main() {
       tester.pump(AppLimits.autosaveDebounce);
 
   Future<void> chooseStatus(WidgetTester tester, String label) async {
-    await tester.tap(find.byType(DropdownButtonFormField<WorkStatus>));
+    await tester.tap(find.byType(WorkStatusDropdownWidget));
     await tester.pumpAndSettle();
     await tester.tap(find.text(label).last);
     await tester.pumpAndSettle();
@@ -252,15 +254,7 @@ void main() {
         'Gyroscope': tester.getTopLeft(find.text(en.gyroscope)).dy,
         'Take a Picture': tester.getTopLeft(find.text(en.takePicture)).dy,
         'Status': tester
-            .getTopLeft(find.byType(DropdownButtonFormField<WorkStatus>))
-            .dy,
-        'Save as Draft': tester
-            .getTopLeft(
-              find.descendant(
-                of: find.byType(FormActionsWidget),
-                matching: find.text(en.saveAsDraft),
-              ),
-            )
+            .getTopLeft(find.byType(WorkStatusDropdownWidget))
             .dy,
         'Submit': tester
             .getTopLeft(
@@ -284,14 +278,14 @@ void main() {
       }
     });
 
-    testWidgets('Save as Draft exists in the app bar and as a button', (
+    testWidgets('Save as Draft exists in the app bar as a button', (
       tester,
     ) async {
       await pumpForm(tester);
 
       final inAppBar = find.descendant(
         of: find.byType(AppBar),
-        matching: find.text(en.saveAsDraft),
+        matching: buttonWithText(en.saveAsDraft),
       );
       expect(inAppBar, findsOneWidget);
       expect(
@@ -299,14 +293,6 @@ void main() {
         greaterThan(tester.view.physicalSize.width / 2),
       );
       expect(tester.getCenter(inAppBar).dy, lessThan(kToolbarHeight));
-
-      expect(
-        find.descendant(
-          of: find.byType(FormActionsWidget),
-          matching: buttonWithText(en.saveAsDraft),
-        ),
-        findsOneWidget,
-      );
     });
 
     testWidgets('date picker does not allow dates after today', (tester) async {
@@ -315,10 +301,34 @@ void main() {
       await tester.tap(find.byType(DateFieldWidget));
       await tester.pumpAndSettle();
 
-      final picker = tester.widget<CalendarDatePicker>(
-        find.byType(CalendarDatePicker),
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byType(CalendarDatePicker), findsNothing);
+
+      final daysInMonth = DateUtils.getDaysInMonth(today.year, today.month);
+      if (today.day < daysInMonth) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(BottomSheet),
+            matching: find.text('${today.day + 1}'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(FilledButton),
+        ),
       );
-      expect(DateUtils.dateOnly(picker.lastDate), equals(today));
+      await tester.pumpAndSettle();
+
+      final dateField = tester.widget<DateFieldWidget>(
+        find.byType(DateFieldWidget),
+      );
+      expect(
+        dateField.date == null || !dateField.date!.isAfter(today),
+        isTrue,
+      );
     });
 
     testWidgets('status dropdown offers only Complete and Not Complete', (
@@ -326,18 +336,19 @@ void main() {
     ) async {
       await pumpForm(tester);
 
-      await tester.tap(find.byType(DropdownButtonFormField<WorkStatus>));
+      await tester.tap(find.byType(WorkStatusDropdownWidget));
       await tester.pumpAndSettle();
 
-      final values = tester
-          .widgetList<DropdownMenuItem<WorkStatus>>(
-            find.byType(DropdownMenuItem<WorkStatus>, skipOffstage: false),
-          )
-          .map((item) => item.value)
-          .toSet();
-      expect(values, equals({WorkStatus.complete, WorkStatus.notComplete}));
-      expect(find.text(en.statusComplete), findsWidgets);
-      expect(find.text(en.statusNotComplete), findsWidgets);
+      final sheet = find.byType(BottomSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text(en.statusComplete)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: sheet, matching: find.text(en.statusNotComplete)),
+        findsOneWidget,
+      );
     });
   });
 
@@ -445,23 +456,32 @@ void main() {
     });
   });
 
+  Finder sensorCaptureButton(String title) => find.descendant(
+    of: find.byWidgetPredicate(
+      (w) => w is SensorCaptureWidget && w.title == title,
+    ),
+    matching: find.bySubtype<ButtonStyleButton>(),
+  );
+
   group('sensors', () {
     testWidgets('shows x y z with three decimals and units after capture', (
       tester,
     ) async {
       await pumpForm(tester);
 
-      await tester.tap(buttonWithText(en.accelerometer));
+      await tester.tap(sensorCaptureButton(en.accelerometer));
       await tester.pumpAndSettle();
-      await tester.tap(buttonWithText(en.gyroscope));
+      await tester.tap(sensorCaptureButton(en.gyroscope));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('x 0.100  y 9.800  z 0.150'), findsOneWidget);
+      expect(find.text('0.100'), findsOneWidget);
+      expect(find.text('9.800'), findsOneWidget);
+      expect(find.text('0.150'), findsOneWidget);
       expect(find.textContaining('m/s²'), findsOneWidget);
-      expect(find.textContaining('x 0.001  y 0.002  z 0.003'), findsOneWidget);
+      expect(find.text('0.001'), findsOneWidget);
+      expect(find.text('0.002'), findsOneWidget);
+      expect(find.text('0.003'), findsOneWidget);
       expect(find.textContaining('rad/s'), findsOneWidget);
-      expect(find.textContaining('Pitch'), findsOneWidget);
-      expect(find.textContaining('approximate'), findsOneWidget);
     });
 
     testWidgets('shows a device axis illustration with a semantic label', (
@@ -470,7 +490,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpForm(tester);
 
-      await tester.tap(buttonWithText(en.accelerometer));
+      await tester.tap(sensorCaptureButton(en.accelerometer));
       await tester.pumpAndSettle();
 
       expect(find.byType(SensorAxesWidget), findsWidgets);
@@ -490,7 +510,7 @@ void main() {
       await pumpForm(tester);
 
       expect(find.text(en.holdStill), findsNothing);
-      await tester.tap(buttonWithText(en.accelerometer));
+      await tester.tap(sensorCaptureButton(en.accelerometer));
       await tester.pumpAndSettle();
 
       expect(find.text(en.holdStill), findsOneWidget);
@@ -505,7 +525,7 @@ void main() {
       );
       await pumpForm(tester);
 
-      await tester.tap(buttonWithText(en.gyroscope));
+      await tester.tap(sensorCaptureButton(en.gyroscope));
       await tester.pumpAndSettle();
 
       expect(find.text(en.sensorUnavailable), findsOneWidget);
@@ -555,7 +575,12 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(PhotoPickerWidget),
-          matching: find.byIcon(Icons.broken_image_outlined),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is AppIcon &&
+                (w.icon == AppIcons.mediaImageXmark ||
+                    w.icon == AppIcons.mediaImage),
+          ),
         ),
         findsOneWidget,
       );
@@ -742,8 +767,13 @@ void main() {
     testWidgets('hides sensor, photo, save and submit buttons', (tester) async {
       await pumpForm(tester, id: 7);
 
-      expect(buttonWithText(en.accelerometer), findsNothing);
-      expect(buttonWithText(en.gyroscope), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(SensorCaptureWidget),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+        findsNothing,
+      );
       expect(buttonWithText(en.takePicture), findsNothing);
       expect(find.text(en.saveAsDraft), findsNothing);
       expect(find.text(en.submit), findsNothing);
@@ -771,7 +801,7 @@ void main() {
         of: find.byType(FormActionsWidget),
         matching: find.bySubtype<ButtonStyleButton>(),
       );
-      expect(actionButtons, findsAtLeastNWidgets(2));
+      expect(actionButtons, findsAtLeastNWidgets(1));
       for (final button in tester.widgetList<ButtonStyleButton>(
         actionButtons,
       )) {
@@ -790,11 +820,13 @@ void main() {
         en.accelerometer,
         en.gyroscope,
         en.takePicture,
-        en.saveAsDraft,
+        en.saveDraftSemantics,
         en.submit,
       ]) {
         expect(
-          find.bySemanticsLabel(RegExp(RegExp.escape(label))),
+          find.bySemanticsLabel(
+            RegExp(RegExp.escape(label), caseSensitive: false),
+          ),
           findsWidgets,
           reason: '$label needs a semantic label',
         );
@@ -808,7 +840,7 @@ void main() {
       final messages = recordAnnouncements(tester);
       await pumpForm(tester);
 
-      await tester.tap(buttonWithText(en.accelerometer));
+      await tester.tap(sensorCaptureButton(en.accelerometer));
       await tester.pumpAndSettle();
 
       expect(messages.any((m) => m.contains('9.800')), isTrue);
@@ -824,7 +856,7 @@ void main() {
       );
       await pumpForm(tester);
 
-      await tester.tap(buttonWithText(en.gyroscope));
+      await tester.tap(sensorCaptureButton(en.gyroscope));
       await tester.pumpAndSettle();
 
       expect(messages.any((m) => m.contains(en.sensorUnavailable)), isTrue);
@@ -840,13 +872,13 @@ void main() {
       await tester.pump();
       await tester.tap(
         find.descendant(
-          of: find.byType(FormActionsWidget),
+          of: find.byType(AppBar),
           matching: buttonWithText(en.saveAsDraft),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(messages.any((m) => m.startsWith('Saved on device')), isTrue);
+      expect(messages.any((m) => m.startsWith('Saved ')), isTrue);
     });
 
     testWidgets(

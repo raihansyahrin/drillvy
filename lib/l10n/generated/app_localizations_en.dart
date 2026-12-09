@@ -86,7 +86,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String savedOnDevice(String time) {
-    return 'Saved on device $time';
+    return 'Saved $time';
   }
 
   @override
@@ -125,13 +125,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAnyway => 'Save anyway';
 
   @override
-  String get discardTitle => 'Discard changes?';
+  String get discardTitle => 'Save changes?';
 
   @override
   String get discard => 'Discard';
 
   @override
-  String get keepEditing => 'Keep editing';
+  String get keepEditing => 'Continue editing';
 
   @override
   String get settings => 'Settings';
@@ -211,4 +211,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noErrorLogs => 'No errors recorded';
+
+  @override
+  String get activitiesTitle => 'Activities';
+
+  @override
+  String get badgeDraft => 'DRAFT';
+
+  @override
+  String get badgeSubmitted => 'SUBMITTED';
+
+  @override
+  String fieldsCompleteCount(int count) {
+    return '$count/6 done';
+  }
+
+  @override
+  String get captureData => 'Capture';
+
+  @override
+  String get photoLabel => 'Photo';
+
+  @override
+  String get replacePhoto => 'Replace';
+
+  @override
+  String get removePhoto => 'Remove';
+
+  @override
+  String get sensorUnitMps2 => 'meters per second squared';
+
+  @override
+  String get sensorUnitRadPerSec => 'radians per second';
+
+  @override
+  String sensorCardSemantics(
+    String title,
+    String x,
+    String y,
+    String z,
+    String unit,
+  ) {
+    return '$title X $x, Y $y, Z $z $unit';
+  }
+
+  @override
+  String get infoButtonLabel => 'Info';
+
+  @override
+  String get offlineInfoTitle => 'Saved on device';
+
+  @override
+  String get offlineInfoBody =>
+      'Drafts are saved on this device and can still be edited. Submitted records are also saved on this device and are read-only. There is no server sync yet.';
+
+  @override
+  String get understood => 'Got it';
+
+  @override
+  String get pickDateTitle => 'Select date';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get selectAction => 'Select';
+
+  @override
+  String datePickerDaySelected(String date) {
+    return '$date, selected';
+  }
+
+  @override
+  String get statusHint => 'Select status';
+
+  @override
+  String get holeIdHint => 'e.g. BH-07';
+
+  @override
+  String get dateHint => 'Select date';
+
+  @override
+  String fillRemainingToSubmit(int count) {
+    return 'Fill $count more to submit';
+  }
+
+  @override
+  String get draftSavedSnackbar => 'Draft saved to Offline';
+
+  @override
+  String get submittedSnackbar => 'Submitted. View in Online';
+
+  @override
+  String get saveDraftSemantics => 'Save as Draft, you can finish it later';
+
+  @override
+  String get submitSemantics => 'Submit, record becomes read-only';
+
+  @override
+  String get unsavedChangesBody => 'Unsaved data will be lost if you leave.';
+
+  @override
+  String get unsavedNeedHoleIdBody => 'Enter a Hole ID first to save a draft.';
+
+  @override
+  String get saveAsDraftAction => 'Save as draft';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get removePhotoLabel => 'Remove photo';
+
+  @override
+  String get photoRemovedSnackbar => 'Photo removed';
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String deleteDraftConfirmTitle(String holeId) {
+    return 'Delete draft $holeId?';
+  }
+
+  @override
+  String get deleteDraftConfirmBody =>
+      'This draft will be removed from this device.';
+
+  @override
+  String get deletePhotoConfirmTitle => 'Remove photo?';
+
+  @override
+  String get deletePhotoConfirmBody =>
+      'This photo will be removed from the draft.';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String useSuggestion(String holeId) {
+    return 'Use $holeId';
+  }
 }

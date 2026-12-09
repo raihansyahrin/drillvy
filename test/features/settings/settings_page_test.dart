@@ -8,6 +8,8 @@ import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/settings/ui/widgets/language_selector_widget.dart';
+import 'package:drillvy/features/settings/ui/widgets/theme_selector_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -132,9 +134,23 @@ void main() {
     await pumpApp(tester);
     await goTo(tester, '/settings');
 
-    await tester.tap(find.text('Dark'));
+    await tester.tap(find.byType(ThemeSelectorWidget));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bahasa Indonesia'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Dark'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(LanguageSelectorWidget));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Bahasa Indonesia'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(Scaffold).first);

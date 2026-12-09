@@ -39,6 +39,22 @@ class DrillingRepository {
       .watch()
       .asyncMap(_withReadings);
 
+  Future<String?> latestHoleId() async {
+    try {
+      final rows = await _db
+          .customSelect(
+            'SELECT hole_id FROM drilling_activities '
+            'ORDER BY created_at DESC, id DESC LIMIT 1',
+          )
+          .get();
+      if (rows.isEmpty) return null;
+      final value = rows.single.read<String>('hole_id').trim();
+      return value.isEmpty ? null : value;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<DataState<DrillingActivityModel>> getById(int id) async {
     try {
       final rows = await _db
@@ -77,7 +93,9 @@ class DrillingRepository {
       if (openingError != null) {
         return DataFailed(AppFailure(FailureCode.database, openingError));
       }
-      return await _db.transaction(() => _saveInTransaction(draft, submit: submit));
+      return await _db.transaction(
+        () => _saveInTransaction(draft, submit: submit),
+      );
     } catch (error) {
       return DataFailed(AppFailure(FailureCode.database, error));
     }
@@ -106,7 +124,9 @@ class DrillingRepository {
           Variable<String>(date),
           Variable<String>(draft.workStatus?.dbValue),
           Variable.withString(
-            submit ? RecordStatus.submitted.dbValue : RecordStatus.draft.dbValue,
+            submit
+                ? RecordStatus.submitted.dbValue
+                : RecordStatus.draft.dbValue,
           ),
           Variable<String>(draft.photoPath),
           Variable.withInt(now),
@@ -128,7 +148,9 @@ class DrillingRepository {
           Variable<String>(draft.photoPath),
           Variable.withInt(now),
           Variable.withString(
-            submit ? RecordStatus.submitted.dbValue : RecordStatus.draft.dbValue,
+            submit
+                ? RecordStatus.submitted.dbValue
+                : RecordStatus.draft.dbValue,
           ),
           Variable<int>(submit ? now : null),
           Variable.withInt(id),
@@ -140,7 +162,11 @@ class DrillingRepository {
       }
       savedId = id;
     }
-    await _upsertReading(savedId, SensorType.accelerometer, draft.accelerometer);
+    await _upsertReading(
+      savedId,
+      SensorType.accelerometer,
+      draft.accelerometer,
+    );
     await _upsertReading(savedId, SensorType.gyroscope, draft.gyroscope);
     return DataSuccess(savedId);
   }

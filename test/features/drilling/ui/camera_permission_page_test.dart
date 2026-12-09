@@ -2,6 +2,7 @@ import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/camera_permission_page.dart';
@@ -120,7 +121,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(CameraPermissionPage),
-            matching: find.byType(Icon),
+            matching: find.byType(AppIcon),
           ),
           findsWidgets,
         );

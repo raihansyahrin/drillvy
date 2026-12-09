@@ -6,8 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/app_nav_bar.dart';
-import '../../../../core/constants/app_limits.dart';
 import '../../../../core/layout/window_size_helper.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/data/sample_data_seeder.dart';
 import '../../data/models/drilling_activity_model.dart';
@@ -15,35 +16,67 @@ import '../cubit/activity_list_cubit.dart';
 import '../cubit/activity_list_state.dart';
 import 'activity_card_widget.dart';
 import 'empty_state_widget.dart';
-import 'offline_notice_widget.dart';
 
-class ActivityListWidget extends StatelessWidget {
+class ActivityListWidget extends StatefulWidget {
   const ActivityListWidget({required this.status, super.key});
 
   final RecordStatus status;
+
+  @override
+  State<ActivityListWidget> createState() => _ActivityListWidgetState();
+}
+
+class _ActivityListWidgetState extends State<ActivityListWidget> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   Future<void> _onDelete(
     BuildContext context,
     DrillingActivityModel item,
   ) async {
-    final cubit = context.read<ActivityListCubit>();
     final l10n = AppLocalizations.of(context);
+    final confirmed = await showAppDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AppDialog(
+        title: l10n.deleteDraftConfirmTitle(item.holeId),
+        message: l10n.deleteDraftConfirmBody,
+        actions: [
+          AppButton(
+            label: l10n.deleteAction,
+            variant: AppButtonVariant.destructive,
+            fullWidth: true,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+          AppButton(
+            label: l10n.cancelAction,
+            variant: AppButtonVariant.text,
+            fullWidth: true,
+            autofocus: true,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final cubit = context.read<ActivityListCubit>();
     final messenger = ScaffoldMessenger.of(context);
+    final tokens = context.tokens;
     final view = View.of(context);
     final direction = Directionality.of(context);
     await cubit.delete(item);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          duration: AppLimits.undoDuration,
-          content: Text(l10n.deleted),
-          action: SnackBarAction(
-            label: l10n.undo,
-            onPressed: () => unawaited(cubit.undoDelete()),
-          ),
-        ),
-      );
+    AppSnackbar.showWithMessenger(
+      messenger,
+      tokens: tokens,
+      message: l10n.deleted,
+      actionLabel: l10n.undo,
+      onAction: () => unawaited(cubit.undoDelete()),
+    );
     unawaited(
       SemanticsService.sendAnnouncement(
         view,
@@ -70,64 +103,90 @@ class ActivityListWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final inNestedScroll =
+        context.findAncestorWidgetOfExactType<NestedScrollView>() != null;
+
     return BlocBuilder<ActivityListCubit, ActivityListState>(
       builder: (context, state) => switch (state.status) {
         ActivityListStatus.initial || ActivityListStatus.loading =>
-          const Center(child: CircularProgressIndicator()),
+          AppSkeletonList(bottomPadding: AppNavBar.bottomClearance(context)),
         ActivityListStatus.empty => EmptyStateWidget(
-          message: status == RecordStatus.draft
+          message: widget.status == RecordStatus.draft
               ? l10n.emptyOffline
               : l10n.emptyOnline,
-          actionLabel: status == RecordStatus.draft ? l10n.loadSamples : null,
-          onAction: status == RecordStatus.draft
+          actionLabel: widget.status == RecordStatus.draft
+              ? l10n.loadSamples
+              : null,
+          onAction: widget.status == RecordStatus.draft
               ? () => unawaited(_onLoadSamples(context))
               : null,
         ),
         ActivityListStatus.error => EmptyStateWidget(
-          icon: Icons.error_outline,
+          icon: AppIcons.warningCircle,
           message: l10n.errorGeneric,
           actionLabel: l10n.retry,
           onAction: () => context.read<ActivityListCubit>().start(),
         ),
-        ActivityListStatus.loaded => Column(
-          children: [
-            if (status == RecordStatus.draft)
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: OfflineNoticeWidget(),
-              ),
-            Expanded(
-              child: ListView.builder(
+        ActivityListStatus.loaded => Scrollbar(
+          controller: _scrollController,
+          thumbVisibility: true,
+          thickness: 4,
+          radius: const Radius.circular(2),
+          child: CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              if (inNestedScroll)
+                SliverOverlapInjector(
+                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                    context,
+                  ),
+                ),
+              SliverPadding(
                 padding: EdgeInsets.only(
+                  top: AppTokens.space12,
                   bottom: AppNavBar.bottomClearance(context),
                 ),
-                itemCount: state.items.length,
-                prototypeItem: ActivityCardWidget(
-                  activity: state.items.first, onTap: () {},
-                  onDelete: status == RecordStatus.draft ? () {} : null,
-                ),
-                itemBuilder: (context, index) {
-                  final item = state.items[index];
-                  return ActivityCardWidget(
-                    activity: item,
-                    onTap: () {
-                      final route = '/activity/${item.id}';
-                      if (context.windowSize == WindowSize.expanded) {
-                        context.go(route);
-                      } else {
-                        unawaited(context.push(route));
-                      }
-                    },
-                    onDelete: status == RecordStatus.draft
-                        ? () => unawaited(_onDelete(context, item))
-                        : null,
-                  );
-                },
+                sliver: state.items.length >= 200
+                    ? SliverPrototypeExtentList.builder(
+                        prototypeItem: ActivityCardWidget(
+                          activity: state.items.first,
+                          onTap: () {},
+                          onDelete: widget.status == RecordStatus.draft
+                              ? () {}
+                              : null,
+                        ),
+                        itemCount: state.items.length,
+                        itemBuilder: (context, index) =>
+                            _buildCard(context, state.items[index]),
+                      )
+                    : SliverList.builder(
+                        itemCount: state.items.length,
+                        itemBuilder: (context, index) =>
+                            _buildCard(context, state.items[index]),
+                      ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       },
+    );
+  }
+
+  Widget _buildCard(BuildContext context, DrillingActivityModel item) {
+    return ActivityCardWidget(
+      key: ValueKey(item.id),
+      activity: item,
+      onTap: () {
+        final route = '/activity/${item.id}';
+        if (context.windowSize == WindowSize.expanded) {
+          context.go(route);
+        } else {
+          unawaited(context.push(route));
+        }
+      },
+      onDelete: widget.status == RecordStatus.draft
+          ? () => unawaited(_onDelete(context, item))
+          : null,
     );
   }
 }

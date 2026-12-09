@@ -1,33 +1,63 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
 class OfflineNoticeWidget extends StatelessWidget {
   const OfflineNoticeWidget({super.key});
 
+  Future<void> _showInfoSheet(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    return showAppSheet<void>(
+      context: context,
+      builder: (sheetContext) => AppBottomSheet(
+        title: l10n.offlineInfoTitle,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.offlineInfoBody,
+              style: TextStyle(
+                fontSize: 15,
+                height: 1.45,
+                color: tokens.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppTokens.space20),
+            AppButton(
+              label: l10n.understood,
+              fullWidth: true,
+              onPressed: () => Navigator.of(sheetContext).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.offlineChipBg,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Icon(Icons.offline_pin_outlined, color: tokens.offlineChipFg),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                l10n.offlineNotice,
-                style: TextStyle(color: tokens.offlineChipFg),
-              ),
+    return Semantics(
+      label: l10n.infoButtonLabel,
+      button: true,
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: () => _showInfoSheet(context),
+        radius: 28,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+          child: Center(
+            child: AppIcon(
+              AppIcons.infoCircle,
+              size: AppTokens.icon20,
+              color: tokens.offlineChipFg,
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../widgets/list_detail_widget.dart';
 import 'home_page.dart';
@@ -20,16 +21,16 @@ class ActivityWorkspacePage extends StatelessWidget {
       emptyDetail: Scaffold(
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppTokens.space24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.assignment_outlined,
+                AppIcon(
+                  AppIcons.pasteClipboard,
                   size: 48,
                   color: tokens.textSecondary,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppTokens.space16),
                 Text(
                   l10n.coachFab,
                   textAlign: TextAlign.center,

@@ -29,7 +29,22 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
   final ImageService _images;
   final DateTime Function() _clock;
   Timer? _autosaveTimer;
+  bool _autosaving = false;
   final Set<String> _pendingPhotoDeletions = {};
+
+  static String? suggestNextHoleId(String? latest) {
+    if (latest == null) return null;
+    final trimmed = latest.trim();
+    if (trimmed.isEmpty) return null;
+    final match = RegExp(r'^(.*?)(\d+)$').firstMatch(trimmed);
+    if (match == null) return null;
+    final prefix = match.group(1)!;
+    final digits = match.group(2)!;
+    final nextValue = int.tryParse(digits);
+    if (nextValue == null) return null;
+    final nextText = (nextValue + 1).toString().padLeft(digits.length, '0');
+    return '$prefix$nextText';
+  }
 
   Future<void> load(int? id) async {
     _autosaveTimer?.cancel();
@@ -44,6 +59,17 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
           ),
         ),
       );
+      String? latest;
+      try {
+        latest = await _repo.latestHoleId();
+      } catch (_) {
+        latest = null;
+      }
+      if (isClosed || state.draft.id != null) return;
+      final suggestion = suggestNextHoleId(latest);
+      if (suggestion != null) {
+        emit(state.copyWith(suggestedHoleId: () => suggestion));
+      }
       return;
     }
 
@@ -190,6 +216,27 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
     _attachPhoto(path);
   }
 
+  Future<void> removePhoto() async {
+    if (state.readOnly || state.pickingPhoto) return;
+    final previous = state.draft.photoPath;
+    if (previous == null || previous.isEmpty) return;
+    _pendingPhotoDeletions.remove(previous);
+
+    emit(
+      state.copyWith(
+        draft: state.draft.copyWith(photoPath: () => null),
+        invalid: {...state.invalid}..remove(ActivityField.photo),
+        outcome: FormOutcome.none,
+        failure: () => null,
+        isDirty: true,
+      ),
+    );
+    await _images.delete(previous);
+    if (!isClosed) {
+      _scheduleAutosave();
+    }
+  }
+
   void _attachPhoto(String path) {
     final previous = state.draft.photoPath;
     if (previous != null && previous != path) {
@@ -227,48 +274,49 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
   }
 
   Future<void> _persistAutosave() async {
-    if (isClosed || state.readOnly || state.isSaving) return;
+    if (isClosed || state.readOnly || state.isSaving || _autosaving) return;
     if (ActivityValidatorHelper.forDraft(state.draft).isNotEmpty) return;
 
-    emit(state.copyWith(isSaving: true, failure: () => null));
-
-    DrillingActivityModel? notice;
-    final date = state.draft.activityDate;
-    if (date != null) {
-      notice = await _repo.findDuplicate(
-        holeId: state.draft.holeId,
-        activityDate: date,
-        excludeId: state.draft.id,
-      );
-      if (isClosed) return;
-    }
-
-    final result = await _repo.saveDraft(state.draft);
-    if (isClosed) return;
-
-    switch (result) {
-      case DataSuccess(:final data):
-        await _deleteReplacedPhotos(keepPath: state.draft.photoPath);
+    _autosaving = true;
+    try {
+      DrillingActivityModel? notice;
+      final date = state.draft.activityDate;
+      if (date != null) {
+        notice = await _repo.findDuplicate(
+          holeId: state.draft.holeId,
+          activityDate: date,
+          excludeId: state.draft.id,
+        );
         if (isClosed) return;
-        emit(
-          state.copyWith(
-            isSaving: false,
-            draft: state.draft.copyWith(id: () => data),
-            lastSavedAt: () => _clock(),
-            duplicateNotice: () => notice,
-            isDirty: false,
-            failure: () => null,
-          ),
-        );
-      case DataFailed(:final failure):
-        addError(failure, StackTrace.current);
-        emit(
-          state.copyWith(
-            isSaving: false,
-            duplicateNotice: () => notice,
-            failure: () => failure,
-          ),
-        );
+      }
+
+      final result = await _repo.saveDraft(state.draft);
+      if (isClosed) return;
+
+      switch (result) {
+        case DataSuccess(:final data):
+          await _deleteReplacedPhotos(keepPath: state.draft.photoPath);
+          if (isClosed) return;
+          emit(
+            state.copyWith(
+              draft: state.draft.copyWith(id: () => data),
+              lastSavedAt: () => _clock(),
+              duplicateNotice: () => notice,
+              isDirty: false,
+              failure: () => null,
+            ),
+          );
+        case DataFailed(:final failure):
+          addError(failure, StackTrace.current);
+          emit(
+            state.copyWith(
+              duplicateNotice: () => notice,
+              failure: () => failure,
+            ),
+          );
+      }
+    } finally {
+      _autosaving = false;
     }
   }
 

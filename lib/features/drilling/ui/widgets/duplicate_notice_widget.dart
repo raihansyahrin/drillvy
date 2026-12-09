@@ -1,4 +1,5 @@
 import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -24,22 +25,23 @@ class DuplicateNoticeWidget extends StatelessWidget {
 
     return Semantics(
       liveRegion: true,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: tokens.surfaceRaised,
-          border: Border.all(color: tokens.warning),
-          borderRadius: BorderRadius.circular(8),
-        ),
+      child: AppCard(
+        padding: const EdgeInsets.all(AppTokens.space12),
+        borderRadius: 16,
+        borderColor: tokens.warning,
+        showShadow: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, color: tokens.warning),
-                const SizedBox(width: 8),
+                AppIcon(
+                  AppIcons.infoCircle,
+                  size: AppTokens.icon20,
+                  color: tokens.warning,
+                ),
+                const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: Text(
                     l10n.duplicateBody(duplicate.holeId, dateText),
@@ -48,10 +50,11 @@ class DuplicateNoticeWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            TextButton(
+            const SizedBox(height: AppTokens.space8),
+            AppButton(
+              label: l10n.openExisting,
+              variant: AppButtonVariant.text,
               onPressed: onOpenExisting,
-              child: Text(l10n.openExisting),
             ),
           ],
         ),

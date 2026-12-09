@@ -182,7 +182,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(FormActionsWidget),
+        of: find.byType(AppBar),
         matching: find.text(en.saveAsDraft),
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/ui/widgets/date_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
@@ -28,7 +29,12 @@ void main() {
 
     await tester.tap(find.byType(DateFieldWidget));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(FilledButton),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(picked, today);
@@ -43,7 +49,14 @@ void main() {
 
     await tester.tap(find.byType(DateFieldWidget));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(TextButton),
+          )
+          .last,
+    );
     await tester.pumpAndSettle();
 
     expect(picked, isNull);
@@ -90,6 +103,14 @@ void main() {
       await tester.pump();
     }
 
-    expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is AppIcon &&
+            (w.icon == AppIcons.mediaImageXmark ||
+                w.icon == AppIcons.mediaImage),
+      ),
+      findsOneWidget,
+    );
   });
 }

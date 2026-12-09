@@ -1,5 +1,6 @@
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -45,7 +46,13 @@ class DrillingApp extends StatelessWidget {
           return const Locale('en');
         },
         routerConfig: router,
-        builder: (context, child) => EnvBannerWidget(env: env, child: child!),
+        builder: (context, child) {
+          final brightness = Theme.of(context).brightness;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppTheme.overlayStyleFor(brightness),
+            child: EnvBannerWidget(env: env, child: child!),
+          );
+        },
       ),
     );
   }

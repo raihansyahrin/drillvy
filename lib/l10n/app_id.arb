@@ -11,10 +11,10 @@
   "statusNotComplete": "Belum Selesai",
   "accelerometer": "Akselerometer",
   "gyroscope": "Giroskop",
-  "takePicture": "Ambil Foto",
+  "takePicture": "Ambil foto",
   "camera": "Kamera",
   "gallery": "Galeri",
-  "saveAsDraft": "Simpan Draf",
+  "saveAsDraft": "Simpan draf",
   "submit": "Kirim",
   "xyz": "x {x}  y {y}  z {z} {unit}",
   "@xyz": {
@@ -37,7 +37,7 @@
   "photoTooLarge": "Ukuran foto gagal dikecilkan di bawah 100 KB. Coba foto lain.",
   "photoPermissionDenied": "Izinkan akses kamera atau foto di Pengaturan.",
   "required": "Wajib diisi",
-  "savedOnDevice": "Tersimpan di perangkat {time}",
+  "savedOnDevice": "Tersimpan {time}",
   "@savedOnDevice": {
     "placeholders": {
       "time": { "type": "String" }
@@ -60,9 +60,9 @@
   },
   "openExisting": "Buka yang ada",
   "saveAnyway": "Tetap simpan",
-  "discardTitle": "Buang perubahan?",
+  "discardTitle": "Simpan perubahan?",
   "discard": "Buang",
-  "keepEditing": "Lanjut mengedit",
+  "keepEditing": "Lanjut mengisi",
   "settings": "Pengaturan",
   "navHome": "Beranda",
   "language": "Bahasa",
@@ -86,5 +86,82 @@
   "errorGeneric": "Terjadi kesalahan. Coba lagi.",
   "retry": "Coba lagi",
   "errorLogs": "Catatan kesalahan",
-  "noErrorLogs": "Belum ada kesalahan"
+  "noErrorLogs": "Belum ada kesalahan",
+  "activitiesTitle": "Aktivitas",
+  "badgeDraft": "DRAF",
+  "badgeSubmitted": "TERKIRIM",
+  "fieldsCompleteCount": "{count}/6 lengkap",
+  "@fieldsCompleteCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "captureData": "Ambil data",
+  "photoLabel": "Foto",
+  "replacePhoto": "Ganti",
+  "removePhoto": "Hapus",
+  "sensorUnitMps2": "meter per detik kuadrat",
+  "sensorUnitRadPerSec": "radian per detik",
+  "sensorCardSemantics": "{title} X {x}, Y {y}, Z {z} {unit}",
+  "@sensorCardSemantics": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "x": { "type": "String" },
+      "y": { "type": "String" },
+      "z": { "type": "String" },
+      "unit": { "type": "String" }
+    }
+  },
+  "infoButtonLabel": "Info",
+  "offlineInfoTitle": "Disimpan di perangkat",
+  "offlineInfoBody": "Draf disimpan di perangkat ini dan masih bisa diubah. Catatan terkirim juga disimpan di perangkat dan hanya bisa dibaca. Belum ada sinkronisasi ke server.",
+  "understood": "Mengerti",
+  "pickDateTitle": "Pilih tanggal",
+  "previousMonth": "Bulan sebelumnya",
+  "nextMonth": "Bulan berikutnya",
+  "cancelAction": "Batal",
+  "selectAction": "Pilih",
+  "datePickerDaySelected": "{date}, terpilih",
+  "@datePickerDaySelected": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "statusHint": "Pilih status",
+  "holeIdHint": "mis. BH-07",
+  "dateHint": "Pilih tanggal",
+  "fillRemainingToSubmit": "Lengkapi {count} data lagi untuk mengirim",
+  "@fillRemainingToSubmit": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "draftSavedSnackbar": "Draf tersimpan di Offline",
+  "submittedSnackbar": "Terkirim. Lihat di Online",
+  "saveDraftSemantics": "Simpan draf, bisa dilengkapi nanti",
+  "submitSemantics": "Kirim, catatan jadi baca-saja",
+  "unsavedChangesBody": "Data yang belum disimpan akan hilang kalau kamu keluar.",
+  "unsavedNeedHoleIdBody": "Isi Hole ID dulu untuk menyimpan draf",
+  "saveAsDraftAction": "Simpan sebagai draf",
+  "loading": "Memuat",
+  "changePhoto": "Ganti foto",
+  "removePhotoLabel": "Hapus foto",
+  "photoRemovedSnackbar": "Foto dihapus",
+  "closeAction": "Tutup",
+  "deleteDraftConfirmTitle": "Hapus draf {holeId}?",
+  "@deleteDraftConfirmTitle": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  },
+  "deleteDraftConfirmBody": "Draf ini akan dihapus dari perangkat.",
+  "deletePhotoConfirmTitle": "Hapus foto?",
+  "deletePhotoConfirmBody": "Foto ini akan dihapus dari draf.",
+  "deleteAction": "Hapus",
+  "useSuggestion": "Gunakan {holeId}",
+  "@useSuggestion": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  }
 }

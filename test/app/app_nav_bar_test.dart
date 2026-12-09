@@ -2,6 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:drillvy/app/app_nav_bar.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,7 +69,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AppNavBar),
-        matching: find.byType(Icon),
+        matching: find.byType(AppIcon),
       ),
       findsNWidgets(2),
     );
@@ -157,16 +158,16 @@ void main() {
       current: AppNavDestination.home,
       theme: AppTheme.light(),
     );
-    final homeSelectedIcon = tester.widget<Icon>(
+    final homeSelectedIcon = tester.widget<AppIcon>(
       find.descendant(
         of: find.byKey(const Key('nav-home')),
-        matching: find.byType(Icon),
+        matching: find.byType(AppIcon),
       ),
     );
-    final settingsUnselectedIcon = tester.widget<Icon>(
+    final settingsUnselectedIcon = tester.widget<AppIcon>(
       find.descendant(
         of: find.byKey(const Key('nav-settings')),
-        matching: find.byType(Icon),
+        matching: find.byType(AppIcon),
       ),
     );
 
@@ -175,29 +176,30 @@ void main() {
       current: AppNavDestination.settings,
       theme: AppTheme.dark(),
     );
-    final homeUnselectedIcon = tester.widget<Icon>(
+    final homeUnselectedIcon = tester.widget<AppIcon>(
       find.descendant(
         of: find.byKey(const Key('nav-home')),
-        matching: find.byType(Icon),
+        matching: find.byType(AppIcon),
       ),
     );
-    final settingsSelectedIcon = tester.widget<Icon>(
+    final settingsSelectedIcon = tester.widget<AppIcon>(
       find.descendant(
         of: find.byKey(const Key('nav-settings')),
-        matching: find.byType(Icon),
+        matching: find.byType(AppIcon),
       ),
     );
 
-    expect(
-      homeSelectedIcon.icon,
-      anyOf(Icons.home_rounded, Icons.home),
-    );
-    expect(homeUnselectedIcon.icon, Icons.home_outlined);
-    expect(homeSelectedIcon.icon, isNot(homeUnselectedIcon.icon));
+    expect(homeSelectedIcon.icon, AppIcons.home);
+    expect(homeSelectedIcon.selected, isTrue);
+    expect(homeUnselectedIcon.icon, AppIcons.home);
+    expect(homeUnselectedIcon.selected, isFalse);
+    expect(homeSelectedIcon.size, greaterThan(homeUnselectedIcon.size));
 
-    expect(settingsSelectedIcon.icon, Icons.settings);
-    expect(settingsUnselectedIcon.icon, Icons.settings_outlined);
-    expect(settingsSelectedIcon.icon, isNot(settingsUnselectedIcon.icon));
+    expect(settingsSelectedIcon.icon, AppIcons.settings);
+    expect(settingsSelectedIcon.selected, isTrue);
+    expect(settingsUnselectedIcon.icon, AppIcons.settings);
+    expect(settingsUnselectedIcon.selected, isFalse);
+    expect(settingsSelectedIcon.size, greaterThan(settingsUnselectedIcon.size));
     expect(tester.takeException(), isNull);
     handle.dispose();
   });

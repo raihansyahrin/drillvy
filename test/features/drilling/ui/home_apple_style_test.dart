@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
@@ -174,8 +175,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(tabBar.indicator, isA<BoxDecoration>());
-    expect(tabBar.indicator, isNot(isA<UnderlineTabIndicator>()));
+    expect(tabBar.indicator, isA<UnderlineTabIndicator>());
     expect(
       tabBar.dividerHeight == 0 || tabBar.dividerColor == Colors.transparent,
       isTrue,
@@ -193,13 +193,11 @@ void main() {
 
       final appBar = find.byType(AppBar);
       expect(
-        find.descendant(of: appBar, matching: find.byIcon(Icons.settings)),
-        findsNothing,
-      );
-      expect(
         find.descendant(
           of: appBar,
-          matching: find.byIcon(Icons.settings_outlined),
+          matching: find.byWidgetPredicate(
+            (w) => w is AppIcon && w.icon == AppIcons.settings,
+          ),
         ),
         findsNothing,
       );

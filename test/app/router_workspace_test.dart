@@ -9,6 +9,7 @@ import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_workspace_cubit.dart';
@@ -123,7 +124,11 @@ void main() {
   ) async {
     await pumpTablet(tester);
 
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is AppIcon && w.icon == AppIcons.settings,
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsPage), findsOneWidget);

@@ -34,6 +34,7 @@ class ActivityFormState extends Equatable {
     this.duplicateNotice,
     this.outcome = FormOutcome.none,
     this.isDirty = false,
+    this.suggestedHoleId,
   });
 
   final ActivityFormStatus status;
@@ -49,6 +50,7 @@ class ActivityFormState extends Equatable {
   final DrillingActivityModel? duplicateNotice;
   final FormOutcome outcome;
   final bool isDirty;
+  final String? suggestedHoleId;
 
   ActivityFormState copyWith({
     ActivityFormStatus? status,
@@ -64,6 +66,7 @@ class ActivityFormState extends Equatable {
     ValueGetter<DrillingActivityModel?>? duplicateNotice,
     FormOutcome? outcome,
     bool? isDirty,
+    ValueGetter<String?>? suggestedHoleId,
   }) => ActivityFormState(
     status: status ?? this.status,
     draft: draft ?? this.draft,
@@ -80,6 +83,9 @@ class ActivityFormState extends Equatable {
         : duplicateNotice(),
     outcome: outcome ?? this.outcome,
     isDirty: isDirty ?? this.isDirty,
+    suggestedHoleId: suggestedHoleId == null
+        ? this.suggestedHoleId
+        : suggestedHoleId(),
   );
 
   @override
@@ -97,5 +103,6 @@ class ActivityFormState extends Equatable {
     duplicateNotice,
     outcome,
     isDirty,
+    suggestedHoleId,
   ];
 }

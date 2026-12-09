@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/models/drilling_activity_model.dart';
 import 'delete_draft_button_widget.dart';
@@ -17,11 +19,14 @@ class ActivityCardWidget extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onDelete;
 
-  String _formatDate(DateTime date) {
-    final y = date.year.toString().padLeft(4, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
+  static final Map<String, DateFormat> _dateFormats = {};
+
+  static String _formatDate(DateTime date, String localeName) {
+    final formatter = _dateFormats.putIfAbsent(
+      localeName,
+      () => DateFormat.yMMMd(localeName),
+    );
+    return formatter.format(date);
   }
 
   @override
@@ -30,63 +35,122 @@ class ActivityCardWidget extends StatelessWidget {
     final tokens = context.tokens;
     final workStatus = activity.workStatus;
     final isDraft = activity.recordStatus == RecordStatus.draft;
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      activity.holeId,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    if (activity.activityDate != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        _formatDate(activity.activityDate!),
-                        style: TextStyle(color: tokens.textSecondary),
-                      ),
-                    ],
-                    if (workStatus != null) ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            workStatus == WorkStatus.complete
-                                ? Icons.check_circle_outline
-                                : Icons.pending_outlined,
-                            size: 18,
-                            color: workStatus == WorkStatus.complete
-                                ? tokens.submittedAccent
-                                : tokens.draftAccent,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              workStatus == WorkStatus.complete
-                                  ? l10n.statusComplete
-                                  : l10n.statusNotComplete,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
+    final statusColor = isDraft ? tokens.draftAccent : tokens.submittedAccent;
+    final statusLabel = isDraft ? l10n.badgeDraft : l10n.badgeSubmitted;
+    final hasDelete = isDraft && onDelete != null;
+
+    final metadataWidgets = <Widget>[
+      if (activity.activityDate != null)
+        Text(
+          _formatDate(activity.activityDate!, l10n.localeName),
+          style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+        ),
+      if (workStatus != null)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppIcon(
+              workStatus == WorkStatus.complete
+                  ? AppIcons.check
+                  : AppIcons.moreHorizCircle,
+              size: AppTokens.icon16,
+              color: tokens.textSecondary,
+            ),
+            const SizedBox(width: AppTokens.space4),
+            Flexible(
+              child: Text(
+                workStatus == WorkStatus.complete
+                    ? l10n.statusComplete
+                    : l10n.statusNotComplete,
+                style: TextStyle(fontSize: 14, color: tokens.textSecondary),
               ),
-              if (isDraft && onDelete != null)
-                DeleteDraftButtonWidget(onPressed: onDelete!),
+            ),
+          ],
+        ),
+    ];
+
+    final content = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(AppTokens.space20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      activity.holeId,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: tokens.textPrimary,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.space12),
+                  Text(
+                    statusLabel,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                      color: statusColor,
+                    ),
+                  ),
+                ],
+              ),
+              if (metadataWidgets.isNotEmpty || hasDelete) ...[
+                const SizedBox(height: AppTokens.space8),
+                Padding(
+                  padding: EdgeInsets.only(
+                    right: hasDelete ? 24 + AppTokens.space12 : 0,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: hasDelete ? 24 : 0),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: metadataWidgets.isEmpty
+                          ? const SizedBox.shrink()
+                          : Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: AppTokens.space12,
+                              runSpacing: AppTokens.space4,
+                              children: metadataWidgets,
+                            ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
+        if (hasDelete)
+          Positioned(
+            right: AppTokens.space4,
+            bottom: AppTokens.space4,
+            child: IconTheme.merge(
+              data: IconThemeData(color: tokens.textSecondary),
+              child: DeleteDraftButtonWidget(onPressed: onDelete!),
+            ),
+          ),
+      ],
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space20,
+        vertical: AppTokens.space4,
+      ),
+      child: AppCard(
+        onTap: onTap,
+        padding: EdgeInsets.zero,
+        child: content,
       ),
     );
   }

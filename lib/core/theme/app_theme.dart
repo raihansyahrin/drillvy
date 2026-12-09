@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app_tokens.dart';
 
 abstract final class AppTheme {
+  static const String fontFamily = 'PlusJakartaSans';
+
   static ThemeData light() => _build(AppTokens.light, Brightness.light);
   static ThemeData dark() => _build(AppTokens.dark, Brightness.dark);
+
+  static SystemUiOverlayStyle overlayStyleFor(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness:
+          isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   static ThemeData _build(AppTokens tokens, Brightness brightness) {
     final scheme =
@@ -28,6 +44,7 @@ abstract final class AppTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       colorScheme: scheme,
       scaffoldBackgroundColor: tokens.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -37,6 +54,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: overlayStyleFor(brightness),
       ),
       cardTheme: CardThemeData(
         color: tokens.surfaceRaised,
@@ -46,48 +64,81 @@ abstract final class AppTheme {
       ),
       textTheme: TextTheme(
         headlineLarge: TextStyle(
-          fontSize: 34,
+          fontFamily: fontFamily,
+          fontSize: 30,
           fontWeight: FontWeight.bold,
           color: tokens.textPrimary,
         ),
         headlineMedium: TextStyle(
-          fontSize: 28,
+          fontFamily: fontFamily,
+          fontSize: 26,
           fontWeight: FontWeight.bold,
           color: tokens.textPrimary,
         ),
         headlineSmall: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 22,
           fontWeight: FontWeight.bold,
           color: tokens.textPrimary,
         ),
         titleLarge: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 22,
           fontWeight: FontWeight.bold,
           color: tokens.textPrimary,
         ),
         titleMedium: TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
+          fontFamily: fontFamily,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
           color: tokens.textPrimary,
         ),
         titleSmall: TextStyle(
-          fontSize: 15,
+          fontFamily: fontFamily,
+          fontSize: 16,
           fontWeight: FontWeight.w600,
           color: tokens.textPrimary,
         ),
-        bodyLarge: TextStyle(fontSize: 17, color: tokens.textPrimary),
-        bodyMedium: TextStyle(fontSize: 17, color: tokens.textPrimary),
-        bodySmall: TextStyle(fontSize: 13, color: tokens.textSecondary),
-        labelLarge: TextStyle(
+        bodyLarge: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 17,
+          color: tokens.textPrimary,
+        ),
+        bodyMedium: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 17,
+          color: tokens.textPrimary,
+        ),
+        bodySmall: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 14,
+          color: tokens.textSecondary,
+        ),
+        labelLarge: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 16,
           fontWeight: FontWeight.w600,
           color: tokens.textPrimary,
         ),
-        labelMedium: TextStyle(fontSize: 13, color: tokens.textPrimary),
-        labelSmall: TextStyle(fontSize: 12, color: tokens.textSecondary),
+        labelMedium: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 14,
+          color: tokens.textPrimary,
+        ),
+        labelSmall: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: tokens.textSecondary,
+        ),
       ),
-      filledButtonTheme: const FilledButtonThemeData(
-        style: ButtonStyle(minimumSize: minimumSize, shape: capsuleShape),
+      filledButtonTheme: FilledButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: minimumSize,
+          shape: capsuleShape,
+          backgroundColor: WidgetStatePropertyAll(tokens.primary),
+          foregroundColor: WidgetStatePropertyAll(tokens.onPrimary),
+        ),
       ),
       elevatedButtonTheme: const ElevatedButtonThemeData(
         style: ButtonStyle(minimumSize: minimumSize, shape: capsuleShape),
@@ -109,6 +160,15 @@ abstract final class AppTheme {
         ),
       ),
       extensions: [tokens],
+      scrollbarTheme: ScrollbarThemeData(
+        thumbColor: WidgetStatePropertyAll(
+          tokens.textSecondary.withValues(alpha: 0.40),
+        ),
+        thickness: const WidgetStatePropertyAll(4),
+        radius: const Radius.circular(2),
+        crossAxisMargin: 4,
+        mainAxisMargin: 4,
+      ),
     );
   }
 }

@@ -43,8 +43,15 @@ void main() {
     // ignore: prefer_const_constructors
     await pump(tester, ThemeSelectorWidget());
 
-    await tester.tap(find.widgetWithText(FilledButton, 'System'));
-    await tester.pump();
+    await tester.tap(find.byType(ThemeSelectorWidget));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('System'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     verify(() => service.setThemeMode(ThemeMode.system)).called(1);
   });
@@ -54,11 +61,24 @@ void main() {
     // ignore: prefer_const_constructors
     await pump(tester, ThemeSelectorWidget());
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Dark'));
-    await tester.pump();
+    await tester.tap(find.byType(ThemeSelectorWidget));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Dark'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(cubit.state.themeMode, ThemeMode.dark);
-    expect(find.widgetWithText(FilledButton, 'Dark'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ThemeSelectorWidget),
+        matching: find.text('Dark'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tapping the chosen language saves it again', (tester) async {
@@ -66,8 +86,15 @@ void main() {
     // ignore: prefer_const_constructors
     await pump(tester, LanguageSelectorWidget());
 
-    await tester.tap(find.widgetWithText(FilledButton, 'System'));
-    await tester.pump();
+    await tester.tap(find.byType(LanguageSelectorWidget));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('System'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     verify(() => service.setLocale(null)).called(1);
   });
@@ -77,10 +104,23 @@ void main() {
     // ignore: prefer_const_constructors
     await pump(tester, LanguageSelectorWidget());
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'English'));
-    await tester.pump();
+    await tester.tap(find.byType(LanguageSelectorWidget));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('English'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(cubit.state.locale, const Locale('en'));
-    expect(find.widgetWithText(FilledButton, 'English'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(LanguageSelectorWidget),
+        matching: find.text('English'),
+      ),
+      findsOneWidget,
+    );
   });
 }

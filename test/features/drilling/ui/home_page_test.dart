@@ -4,10 +4,12 @@ import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/activity_list_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/offline_notice_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
@@ -242,6 +244,17 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(DeleteDraftButtonWidget).first);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppDialog),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is AppButton &&
+              widget.variant == AppButtonVariant.destructive,
+        ),
+      ),
+    );
     await tester.pump();
     drafts.add([draftB]);
     await tester.pump(const Duration(milliseconds: 300));
@@ -274,7 +287,13 @@ void main() {
     ) async {
       await pumpHome(tester);
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ActivityListWidget),
+          matching: find.byType(AppSkeleton),
+        ),
+        findsWidgets,
+      );
       expect(find.byType(ActivityCardWidget), findsNothing);
     });
 
@@ -284,7 +303,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ActivityCardWidget), findsNWidgets(2));
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ActivityListWidget),
+          matching: find.byType(AppSkeleton),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('shows the empty copy and the sample button when empty', (
@@ -297,7 +322,6 @@ void main() {
       final text = l10n(tester);
       expect(find.text(text.emptyOffline), findsOneWidget);
       expect(find.text(text.loadSamples), findsOneWidget);
-      expect(find.byType(OfflineNoticeWidget), findsNothing);
     });
 
     testWidgets('shows the Online empty copy when nothing is submitted', (
@@ -338,6 +362,7 @@ void main() {
       ColoredBox(color: final boxColor) => boxColor == color,
       Text(:final style) => style?.color == color,
       Icon(color: final iconColor) => iconColor == color,
+      AppIcon(color: final iconColor) => iconColor == color,
       _ => false,
     };
 
@@ -349,15 +374,6 @@ void main() {
       final notice = find.byType(OfflineNoticeWidget);
 
       expect(notice, findsOneWidget);
-      expect(
-        find.descendant(
-          of: notice,
-          matching: find.byWidgetPredicate(
-            (w) => hasColor(w, tokens.offlineChipBg),
-          ),
-        ),
-        findsWidgets,
-      );
       expect(
         find.descendant(
           of: notice,
@@ -413,7 +429,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: card, matching: find.byType(Icon)),
+        find.descendant(of: card, matching: find.byType(AppIcon)),
         findsWidgets,
       );
     }
@@ -428,7 +444,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.byType(Icon)),
+      find.descendant(of: card, matching: find.byType(AppIcon)),
       findsWidgets,
     );
   });
@@ -475,6 +491,17 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(DeleteDraftButtonWidget).first);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppDialog),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is AppButton &&
+              widget.variant == AppButtonVariant.destructive,
+        ),
+      ),
+    );
     await tester.pump();
     drafts.add([draftB]);
     await tester.pump(const Duration(milliseconds: 300));

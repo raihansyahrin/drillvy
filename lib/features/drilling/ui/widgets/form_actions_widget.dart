@@ -1,3 +1,5 @@
+import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -5,48 +7,45 @@ class FormActionsWidget extends StatelessWidget {
   const FormActionsWidget({
     super.key,
     required this.isSaving,
-    required this.onSaveDraft,
+    required this.remainingCount,
     required this.onSubmit,
   });
 
   final bool isSaving;
-  final VoidCallback onSaveDraft;
+  final int remainingCount;
   final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const minActionSize = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(double.infinity, 64)),
-    );
+    final tokens = context.tokens;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          label: l10n.saveAsDraft,
-          button: true,
-          child: OutlinedButton(
-            style: minActionSize,
-            onPressed: isSaving ? null : onSaveDraft,
-            child: Text(l10n.saveAsDraft),
+        if (remainingCount > 0) ...[
+          Text(
+            l10n.fillRemainingToSubmit(remainingCount),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: tokens.textSecondary,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Semantics(
+          const SizedBox(height: AppTokens.space8),
+        ],
+        AppButton(
           label: l10n.submit,
-          button: true,
-          child: FilledButton(
-            style: minActionSize,
-            onPressed: isSaving ? null : onSubmit,
-            child: isSaving
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.submit),
-          ),
+          variant: AppButtonVariant.primary,
+          fullWidth: true,
+          minHeight: 64,
+          fontSize: 15,
+          isLoading: isSaving,
+          visualDisabled: remainingCount > 0,
+          semanticsLabel: l10n.submitSemantics,
+          onPressed: onSubmit,
         ),
       ],
     );

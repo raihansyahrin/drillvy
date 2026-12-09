@@ -1,5 +1,6 @@
 import 'package:drillvy/core/constants/app_limits.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -10,6 +11,7 @@ class HoleIdFieldWidget extends StatelessWidget {
     required this.focusNode,
     required this.readOnly,
     required this.onChanged,
+    this.suggestedHoleId,
     this.errorText,
   });
 
@@ -17,24 +19,120 @@ class HoleIdFieldWidget extends StatelessWidget {
   final FocusNode focusNode;
   final bool readOnly;
   final ValueChanged<String> onChanged;
+  final String? suggestedHoleId;
   final String? errorText;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = Theme.of(context).extension<AppTokens>()!;
+    final tokens = context.tokens;
+    final underline = UnderlineInputBorder(
+      borderSide: BorderSide(color: tokens.primary, width: 2),
+    );
+    final errorUnderline = UnderlineInputBorder(
+      borderSide: BorderSide(color: tokens.danger, width: 2),
+    );
 
-    return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      readOnly: readOnly,
-      maxLength: AppLimits.maxHoleIdLength,
-      style: TextStyle(fontSize: 16, color: tokens.textPrimary),
-      decoration: InputDecoration(
-        labelText: l10n.fieldHoleId,
-        errorText: errorText,
+    return AppCard(
+      borderRadius: 28,
+      showShadow: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppSectionLabel(l10n.fieldHoleId),
+          const SizedBox(height: AppTokens.space8),
+          TextField(
+            controller: controller,
+            focusNode: focusNode,
+            readOnly: readOnly,
+            maxLength: AppLimits.maxHoleIdLength,
+            cursorColor: tokens.primary,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: tokens.textPrimary,
+              height: 1.2,
+            ),
+            decoration: InputDecoration(
+              filled: false,
+              hintText: suggestedHoleId ?? l10n.holeIdHint,
+              hintStyle: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: tokens.textSecondary.withValues(alpha: 0.45),
+              ),
+              errorText: errorText,
+              errorStyle: TextStyle(fontSize: 14, color: tokens.danger),
+              contentPadding: const EdgeInsets.only(bottom: AppTokens.space8),
+              border: underline,
+              enabledBorder: underline,
+              focusedBorder: underline,
+              errorBorder: errorUnderline,
+              focusedErrorBorder: errorUnderline,
+            ),
+            buildCounter: (
+              context, {
+              required currentLength,
+              required isFocused,
+              required maxLength,
+            }) {
+              if (maxLength == null || currentLength < maxLength - 10) {
+                return null;
+              }
+              return Text(
+                '$currentLength/$maxLength',
+                style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+              );
+            },
+            onTapOutside: (_) =>
+                FocusManager.instance.primaryFocus?.unfocus(),
+            onChanged: onChanged,
+          ),
+          if (!readOnly && suggestedHoleId != null)
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, _) {
+                if (value.text.trim().isNotEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppTokens.space8),
+                  child: Material(
+                    color: tokens.fieldFill,
+                    borderRadius: BorderRadius.circular(16),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        controller.value = TextEditingValue(
+                          text: suggestedHoleId!,
+                          selection: TextSelection.collapsed(
+                            offset: suggestedHoleId!.length,
+                          ),
+                        );
+                        onChanged(suggestedHoleId!);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppTokens.space12,
+                          vertical: AppTokens.space8,
+                        ),
+                        child: Text(
+                          l10n.useSuggestion(suggestedHoleId!),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: tokens.draftAccent,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+        ],
       ),
-      onChanged: onChanged,
     );
   }
 }
