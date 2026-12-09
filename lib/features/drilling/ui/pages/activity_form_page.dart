@@ -373,7 +373,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final showLeadingClose = context.windowSize != WindowSize.expanded;
+    final showLeadingClose = !context.useTwoPane;
     // R7-10: the bottom fade and scroll-down arrow sit above the keyboard.
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final scaffold = Scaffold(

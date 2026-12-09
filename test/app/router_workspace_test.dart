@@ -15,6 +15,7 @@ import 'package:drillvy/features/drilling/data/repositories/drilling_repository.
 import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_workspace_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
+import 'package:drillvy/features/drilling/ui/pages/activity_workspace_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/settings/ui/pages/settings_page.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
@@ -126,6 +127,30 @@ void main() {
 
       expect(find.byType(ActivityFormPage), findsOneWidget);
       expect(workspaceOf(tester).state.creatingNew, isTrue);
+
+      await closeApp(tester);
+    },
+  );
+
+  testWidgets('phone landscape shows the plain home page, not the workspace', (
+    tester,
+  ) async {
+    await pumpTablet(tester, size: const Size(914, 411));
+
+    expect(find.byType(ActivityWorkspacePage), findsNothing);
+    expect(find.byType(HomePage), findsOneWidget);
+
+    await closeApp(tester);
+  });
+
+  testWidgets(
+    'tablet landscape shows the workspace with a 360 to 440 list pane',
+    (tester) async {
+      await pumpTablet(tester, size: const Size(1194, 834));
+
+      expect(find.byType(ActivityWorkspacePage), findsOneWidget);
+      final listWidth = tester.getSize(find.byType(HomePage).first).width;
+      expect(listWidth, inInclusiveRange(360, 440));
 
       await closeApp(tester);
     },

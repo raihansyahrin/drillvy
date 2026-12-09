@@ -12,10 +12,10 @@ import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart'
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
+import 'package:drillvy/features/drilling/ui/pages/activity_workspace_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_list_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/constrained_body_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/list_detail_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -149,7 +149,7 @@ void main() {
     await tester.tap(find.text('DH-LIST'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(ListDetailWidget), findsOneWidget);
+    expect(find.byType(ActivityWorkspacePage), findsOneWidget);
     expect(find.byType(ActivityListWidget), findsWidgets);
     expect(find.byType(ActivityFormPage), findsOneWidget);
     final listRight = tester
@@ -171,7 +171,7 @@ void main() {
     final fieldBox = find.byType(HoleIdFieldWidget);
     expect(tester.getSize(fieldBox).width, lessThanOrEqualTo(600));
     expect(tester.getCenter(fieldBox).dx, closeTo(medium.width / 2, 1));
-    expect(find.byType(ListDetailWidget), findsNothing);
+    expect(find.byType(ActivityWorkspacePage), findsNothing);
 
     await closeApp(tester);
   });
@@ -199,7 +199,8 @@ void main() {
     await resize(tester, landscape);
     await tester.pumpAndSettle();
     expect(find.text('DH-ROTATE'), findsOneWidget);
-    expect(selectedTab(tester), equals(1));
+    // Phone landscape is one pane now, so the open form hides the home tab bar.
+    expect(find.byType(ActivityFormPage), findsOneWidget);
 
     await resize(tester, compact);
     await tester.pumpAndSettle();
@@ -233,7 +234,7 @@ void main() {
 
     await resize(tester, landscape);
     await resize(tester, tablet);
-    expect(find.byType(ListDetailWidget), findsOneWidget);
+    expect(find.byType(ActivityWorkspacePage), findsOneWidget);
     expect(find.byType(ActivityFormPage), findsOneWidget);
 
     capture.complete(DataSuccess(reading));
@@ -255,12 +256,12 @@ void main() {
 
       await tester.tap(find.text('DH-SELECT'));
       await tester.pumpAndSettle();
-      expect(find.byType(ListDetailWidget), findsOneWidget);
+      expect(find.byType(ActivityWorkspacePage), findsOneWidget);
 
       await resize(tester, compact);
       await tester.pumpAndSettle();
 
-      expect(find.byType(ListDetailWidget), findsNothing);
+      expect(find.byType(ActivityWorkspacePage), findsNothing);
       expect(find.byType(ActivityFormPage), findsOneWidget);
       expect(find.text('DH-SELECT'), findsOneWidget);
 

@@ -224,7 +224,7 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
 
   void _openActivity(BuildContext context, DrillingActivityModel item) {
     final route = '/activity/${item.id}';
-    if (context.windowSize == WindowSize.expanded) {
+    if (context.useTwoPane) {
       context.go(route);
     } else {
       unawaited(context.push(route));

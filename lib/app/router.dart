@@ -37,7 +37,7 @@ GoRouter createAppRouter({
             });
           }
         }
-        if (context.windowSize == WindowSize.expanded) {
+        if (context.useTwoPane) {
           return ActivityWorkspacePage(detail: isDetail ? child : null);
         }
         return child;

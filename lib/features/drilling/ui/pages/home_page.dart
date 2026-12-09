@@ -299,7 +299,7 @@ class _HomePageState extends State<HomePage>
               backgroundColor: tokens.primary,
               foregroundColor: tokens.onPrimary,
               onPressed: () {
-                if (context.windowSize == WindowSize.expanded) {
+                if (context.useTwoPane) {
                   context.go('/activity/new');
                 } else {
                   unawaited(context.push('/activity/new'));
