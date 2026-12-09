@@ -209,7 +209,7 @@
   "filterResetAction": "Reset filter",
   "filterButtonLabel": "Filter",
   "sensorAverageCaption": "Rata-rata 1 detik terakhir",
-  "sensorAxesCaption": "Arah gravitasi terhadap sumbu X, Y, Z",
+  "sensorAxesCaption": "Percepatan yang dirasakan ponsel pada sumbu X, Y, Z. Saat diam, arahnya ke atas, melawan gravitasi.",
   "sensorGyroCaption": "Bar menunjukkan kecepatan putar dari -{scale} sampai +{scale} rad/s",
   "@sensorGyroCaption": {
     "placeholders": {

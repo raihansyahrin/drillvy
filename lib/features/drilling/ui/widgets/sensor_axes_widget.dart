@@ -131,6 +131,8 @@ class _AccelLayout extends StatelessWidget {
                           axisZ: tokens.axisZ,
                           tickColor: tokens.textSecondary,
                           arrowColor: tokens.textPrimary,
+                          backgroundColor: tokens.cardFill,
+                          borderColor: tokens.cardBorder,
                         )
                       : BubbleLevelPainter(
                           x: current?.x,
@@ -379,7 +381,93 @@ TextStyle _valueStyle(AppTokens tokens, {required bool empty}) => TextStyle(
   color: empty ? tokens.textSecondary : tokens.textPrimary,
 );
 
-/// Pseudo-3D gravity view: X, Y, Z axes in isometric projection, reading as an arrow.
+/// Pseudo-3D gravity view. Isometric, right-handed, Z drawn up on screen.
+/// The phone body lies in the X-Y plane with the screen on +Z. The reading
+/// is an arrow from the origin to (x, y, z) in m/s2.
+const double _isoPad = 14;
+const double _isoLabelOffset = 10;
+const double _isoLabelRadius = 9;
+const double _isoTipRadius = 3;
+// m/s2 that spans the full axis length.
+const double _isoFullScale = 12;
+const double _isoCos30 = 0.8660254;
+
+/// Screen offset of device point (x, y, z), 1 unit = 1 dp, screen y down.
+/// X points lower-left, Y lower-right, Z up.
+Offset isoProject(double x, double y, double z) =>
+    Offset(_isoCos30 * (y - x), 0.5 * (x + y) - z);
+
+final List<Offset> _isoAxisDirs = [
+  isoProject(1, 0, 0),
+  isoProject(0, 1, 0),
+  isoProject(0, 0, 1),
+];
+
+/// Where the picture is drawn for a canvas of a given size. Pure, so tests can check it.
+class IsoGeometry {
+  const IsoGeometry({
+    required this.center,
+    required this.axisLength,
+    required this.scale,
+    required this.labels,
+    this.tip,
+  });
+
+  final Offset center;
+  // Length of each positive axis from the origin, in dp.
+  final double axisLength;
+  // dp per m/s2 for the vector.
+  final double scale;
+  // Centers of the X, Y, Z letters.
+  final List<Offset> labels;
+  // Vector tip, null when there is no reading.
+  final Offset? tip;
+}
+
+IsoGeometry isoGeometry(Size size, double? x, double? y, double? z) {
+  final center = size.center(Offset.zero);
+  final shortest = size.shortestSide;
+  // Letters sit past the tip and must stay inside the padded box.
+  final axisLength = math.max(
+    0.0,
+    math.min(shortest * 0.38, shortest / 2 - _isoPad - _isoLabelOffset),
+  );
+  final labels = [
+    for (final d in _isoAxisDirs) center + d * (axisLength + _isoLabelOffset),
+  ];
+  final baseScale = axisLength / _isoFullScale;
+  if (x == null || y == null || z == null) {
+    return IsoGeometry(
+      center: center,
+      axisLength: axisLength,
+      scale: baseScale,
+      labels: labels,
+    );
+  }
+  // Every stair and guide point must stay inside the axes, short of the dot.
+  final reach = [
+    isoProject(x, 0, 0),
+    isoProject(0, y, 0),
+    isoProject(0, 0, z),
+    isoProject(x, y, 0),
+    isoProject(x, 0, z),
+    isoProject(0, y, z),
+    isoProject(x, y, z),
+  ].map((p) => p.distance).reduce((a, b) => math.max(a, b));
+  final fit = reach == 0
+      ? double.infinity
+      : (axisLength - _isoTipRadius) / reach;
+  final scale = math.min(baseScale, fit);
+  return IsoGeometry(
+    center: center,
+    axisLength: axisLength,
+    scale: scale,
+    labels: labels,
+    tip: center + isoProject(x, y, z) * scale,
+  );
+}
+
+/// Isometric picture of the phone axes and the acceleration vector.
 /// Drawn only when x, y or z changes (see shouldRepaint).
 class IsometricAxesPainter extends CustomPainter {
   const IsometricAxesPainter({
@@ -391,6 +479,8 @@ class IsometricAxesPainter extends CustomPainter {
     required this.axisZ,
     required this.tickColor,
     required this.arrowColor,
+    required this.backgroundColor,
+    required this.borderColor,
   });
 
   final double? x;
@@ -401,71 +491,115 @@ class IsometricAxesPainter extends CustomPainter {
   final Color axisZ;
   final Color tickColor;
   final Color arrowColor;
-
-  // m/s2 at the edge of the drawing.
-  static const double fullScale = 10.0;
+  final Color backgroundColor;
+  final Color borderColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    // Room at the edge for the X, Y, Z letters.
-    final length = size.width / 2 - 18;
-    // Isometric basis (screen y grows down). X right-down, Y left-down, Z up.
-    const cos30 = 0.8660254;
-    const ex = Offset(cos30, 0.5);
-    const ey = Offset(-cos30, 0.5);
-    const ez = Offset(0, -1);
+    final g = isoGeometry(size, x, y, z);
+    final c = g.center;
+    final len = g.axisLength;
+    final colors = [axisX, axisY, axisZ];
 
-    void axis(Offset dir, Color color, String label) {
-      canvas.drawLine(
-        center - dir * length,
-        center + dir * length,
-        Paint()
-          ..strokeWidth = 1
-          ..color = tickColor.withValues(alpha: 0.25),
+    // Phone body: thin slab in the X-Y plane, screen on the +Z face.
+    final hx = 0.3 * len;
+    final hy = 0.6 * len;
+    final t = 0.06 * len;
+    final body = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..strokeJoin = StrokeJoin.round
+      ..color = borderColor;
+    for (final zz in [t, -t]) {
+      canvas.drawPath(
+        Path()..addPolygon([
+          c + isoProject(-hx, -hy, zz),
+          c + isoProject(hx, -hy, zz),
+          c + isoProject(hx, hy, zz),
+          c + isoProject(-hx, hy, zz),
+        ], true),
+        body,
       );
+    }
+
+    // Negative halves dashed, positive halves solid with an arrow head.
+    final dashed = Paint()
+      ..strokeWidth = 1
+      ..color = tickColor.withValues(alpha: 0.5);
+    for (var i = 0; i < 3; i++) {
+      final d = _isoAxisDirs[i];
+      _drawDashed(canvas, c, c - d * len, dashed);
       canvas.drawLine(
-        center,
-        center + dir * length,
+        c,
+        c + d * len,
         Paint()
           ..strokeWidth = 2
+          ..color = colors[i],
+      );
+      final tip = c + d * len;
+      final base = tip - d * 6;
+      final side = Offset(-d.dy, d.dx) * 3;
+      canvas.drawPath(
+        Path()..addPolygon([tip, base + side, base - side], true),
+        Paint()..color = colors[i],
+      );
+    }
+
+    // Reading: stair path X, then Y, then Z, with guides and the main arrow.
+    final vx = x;
+    final vy = y;
+    final vz = z;
+    final tip = g.tip;
+    if (vx != null && vy != null && vz != null && tip != null) {
+      Offset p(double a, double b, double cc) =>
+          c + isoProject(a, b, cc) * g.scale;
+      void seg(Offset a, Offset b, Color color) => canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..strokeWidth = 3
           ..color = color,
       );
-      // ponytail: one TextPainter per axis per paint; cache if frame p99 rises.
+      seg(c, p(vx, 0, 0), axisX);
+      seg(p(vx, 0, 0), p(vx, vy, 0), axisY);
+      seg(p(vx, vy, 0), tip, axisZ);
+      final guide = Paint()
+        ..strokeWidth = 1
+        ..color = tickColor.withValues(alpha: 0.6);
+      for (final q in [p(vx, vy, 0), p(vx, 0, vz), p(0, vy, vz)]) {
+        _drawDashed(canvas, tip, q, guide);
+      }
+      canvas.drawLine(
+        c,
+        tip,
+        Paint()
+          ..strokeWidth = 2
+          ..color = arrowColor,
+      );
+      canvas.drawCircle(tip, _isoTipRadius, Paint()..color = arrowColor);
+    }
+
+    // Letters last, each on a card-colored disc so no line crosses them.
+    const names = ['X', 'Y', 'Z'];
+    final disc = Paint()..color = backgroundColor;
+    for (var i = 0; i < 3; i++) {
+      canvas.drawCircle(g.labels[i], _isoLabelRadius, disc);
       final letter = TextPainter(
         text: TextSpan(
-          text: label,
+          text: names[i],
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: color,
+            color: colors[i],
           ),
         ),
         textDirection: ui.TextDirection.ltr,
       )..layout();
-      final at = center + dir * (length + 8);
-      letter.paint(canvas, at - Offset(letter.width / 2, letter.height / 2));
+      letter.paint(
+        canvas,
+        g.labels[i] - Offset(letter.width / 2, letter.height / 2),
+      );
     }
-
-    axis(ex, axisX, 'X');
-    axis(ey, axisY, 'Y');
-    axis(ez, axisZ, 'Z');
-
-    final gx = x;
-    final gy = y;
-    final gz = z;
-    if (gx == null || gy == null || gz == null) return;
-    var tip = (ex * gx + ey * gy + ez * gz) * (length / fullScale);
-    final reach = tip.distance;
-    if (reach > length) tip = tip * (length / reach);
-    canvas.drawLine(
-      center,
-      center + tip,
-      Paint()
-        ..strokeWidth = 3
-        ..color = arrowColor,
-    );
-    canvas.drawCircle(center + tip, 5, Paint()..color = arrowColor);
   }
 
   @override
@@ -477,7 +611,19 @@ class IsometricAxesPainter extends CustomPainter {
       axisY != oldDelegate.axisY ||
       axisZ != oldDelegate.axisZ ||
       tickColor != oldDelegate.tickColor ||
-      arrowColor != oldDelegate.arrowColor;
+      arrowColor != oldDelegate.arrowColor ||
+      backgroundColor != oldDelegate.backgroundColor ||
+      borderColor != oldDelegate.borderColor;
+}
+
+void _drawDashed(Canvas canvas, Offset a, Offset b, Paint paint) {
+  const dash = 3.0;
+  final total = (b - a).distance;
+  if (total == 0) return;
+  final u = (b - a) / total;
+  for (var t = 0.0; t < total; t += dash * 2) {
+    canvas.drawLine(a + u * t, a + u * math.min(t + dash, total), paint);
+  }
 }
 
 class _AxisCell extends StatelessWidget {

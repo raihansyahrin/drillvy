@@ -911,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @sensorAxesCaption.
   ///
   /// In en, this message translates to:
-  /// **'Gravity direction against the X, Y, Z axes'**
+  /// **'Acceleration the phone feels, along its X, Y, Z axes. At rest it points up, against gravity.'**
   String get sensorAxesCaption;
 
   /// No description provided for @sensorGyroCaption.

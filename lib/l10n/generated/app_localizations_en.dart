@@ -457,7 +457,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sensorAverageCaption => 'Average of the last 1 second';
 
   @override
-  String get sensorAxesCaption => 'Gravity direction against the X, Y, Z axes';
+  String get sensorAxesCaption =>
+      'Acceleration the phone feels, along its X, Y, Z axes. At rest it points up, against gravity.';
 
   @override
   String sensorGyroCaption(String scale) {

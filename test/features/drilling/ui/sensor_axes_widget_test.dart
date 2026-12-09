@@ -75,12 +75,15 @@ Future<void> _pumpCard(
 }
 
 void main() {
+  _isoPhysicsTests();
   testWidgets('accelerometer captions explain the picture and average (en)', (
     tester,
   ) async {
     await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'en');
     expect(
-      find.text('Gravity direction against the X, Y, Z axes'),
+      find.text(
+        'Acceleration the phone feels, along its X, Y, Z axes. At rest it points up, against gravity.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Average of the last 1 second'), findsOneWidget);
@@ -105,7 +108,12 @@ void main() {
     );
     expect(find.text('Rata-rata 1 detik terakhir'), findsOneWidget);
     await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'id');
-    expect(find.text('Arah gravitasi terhadap sumbu X, Y, Z'), findsOneWidget);
+    expect(
+      find.text(
+        'Percepatan yang dirasakan ponsel pada sumbu X, Y, Z. Saat diam, arahnya ke atas, melawan gravitasi.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('picture uses the same X, Y, Z colours as the value rows', (
@@ -167,6 +175,8 @@ void main() {
       axisZ: Colors.blue,
       tickColor: Colors.grey,
       arrowColor: Colors.white,
+      backgroundColor: Colors.black,
+      borderColor: Colors.grey,
     );
     IsometricAxesPainter copy({double? x, double? z, Color? arrow}) =>
         IsometricAxesPainter(
@@ -178,11 +188,95 @@ void main() {
           axisZ: base.axisZ,
           tickColor: base.tickColor,
           arrowColor: arrow ?? base.arrowColor,
+          backgroundColor: base.backgroundColor,
+          borderColor: base.borderColor,
         );
 
     expect(base.shouldRepaint(copy()), isFalse);
     expect(base.shouldRepaint(copy(x: 0.5)), isTrue);
     expect(base.shouldRepaint(copy(z: 9.0)), isTrue);
     expect(base.shouldRepaint(copy(arrow: Colors.black)), isTrue);
+  });
+}
+
+/// Distance from [p] to the segment [a]-[b].
+double _distToSegment(Offset p, Offset a, Offset b) {
+  final ab = b - a;
+  final t = ((p - a).dx * ab.dx + (p - a).dy * ab.dy) / ab.distanceSquared;
+  return (p - (a + ab * t.clamp(0.0, 1.0))).distance;
+}
+
+void _isoPhysicsTests() {
+  const size = Size(96, 96);
+  // Screen y grows down, so "up" means dy < 0.
+  test('isoProject: X lower-left, Y lower-right, Z up', () {
+    final ex = isoProject(1, 0, 0);
+    final ey = isoProject(0, 1, 0);
+    final ez = isoProject(0, 0, 1);
+    expect(ex.dx, lessThan(0));
+    expect(ex.dy, greaterThan(0));
+    expect(ey.dx, greaterThan(0));
+    expect(ey.dy, greaterThan(0));
+    expect(ez.dx, closeTo(0, 1e-9));
+    expect(ez.dy, lessThan(0));
+    // Right-handed with Z up: X to Y turns counter-clockwise seen from above.
+    // Flip y to get the usual math orientation, then take the 2D cross product.
+    final cross = ex.dx * -ey.dy - (-ex.dy) * ey.dx;
+    expect(cross, greaterThan(0));
+  });
+
+  test('gravity at rest (z up) puts the arrow tip straight above origin', () {
+    final g = isoGeometry(size, 0, 0, 9.81);
+    expect(g.tip!.dx, closeTo(g.center.dx, 1e-9));
+    expect(g.tip!.dy, lessThan(g.center.dy));
+  });
+
+  test('x = 9.81 points the arrow lower-left, y = 9.81 lower-right', () {
+    final gx = isoGeometry(size, 9.81, 0, 0);
+    expect(gx.tip!.dx, lessThan(gx.center.dx));
+    expect(gx.tip!.dy, greaterThan(gx.center.dy));
+    final gy = isoGeometry(size, 0, 9.81, 0);
+    expect(gy.tip!.dx, greaterThan(gy.center.dx));
+    expect(gy.tip!.dy, greaterThan(gy.center.dy));
+  });
+
+  test('letters never touch an axis line or the vector tip dot', () {
+    const readings = [
+      (null, null, null),
+      (0.0, 0.0, 9.81),
+      (9.81, 0.0, 0.0),
+      (0.0, 9.81, 0.0),
+      (-9.81, 0.0, 0.0),
+      (12.0, -12.0, 12.0),
+      (-0.03, 0.17, 0.1),
+    ];
+    for (final (x, y, z) in readings) {
+      final g = isoGeometry(size, x, y, z);
+      final dirs = [
+        isoProject(1, 0, 0),
+        isoProject(0, 1, 0),
+        isoProject(0, 0, 1),
+      ];
+      for (var i = 0; i < 3; i++) {
+        final label = g.labels[i];
+        // Letter disc is radius 9, the dot radius 3 (mirror the painter).
+        expect(label.dx - 9, greaterThanOrEqualTo(0), reason: '$x,$y,$z');
+        expect(label.dy - 9, greaterThanOrEqualTo(0), reason: '$x,$y,$z');
+        expect(label.dx + 9, lessThanOrEqualTo(size.width));
+        expect(label.dy + 9, lessThanOrEqualTo(size.height));
+        for (final d in dirs) {
+          final a = g.center - d * g.axisLength;
+          final b = g.center + d * g.axisLength;
+          expect(
+            _distToSegment(label, a, b),
+            greaterThan(9),
+            reason: '$x,$y,$z',
+          );
+        }
+        if (g.tip != null) {
+          expect((label - g.tip!).distance, greaterThan(9 + 3));
+        }
+      }
+    }
   });
 }
