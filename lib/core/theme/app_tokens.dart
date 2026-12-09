@@ -13,6 +13,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const double icon20 = 20;
   static const double icon24 = 24;
   static const double icon28 = 28;
+  static const double icon48 = 48;
+  static const double icon64 = 64;
   static const double radius8 = 8;
   static const double radius12 = 12;
   static const double radius16 = 16;
@@ -39,6 +41,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.offlineChipBg,
     required this.offlineChipFg,
     required this.danger,
+    required this.destructive,
     required this.warning,
     required this.headerFadeStart,
     required this.headerFadeEnd,
@@ -64,6 +67,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final Color offlineChipBg;
   final Color offlineChipFg;
   final Color danger;
+  final Color destructive;
   final Color warning;
   final Color headerFadeStart;
   final Color headerFadeEnd;
@@ -89,6 +93,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     offlineChipBg: AppColors.lightOfflineChipBg,
     offlineChipFg: AppColors.lightOfflineChipFg,
     danger: AppColors.lightDanger,
+    destructive: AppColors.lightDestructive,
     warning: AppColors.lightWarning,
     headerFadeStart: AppColors.lightHeaderFadeStart,
     headerFadeEnd: AppColors.lightHeaderFadeEnd,
@@ -115,6 +120,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     offlineChipBg: AppColors.darkOfflineChipBg,
     offlineChipFg: AppColors.darkOfflineChipFg,
     danger: AppColors.darkDanger,
+    destructive: AppColors.darkDestructive,
     warning: AppColors.darkWarning,
     headerFadeStart: AppColors.darkHeaderFadeStart,
     headerFadeEnd: AppColors.darkHeaderFadeEnd,
@@ -142,6 +148,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     Color? offlineChipBg,
     Color? offlineChipFg,
     Color? danger,
+    Color? destructive,
     Color? warning,
     Color? headerFadeStart,
     Color? headerFadeEnd,
@@ -166,6 +173,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     offlineChipBg: offlineChipBg ?? this.offlineChipBg,
     offlineChipFg: offlineChipFg ?? this.offlineChipFg,
     danger: danger ?? this.danger,
+    destructive: destructive ?? this.destructive,
     warning: warning ?? this.warning,
     headerFadeStart: headerFadeStart ?? this.headerFadeStart,
     headerFadeEnd: headerFadeEnd ?? this.headerFadeEnd,
@@ -195,6 +203,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       offlineChipBg: Color.lerp(offlineChipBg, other.offlineChipBg, t)!,
       offlineChipFg: Color.lerp(offlineChipFg, other.offlineChipFg, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
+      destructive: Color.lerp(destructive, other.destructive, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       headerFadeStart: Color.lerp(headerFadeStart, other.headerFadeStart, t)!,
       headerFadeEnd: Color.lerp(headerFadeEnd, other.headerFadeEnd, t)!,

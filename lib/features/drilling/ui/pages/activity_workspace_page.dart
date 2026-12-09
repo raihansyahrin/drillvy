@@ -27,7 +27,7 @@ class ActivityWorkspacePage extends StatelessWidget {
               children: [
                 AppIcon(
                   AppIcons.pasteClipboard,
-                  size: 48,
+                  size: AppTokens.icon48,
                   color: tokens.textSecondary,
                 ),
                 const SizedBox(height: AppTokens.space16),

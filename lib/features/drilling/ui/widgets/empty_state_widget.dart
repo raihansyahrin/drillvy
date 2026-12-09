@@ -31,7 +31,7 @@ class EmptyStateWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppIcon(icon, size: 48),
+            AppIcon(icon, size: AppTokens.icon48),
             const SizedBox(height: AppTokens.space16),
             Text(message, textAlign: TextAlign.center),
             if (actionLabel != null && onAction != null) ...[

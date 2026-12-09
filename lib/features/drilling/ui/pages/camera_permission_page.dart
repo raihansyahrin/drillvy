@@ -48,7 +48,11 @@ class CameraPermissionPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: AppTokens.space24),
-                  AppIcon(AppIcons.camera, size: 64, color: tokens.primary),
+                  AppIcon(
+                    AppIcons.camera,
+                    size: AppTokens.icon64,
+                    color: tokens.primary,
+                  ),
                   const SizedBox(height: AppTokens.space24),
                   Text(
                     permanentlyDenied

@@ -207,7 +207,7 @@ class _NavBarItem extends StatelessWidget {
                 child: Center(
                   child: AppIcon(
                     icon,
-                    size: selected ? AppTokens.icon28 : AppTokens.icon24,
+                    size: AppTokens.icon24,
                     color: iconColor,
                     selected: selected,
                   ),

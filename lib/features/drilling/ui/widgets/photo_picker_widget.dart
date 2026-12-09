@@ -110,7 +110,7 @@ class PhotoPickerWidget extends StatelessWidget {
                   errorBuilder: (context, error, stackTrace) => const Center(
                     child: AppIcon(
                       AppIcons.mediaImageXmark,
-                      size: 48,
+                      size: AppTokens.icon48,
                       color: Colors.white,
                     ),
                   ),
@@ -411,7 +411,7 @@ class _PhotoPreviewBoxState extends State<_PhotoPreviewBox> {
                                   Center(
                                     child: AppIcon(
                                       AppIcons.mediaImageXmark,
-                                      size: 48,
+                                      size: AppTokens.icon48,
                                       color: tokens.textSecondary,
                                     ),
                                   ),
@@ -419,7 +419,7 @@ class _PhotoPreviewBoxState extends State<_PhotoPreviewBox> {
                           : Center(
                               child: AppIcon(
                                 AppIcons.mediaImageXmark,
-                                size: 48,
+                                size: AppTokens.icon48,
                                 color: tokens.textSecondary,
                               ),
                             ),

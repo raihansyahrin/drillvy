@@ -95,12 +95,10 @@ class AppButton extends StatelessWidget {
             : tokens.textPrimary;
       case AppButtonVariant.destructive:
         background = null;
-        foreground = tokens.danger;
+        foreground = isDisabled ? tokens.textSecondary : tokens.destructive;
         borderColor = null;
         // Solid red keeps contrast 4.5:1 with white (light) or black (dark).
-        dialogBackground = isDisabled
-            ? tokens.fieldFill
-            : (isDark ? const Color(0xFFF04438) : const Color(0xFFD92D20));
+        dialogBackground = isDisabled ? tokens.fieldFill : tokens.destructive;
         dialogForeground = isDisabled
             ? tokens.textSecondary
             : (isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
