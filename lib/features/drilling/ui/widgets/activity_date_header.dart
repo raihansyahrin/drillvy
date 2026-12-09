@@ -32,8 +32,8 @@ class ActivityDateHeaderDelegate extends SliverPersistentHeaderDelegate {
       oldDelegate.label != label;
 }
 
-/// Sticky date label for a group of home list cards. Solid page colour at
-/// 92% alpha, no blur, so cards slide under it cheaply.
+/// Sticky date label for a group of home list cards. Opaque page colour, no
+/// blur, so cards slide under it cheaply and never ghost through the text.
 class ActivityDateHeader extends StatelessWidget {
   const ActivityDateHeader({required this.label, super.key});
 
@@ -41,11 +41,10 @@ class ActivityDateHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     return Semantics(
       header: true,
       child: ColoredBox(
-        color: tokens.surface.withValues(alpha: 0.92),
+        color: Theme.of(context).scaffoldBackgroundColor,
         child: SizedBox(
           height: 36,
           width: double.infinity,
