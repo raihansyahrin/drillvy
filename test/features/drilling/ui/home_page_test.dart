@@ -9,6 +9,7 @@ import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
@@ -155,17 +156,27 @@ void main() {
           RepositoryProvider<SensorService>.value(value: sensors),
           RepositoryProvider<ImageService>.value(value: images),
         ],
-        child: MaterialApp.router(
-          routerConfig: buildRouter(realDetail: realDetail),
-          locale: locale,
-          theme: theme ?? AppTheme.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<DraftListCubit>(
+              create: (_) => DraftListCubit(repo, images)..start(),
+            ),
+            BlocProvider<SubmittedListCubit>(
+              create: (_) => SubmittedListCubit(repo, images)..start(),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: buildRouter(realDetail: realDetail),
+            locale: locale,
+            theme: theme ?? AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
           ),
         ),
       ),

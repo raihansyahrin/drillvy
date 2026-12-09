@@ -5,6 +5,7 @@ import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/widgets/app_bottom_sheet.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -83,24 +84,34 @@ void main() {
           RepositoryProvider<DrillingRepository>.value(value: repo),
           RepositoryProvider<ImageService>.value(value: images),
         ],
-        child: MaterialApp.router(
-          routerConfig: GoRouter(
-            routes: [
-              GoRoute(path: '/', builder: (_, _) => const HomePage()),
-              GoRoute(
-                path: '/activity/new',
-                builder: (_, _) => const Scaffold(body: Text('new')),
-              ),
-              GoRoute(
-                path: '/settings',
-                builder: (_, _) => const Scaffold(body: Text('settings')),
-              ),
-            ],
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<DraftListCubit>(
+              create: (_) => DraftListCubit(repo, images)..start(),
+            ),
+            BlocProvider<SubmittedListCubit>(
+              create: (_) => SubmittedListCubit(repo, images)..start(),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: GoRouter(
+              routes: [
+                GoRoute(path: '/', builder: (_, _) => const HomePage()),
+                GoRoute(
+                  path: '/activity/new',
+                  builder: (_, _) => const Scaffold(body: Text('new')),
+                ),
+                GoRoute(
+                  path: '/settings',
+                  builder: (_, _) => const Scaffold(body: Text('settings')),
+                ),
+              ],
+            ),
+            locale: const Locale('id'),
+            theme: AppTheme.dark(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
           ),
-          locale: const Locale('id'),
-          theme: AppTheme.dark(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
         ),
       ),
     );

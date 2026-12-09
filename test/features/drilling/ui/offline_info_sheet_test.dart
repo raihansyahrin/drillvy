@@ -6,6 +6,7 @@ import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/offline_notice_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
@@ -77,12 +78,22 @@ void main() {
           RepositoryProvider<DrillingRepository>.value(value: repo),
           RepositoryProvider<ImageService>.value(value: images),
         ],
-        child: MaterialApp.router(
-          routerConfig: router,
-          locale: locale,
-          theme: theme ?? AppTheme.dark(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<DraftListCubit>(
+              create: (_) => DraftListCubit(repo, images)..start(),
+            ),
+            BlocProvider<SubmittedListCubit>(
+              create: (_) => SubmittedListCubit(repo, images)..start(),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: locale,
+            theme: theme ?? AppTheme.dark(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       ),
     );

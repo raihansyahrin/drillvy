@@ -15,6 +15,7 @@ import 'package:drillvy/features/drilling/data/models/drilling_activity_model.da
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_cubit.dart';
+import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_workspace_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
@@ -186,6 +187,12 @@ void main() {
           providers: [
             BlocProvider<SettingsCubit>.value(value: settingsCubit),
             BlocProvider<ActivityWorkspaceCubit>.value(value: workspaceCubit),
+            BlocProvider<DraftListCubit>(
+              create: (_) => DraftListCubit(repo, images)..start(),
+            ),
+            BlocProvider<SubmittedListCubit>(
+              create: (_) => SubmittedListCubit(repo, images)..start(),
+            ),
             if (formCubit != null)
               BlocProvider<ActivityFormCubit>.value(value: formCubit),
           ],
@@ -664,7 +671,12 @@ void main() {
           (infoRect.center.dy - captionRect.center.dy).abs(),
           lessThanOrEqualTo(16),
         );
-        expect(infoRect.right, lessThanOrEqualTo(captionRect.left + 1));
+        final infoIconRect = tester.getRect(
+          find.descendant(of: infoFinder, matching: find.byType(AppIcon)),
+        );
+        expect(infoIconRect.right, lessThanOrEqualTo(captionRect.left + 1));
+        expect(infoRect.left, lessThanOrEqualTo(captionRect.left));
+        expect(infoRect.right, greaterThanOrEqualTo(captionRect.right));
         expect(infoRect.width, greaterThanOrEqualTo(56));
         expect(infoRect.height, greaterThanOrEqualTo(56));
 

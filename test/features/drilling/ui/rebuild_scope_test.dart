@@ -8,6 +8,7 @@ import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart'
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
@@ -165,12 +166,22 @@ void main() {
           RepositoryProvider<DrillingRepository>.value(value: repo),
           RepositoryProvider<ImageService>.value(value: images),
         ],
-        child: MaterialApp.router(
-          routerConfig: router,
-          theme: AppTheme.dark(),
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<DraftListCubit>(
+              create: (_) => DraftListCubit(repo, images)..start(),
+            ),
+            BlocProvider<SubmittedListCubit>(
+              create: (_) => SubmittedListCubit(repo, images)..start(),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.dark(),
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       ),
     );
@@ -182,10 +193,7 @@ void main() {
       'ActivityCardWidget is StatelessWidget and pressing it preserves card content instances',
       (tester) async {
         final draft = _activity(id: 1, status: RecordStatus.draft);
-        final card = ActivityCardWidget(
-          activity: draft,
-          onTap: () {},
-        );
+        final card = ActivityCardWidget(activity: draft, onTap: () {});
         expect(card, isA<StatelessWidget>());
 
         await tester.pumpWidget(
@@ -379,7 +387,9 @@ void main() {
           of: find.byType(TabBar),
           matching: find.text('1'),
         );
-        final offlineCountBefore = tester.widget<Text>(offlineCountFinder.first);
+        final offlineCountBefore = tester.widget<Text>(
+          offlineCountFinder.first,
+        );
 
         submitted.add([
           _activity(id: 2, status: RecordStatus.submitted),

@@ -26,6 +26,12 @@ class DrillingRepository {
   final DateTime Function() _clock;
   final String Function() _newUuid;
   late final Future<Object?> _opened;
+
+  /// Completes once the initial database open attempt finishes.
+  Future<void> get ready async {
+    await _opened;
+  }
+
   final Map<ActivityDraftModel, Future<DataState<int>>> _pendingSubmits =
       Map.identity();
 

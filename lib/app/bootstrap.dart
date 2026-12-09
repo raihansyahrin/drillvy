@@ -14,6 +14,7 @@ import '../core/services/sensor_service.dart';
 import '../core/services/settings_service.dart';
 import '../features/drilling/data/repositories/drilling_repository.dart';
 import '../features/drilling/ui/cubit/activity_form_cubit.dart';
+import '../features/drilling/ui/cubit/activity_list_cubit.dart';
 import '../features/drilling/ui/cubit/activity_workspace_cubit.dart';
 import '../features/settings/data/sample_data_seeder.dart';
 import '../features/settings/ui/cubit/settings_cubit.dart';
@@ -53,7 +54,7 @@ Future<Widget> bootstrap({
 
   final settingsCubit = SettingsCubit(settingsService);
   final lostFuture = imageService.recoverLostPhoto();
-  await Future.wait([settingsCubit.load(), lostFuture]);
+  await Future.wait([settingsCubit.load(), lostFuture, repo.ready]);
   final lost = await lostFuture;
 
   var initialLocation = '/';
@@ -94,6 +95,12 @@ Future<Widget> bootstrap({
         ),
         BlocProvider<ActivityFormCubit>(
           create: (_) => ActivityFormCubit(repo, sensorService, imageService),
+        ),
+        BlocProvider<DraftListCubit>(
+          create: (_) => DraftListCubit(repo, imageService)..start(),
+        ),
+        BlocProvider<SubmittedListCubit>(
+          create: (_) => SubmittedListCubit(repo, imageService)..start(),
         ),
       ],
       child: DrillingApp(router: router, env: appEnv),

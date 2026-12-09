@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:drillvy/app/bootstrap.dart';
+import 'package:drillvy/app/platform_adapters.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
@@ -40,6 +41,8 @@ class _Deps {
         return const Stream.empty();
       },
     );
+    final photosDirectory = Directory('${tempRoot.path}/photos')
+      ..createSync(recursive: true);
     images = ImageService(
       picker: picker,
       compress: (_, {required int maxSide, required int quality}) async =>
@@ -55,7 +58,7 @@ class _Deps {
         },
         openSettings: () async => true,
       ),
-      photosDir: () async => Directory('${tempRoot.path}/photos').create(),
+      photosDir: () async => photosDirectory,
     );
   }
 
@@ -91,14 +94,15 @@ void main() {
     WidgetTester tester, {
     Widget Function(Widget app)? wrap,
   }) async {
-    final app = (await tester.runAsync(
-      () => bootstrap(
+    final app = (await tester.runAsync(() async {
+      await warmSampleAssets();
+      return bootstrap(
         db: deps.db,
         settings: deps.settings,
         sensors: deps.sensors,
         images: deps.images,
-      ),
-    ))!;
+      );
+    }))!;
     await tester.pumpWidget(wrap == null ? app : wrap(app));
     await tester.pumpAndSettle();
   }

@@ -3,6 +3,7 @@ import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/settings/data/sample_data_seeder.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
@@ -25,31 +26,45 @@ void main() {
   });
 
   Future<void> pump(WidgetTester tester, {SampleDataSeeder? seeder}) async {
+    final images = _MockImageService();
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider<DrillingRepository>.value(value: repo),
-          RepositoryProvider<ImageService>.value(value: _MockImageService()),
+          RepositoryProvider<ImageService>.value(value: images),
           if (seeder != null)
             RepositoryProvider<SampleDataSeeder>.value(value: seeder),
         ],
-        child: MaterialApp.router(
-          routerConfig: GoRouter(
-            routes: [
-              GoRoute(path: '/', builder: (_, _) => const HomePage()),
-              GoRoute(
-                path: '/settings',
-                builder: (_, _) => const Scaffold(body: Text('settings page')),
-              ),
-            ],
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<DraftListCubit>(
+              create: (_) => DraftListCubit(repo, images)..start(),
+            ),
+            BlocProvider<SubmittedListCubit>(
+              create: (_) => SubmittedListCubit(repo, images)..start(),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: GoRouter(
+              routes: [
+                GoRoute(path: '/', builder: (_, _) => const HomePage()),
+                GoRoute(
+                  path: '/settings',
+                  builder: (_, _) =>
+                      const Scaffold(body: Text('settings page')),
+                ),
+              ],
+            ),
+            theme: AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
           ),
-          theme: AppTheme.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
         ),
       ),
     );
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -62,7 +77,9 @@ void main() {
     );
 
     await tester.tap(find.text(en.loadSamples));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('DH-104'), findsOneWidget);

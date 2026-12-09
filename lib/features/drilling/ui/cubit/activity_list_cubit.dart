@@ -22,9 +22,11 @@ class ActivityListCubit extends Cubit<ActivityListState> {
 
   void start() {
     unawaited(_subscription?.cancel());
-    emit(
-      state.copyWith(status: ActivityListStatus.loading, failure: () => null),
-    );
+    if (state.status.isInitial) {
+      emit(
+        state.copyWith(status: ActivityListStatus.loading, failure: () => null),
+      );
+    }
     _subscription = _repo
         .watchByStatus(_recordStatus)
         .listen(
@@ -219,4 +221,14 @@ class ActivityListCubit extends Cubit<ActivityListState> {
     await _subscription?.cancel();
     await super.close();
   }
+}
+
+class DraftListCubit extends ActivityListCubit {
+  DraftListCubit(DrillingRepository repo, ImageService images)
+    : super(repo, images, RecordStatus.draft);
+}
+
+class SubmittedListCubit extends ActivityListCubit {
+  SubmittedListCubit(DrillingRepository repo, ImageService images)
+    : super(repo, images, RecordStatus.submitted);
 }

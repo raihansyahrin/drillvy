@@ -2,6 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:drillvy/app/app_nav_bar.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -74,10 +75,7 @@ void main() {
       findsNWidgets(2),
     );
     expect(
-      find.descendant(
-        of: find.byType(AppNavBar),
-        matching: find.byType(Text),
-      ),
+      find.descendant(of: find.byType(AppNavBar), matching: find.byType(Text)),
       findsNothing,
     );
   });
@@ -110,10 +108,14 @@ void main() {
     expect(homeFinder, findsOneWidget);
     expect(settingsFinder, findsOneWidget);
 
-    final homeFlags =
-        tester.getSemantics(homeFinder).getSemanticsData().flagsCollection;
-    final settingsFlags =
-        tester.getSemantics(settingsFinder).getSemanticsData().flagsCollection;
+    final homeFlags = tester
+        .getSemantics(homeFinder)
+        .getSemanticsData()
+        .flagsCollection;
+    final settingsFlags = tester
+        .getSemantics(settingsFinder)
+        .getSemanticsData()
+        .flagsCollection;
     expect(homeFlags.isButton, isTrue);
     expect(homeFlags.isSelected, Tristate.isTrue);
     expect(settingsFlags.isButton, isTrue);
@@ -137,10 +139,14 @@ void main() {
     expect(homeFinder, findsOneWidget);
     expect(settingsFinder, findsOneWidget);
 
-    final homeFlags =
-        tester.getSemantics(homeFinder).getSemanticsData().flagsCollection;
-    final settingsFlags =
-        tester.getSemantics(settingsFinder).getSemanticsData().flagsCollection;
+    final homeFlags = tester
+        .getSemantics(homeFinder)
+        .getSemanticsData()
+        .flagsCollection;
+    final settingsFlags = tester
+        .getSemantics(settingsFinder)
+        .getSemanticsData()
+        .flagsCollection;
     expect(homeFlags.isButton, isTrue);
     expect(homeFlags.isSelected, isNot(Tristate.isTrue));
     expect(settingsFlags.isButton, isTrue);
@@ -148,61 +154,64 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('selected state changes icon glyph and semantics, not color only', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
+  testWidgets(
+    'selected state changes icon glyph and semantics, not color only',
+    (tester) async {
+      final handle = tester.ensureSemantics();
 
-    await pumpNavBar(
-      tester,
-      current: AppNavDestination.home,
-      theme: AppTheme.light(),
-    );
-    final homeSelectedIcon = tester.widget<AppIcon>(
-      find.descendant(
-        of: find.byKey(const Key('nav-home')),
-        matching: find.byType(AppIcon),
-      ),
-    );
-    final settingsUnselectedIcon = tester.widget<AppIcon>(
-      find.descendant(
-        of: find.byKey(const Key('nav-settings')),
-        matching: find.byType(AppIcon),
-      ),
-    );
+      await pumpNavBar(
+        tester,
+        current: AppNavDestination.home,
+        theme: AppTheme.light(),
+      );
+      final homeSelectedIcon = tester.widget<AppIcon>(
+        find.descendant(
+          of: find.byKey(const Key('nav-home')),
+          matching: find.byType(AppIcon),
+        ),
+      );
+      final settingsUnselectedIcon = tester.widget<AppIcon>(
+        find.descendant(
+          of: find.byKey(const Key('nav-settings')),
+          matching: find.byType(AppIcon),
+        ),
+      );
 
-    await pumpNavBar(
-      tester,
-      current: AppNavDestination.settings,
-      theme: AppTheme.dark(),
-    );
-    final homeUnselectedIcon = tester.widget<AppIcon>(
-      find.descendant(
-        of: find.byKey(const Key('nav-home')),
-        matching: find.byType(AppIcon),
-      ),
-    );
-    final settingsSelectedIcon = tester.widget<AppIcon>(
-      find.descendant(
-        of: find.byKey(const Key('nav-settings')),
-        matching: find.byType(AppIcon),
-      ),
-    );
+      await pumpNavBar(
+        tester,
+        current: AppNavDestination.settings,
+        theme: AppTheme.dark(),
+      );
+      final homeUnselectedIcon = tester.widget<AppIcon>(
+        find.descendant(
+          of: find.byKey(const Key('nav-home')),
+          matching: find.byType(AppIcon),
+        ),
+      );
+      final settingsSelectedIcon = tester.widget<AppIcon>(
+        find.descendant(
+          of: find.byKey(const Key('nav-settings')),
+          matching: find.byType(AppIcon),
+        ),
+      );
 
-    expect(homeSelectedIcon.icon, AppIcons.home);
-    expect(homeSelectedIcon.selected, isTrue);
-    expect(homeUnselectedIcon.icon, AppIcons.home);
-    expect(homeUnselectedIcon.selected, isFalse);
-    expect(homeSelectedIcon.size, greaterThan(homeUnselectedIcon.size));
+      expect(homeSelectedIcon.icon, AppIcons.home);
+      expect(homeSelectedIcon.selected, isTrue);
+      expect(homeUnselectedIcon.icon, AppIcons.home);
+      expect(homeUnselectedIcon.selected, isFalse);
+      expect(homeSelectedIcon.size, AppTokens.icon24);
+      expect(homeUnselectedIcon.size, AppTokens.icon24);
 
-    expect(settingsSelectedIcon.icon, AppIcons.settings);
-    expect(settingsSelectedIcon.selected, isTrue);
-    expect(settingsUnselectedIcon.icon, AppIcons.settings);
-    expect(settingsUnselectedIcon.selected, isFalse);
-    expect(settingsSelectedIcon.size, greaterThan(settingsUnselectedIcon.size));
-    expect(tester.takeException(), isNull);
-    handle.dispose();
-  });
+      expect(settingsSelectedIcon.icon, AppIcons.settings);
+      expect(settingsSelectedIcon.selected, isTrue);
+      expect(settingsUnselectedIcon.icon, AppIcons.settings);
+      expect(settingsUnselectedIcon.selected, isFalse);
+      expect(settingsSelectedIcon.size, AppTokens.icon24);
+      expect(settingsUnselectedIcon.size, AppTokens.icon24);
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    },
+  );
 
   testWidgets(
     'tapping the other item navigates and tapping current does nothing',

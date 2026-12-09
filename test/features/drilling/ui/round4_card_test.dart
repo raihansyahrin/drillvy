@@ -97,8 +97,8 @@ void main() {
 
       final card = tester.getRect(find.byType(ActivityCardWidget));
       final pillRect = tester.getRect(pill);
-      // Round 5 item 21: the pill sits on line 1 (with the Hole ID).
-      expect(pillRect.center.dy, lessThan(card.center.dy));
+      // Round 5b item 30: the pill is vertically centred on the card again.
+      expect(pillRect.center.dy, closeTo(card.center.dy, 2));
       expect(pillRect.center.dx, greaterThan(card.center.dx));
 
       final text = tester.widget<Text>(pill);

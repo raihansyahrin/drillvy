@@ -12,6 +12,7 @@ import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_workspace_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
@@ -48,11 +49,16 @@ void main() {
     when(
       () => images.recoverLostPhoto(),
     ).thenAnswer((_) async => const DataSuccess<String?>(null));
-    when(() => images.deleteOrphans(any())).thenAnswer((_) async {});
+    when(
+      () => images.deleteOrphans(any(), minAge: any(named: 'minAge')),
+    ).thenAnswer((_) async {});
     when(() => images.delete(any())).thenAnswer((_) async {});
   });
 
-  setUpAll(() => registerFallbackValue(<String>{}));
+  setUpAll(() {
+    registerFallbackValue(<String>{});
+    registerFallbackValue(Duration.zero);
+  });
 
   Future<void> pumpTablet(WidgetTester tester, {Size size = tablet}) async {
     tester.view.physicalSize = size;
@@ -60,7 +66,10 @@ void main() {
     addTearDown(tester.view.reset);
     final app = await tester.runAsync(() async {
       await DrillingRepository(db).saveDraft(
-        ActivityDraftModel(holeId: 'DH-ROUTE', activityDate: DateTime(2026, 12)),
+        ActivityDraftModel(
+          holeId: 'DH-ROUTE',
+          activityDate: DateTime(2026, 12),
+        ),
       );
       final settings = SettingsService(SharedPreferencesAsync());
       await settings.markLanguageChosen();
@@ -84,40 +93,43 @@ void main() {
     await tester.runAsync(db.close);
   }
 
-  ActivityWorkspaceCubit workspaceOf(WidgetTester tester) =>
-      tester.element(find.byType(Scaffold).first).read<ActivityWorkspaceCubit>();
+  ActivityWorkspaceCubit workspaceOf(WidgetTester tester) => tester
+      .element(find.byType(Scaffold).first)
+      .read<ActivityWorkspaceCubit>();
 
-  testWidgets('going back to the list on a wide screen closes the open activity', (
-    tester,
-  ) async {
-    await pumpTablet(tester);
-    await tester.tap(find.text('DH-ROUTE'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ActivityFormPage), findsOneWidget);
-    expect(workspaceOf(tester).state.selectedId, isNotNull);
+  testWidgets(
+    'going back to the list on a wide screen closes the open activity',
+    (tester) async {
+      await pumpTablet(tester);
+      await tester.tap(find.text('DH-ROUTE'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ActivityFormPage), findsOneWidget);
+      expect(workspaceOf(tester).state.selectedId, isNotNull);
 
-    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/');
-    await tester.pumpAndSettle();
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/');
+      await tester.pumpAndSettle();
 
-    expect(find.byType(ActivityFormPage), findsNothing);
-    expect(workspaceOf(tester).state.selectedId, isNull);
+      expect(find.byType(ActivityFormPage), findsNothing);
+      expect(workspaceOf(tester).state.selectedId, isNull);
 
-    await closeApp(tester);
-  });
+      await closeApp(tester);
+    },
+  );
 
-  testWidgets('the new activity button on a wide screen opens a blank form beside the list', (
-    tester,
-  ) async {
-    await pumpTablet(tester);
+  testWidgets(
+    'the new activity button on a wide screen opens a blank form beside the list',
+    (tester) async {
+      await pumpTablet(tester);
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(ActivityFormPage), findsOneWidget);
-    expect(workspaceOf(tester).state.creatingNew, isTrue);
+      expect(find.byType(ActivityFormPage), findsOneWidget);
+      expect(workspaceOf(tester).state.creatingNew, isTrue);
 
-    await closeApp(tester);
-  });
+      await closeApp(tester);
+    },
+  );
 
   testWidgets('the settings button on the home page opens settings', (
     tester,
@@ -155,19 +167,28 @@ void main() {
   testWidgets('the router shows the home page when no workspace is provided', (
     tester,
   ) async {
+    final repo = DrillingRepository(db);
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
-          RepositoryProvider<DrillingRepository>.value(
-            value: DrillingRepository(db),
-          ),
+          RepositoryProvider<DrillingRepository>.value(value: repo),
           RepositoryProvider<ImageService>.value(value: images),
         ],
-        child: MaterialApp.router(
-          routerConfig: createAppRouter(),
-          theme: AppTheme.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<DraftListCubit>(
+              create: (_) => DraftListCubit(repo, images)..start(),
+            ),
+            BlocProvider<SubmittedListCubit>(
+              create: (_) => SubmittedListCubit(repo, images)..start(),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: createAppRouter(),
+            theme: AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
         ),
       ),
     );
@@ -179,28 +200,29 @@ void main() {
     await tester.runAsync(db.close);
   });
 
-  testWidgets('the app starts with the real device services when none are given', (
-    tester,
-  ) async {
-    final directory = (await tester.runAsync(
-      () => Directory.systemTemp.createTemp('bootstrap_real_'),
-    ))!;
-    addTearDown(() => directory.delete(recursive: true));
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (call) async => directory.path,
-    );
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(
+  testWidgets(
+    'the app starts with the real device services when none are given',
+    (tester) async {
+      final directory = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('bootstrap_real_'),
+      ))!;
+      addTearDown(() => directory.delete(recursive: true));
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'),
-        null,
-      ),
-    );
+        (call) async => directory.path,
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          null,
+        ),
+      );
 
-    final app = await tester.runAsync(bootstrap);
+      final app = await tester.runAsync(bootstrap);
 
-    expect(app, isA<MultiRepositoryProvider>());
-  });
+      expect(app, isA<MultiRepositoryProvider>());
+    },
+  );
 }

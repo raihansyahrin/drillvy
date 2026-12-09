@@ -9,6 +9,7 @@ import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
@@ -67,9 +68,9 @@ void main() {
     when(
       () => repo.watchByStatus(RecordStatus.submitted),
     ).thenAnswer((_) => submitted.stream);
-    when(
-      () => repo.getById(any()),
-    ).thenAnswer((_) async => const DataFailed(AppFailure(FailureCode.notFound)));
+    when(() => repo.getById(any())).thenAnswer(
+      (_) async => const DataFailed(AppFailure(FailureCode.notFound)),
+    );
   });
 
   tearDown(() async {
@@ -92,13 +93,23 @@ void main() {
           RepositoryProvider<DrillingRepository>.value(value: repo),
           RepositoryProvider<ImageService>.value(value: images),
         ],
-        child: MediaQuery(
-          data: MediaQueryData(disableAnimations: disableAnimations),
-          child: MaterialApp.router(
-            routerConfig: router,
-            theme: AppTheme.dark(),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<DraftListCubit>(
+              create: (_) => DraftListCubit(repo, images)..start(),
+            ),
+            BlocProvider<SubmittedListCubit>(
+              create: (_) => SubmittedListCubit(repo, images)..start(),
+            ),
+          ],
+          child: MediaQuery(
+            data: MediaQueryData(disableAnimations: disableAnimations),
+            child: MaterialApp.router(
+              routerConfig: router,
+              theme: AppTheme.dark(),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+            ),
           ),
         ),
       ),

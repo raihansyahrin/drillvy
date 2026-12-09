@@ -8,14 +8,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/app_nav_bar.dart';
 import '../../../../core/layout/window_size_helper.dart';
-import '../../../../core/services/image_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/header_fade_background.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/models/drilling_activity_model.dart';
-import '../../data/repositories/drilling_repository.dart';
 import '../cubit/activity_list_cubit.dart';
 import '../cubit/activity_list_state.dart';
 import '../cubit/activity_workspace_cubit.dart';
@@ -44,11 +42,8 @@ class _HomePageState extends State<HomePage>
     if (widget.initialTab != null) {
       _workspaceCubit?.setTab(widget.initialTab!);
     }
-    final repo = context.read<DrillingRepository>();
-    final images = context.read<ImageService>();
-    _draftCubit = ActivityListCubit(repo, images, RecordStatus.draft)..start();
-    _submittedCubit = ActivityListCubit(repo, images, RecordStatus.submitted)
-      ..start();
+    _draftCubit = context.read<DraftListCubit>();
+    _submittedCubit = context.read<SubmittedListCubit>();
   }
 
   @override
@@ -103,8 +98,6 @@ class _HomePageState extends State<HomePage>
   void dispose() {
     _tabController?.removeListener(_onTabChanged);
     _tabController?.dispose();
-    unawaited(_draftCubit.close());
-    unawaited(_submittedCubit.close());
     super.dispose();
   }
 

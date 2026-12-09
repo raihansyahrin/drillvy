@@ -167,7 +167,7 @@ void main() {
     expect(trash, findsOneWidget);
     expect(
       tester.widget<AppIcon>(trash).color,
-      AppTheme.dark().extension<AppTokens>()!.danger,
+      AppTheme.dark().extension<AppTokens>()!.destructive,
     );
   });
 

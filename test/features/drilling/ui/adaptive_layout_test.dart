@@ -61,7 +61,9 @@ void main() {
     when(
       () => images.recoverLostPhoto(),
     ).thenAnswer((_) async => const DataSuccess<String?>(null));
-    when(() => images.deleteOrphans(any())).thenAnswer((_) async {});
+    when(
+      () => images.deleteOrphans(any(), minAge: any(named: 'minAge')),
+    ).thenAnswer((_) async {});
     when(() => images.delete(any())).thenAnswer((_) async {});
     when(() => sensors.isUnsteady(any(), any())).thenReturn(false);
     when(() => sensors.tilt(any())).thenReturn((pitchDeg: 0.0, rollDeg: 0.0));
@@ -69,6 +71,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(<String>{});
+    registerFallbackValue(Duration.zero);
     registerFallbackValue(SensorType.accelerometer);
     registerFallbackValue(reading);
   });
