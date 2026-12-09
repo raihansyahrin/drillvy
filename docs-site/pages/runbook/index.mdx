@@ -18,15 +18,15 @@ Record the owner, time, affected version, and next update time. Raise the severi
 
 ## Triage
 
-1. Record the device model, OS version, app build, environment, the exact action, and whether the issue happens offline. Ask for the time and the error message. Do not ask for Hole IDs or photos.
+1. Record the device model, OS version, app build, the exact action, and whether the issue happens offline. Ask for the time and the error message. Do not ask for Hole IDs or photos.
 2. Preserve app storage. Do not uninstall the app or clear its data on the only affected device.
-3. On a staging build, collect only the needed redacted log lines from Settings.
+3. Ask the user for the app version only. The app keeps no error log page.
 4. Reproduce on an isolated device or test database. Add a regression test that fails first.
 
 ## Fix and release
 
 1. Start a `hotfix/<id>` branch from the affected release. Change the root cause. Keep the existing tests.
-2. Run `tool/verify.sh`. Test the fix on a device when the staging flavor is available.
+2. Run `tool/verify.sh`. Test the fix on a device.
 3. For an Android update, roll out in stages: 5%, then 20%, then 100%. Check crash, save, and data-loss signals at each step.
 4. To roll back, ship the previous good code as a new version with a higher `versionCode`. Installed Android apps cannot downgrade in place.
 5. After recovery, write a short incident note. Include the timeline, impact, root cause, verification, release versions, and prevention. Remove device data and user content.

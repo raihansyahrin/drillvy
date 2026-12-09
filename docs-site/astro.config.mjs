@@ -60,8 +60,10 @@ export default defineConfig({
       sidebar: [
         { label: 'Get started', translations: { id: 'Mulai' }, collapsed: true, items: [{ slug: 'get-started' }] },
         { label: 'Features', translations: { id: 'Fitur' }, collapsed: true, items: [{ slug: 'features' }] },
+        { label: 'Project structure', translations: { id: 'Struktur proyek' }, collapsed: true, items: [{ slug: 'project-structure' }] },
         { label: 'Architecture', translations: { id: 'Arsitektur' }, collapsed: true, items: [{ slug: 'architecture' }] },
         { label: 'Testing', translations: { id: 'Pengujian' }, collapsed: true, items: [{ slug: 'testing' }] },
+        { label: 'Test reference', translations: { id: 'Referensi tes' }, collapsed: true, items: [{ slug: 'test-reference' }] },
         { label: 'Performance', translations: { id: 'Performa' }, collapsed: true, items: [{ slug: 'performance' }] },
         { label: 'Runbook', translations: { id: 'Runbook' }, collapsed: true, items: [{ slug: 'runbook' }] },
         { label: 'Decisions', translations: { id: 'Keputusan' }, collapsed: true, items: [{ slug: 'decisions' }] },

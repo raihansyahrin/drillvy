@@ -1,0 +1,257 @@
+---
+title: Struktur proyek dan referensi berkas
+description: Setiap folder dan berkas di lib/ dengan satu baris fungsi dan pemakainya.
+---
+
+Halaman ini dibuat dari berkas nyata oleh `docs-site/scripts/gen-reference.mjs`. Build gagal kalau ada berkas tanpa catatan.
+
+
+## `lib/`
+
+Titik masuk aplikasi.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `main.dart` | Memulai aplikasi: membuat layanan, lalu menjalankan DrillingApp. | - |
+
+## `lib/app/`
+
+Kerangka aplikasi: startup, rute, bilah navigasi, penyambungan platform.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `app.dart` | Widget akar: MaterialApp.router, tema, bahasa, provider. | `bootstrap` |
+| `app_bloc_observer.dart` | Mencatat error Cubit ke log error lokal. | `bootstrap` |
+| `app_nav_bar.dart` | Bilah navigasi bawah (Aktivitas dan Pengaturan). | `home_page`, `activity_list_widget`, `empty_state_widget` +1 |
+| `bootstrap.dart` | Membuat layanan, memuat pengaturan, memulihkan foto yang hilang, mengembalikan aplikasi siap. | `main` |
+| `platform_adapters.dart` | Membuat database, pengaturan dan layanan sensor asli. Tes menggantinya. | `bootstrap` |
+| `router.dart` | Tabel rute go_router: Home, form, detail, Pengaturan. | `app`, `app_nav_bar`, `bootstrap` +5 |
+
+## `lib/core/config/`
+
+Konstanta dan info waktu build.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `app_info.dart` | Nama aplikasi, versi dan saklar data contoh (mati di build release). | `bootstrap`, `activity_list_widget`, `settings_page` +1 |
+| `app_perf.dart` | Saklar performa seperti tampilan sensor pseudo 3D. | `app_nav_bar` |
+
+## `lib/core/constants/`
+
+Batas tetap yang dipakai validasi.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `app_limits.dart` | Batas: panjang ID lubang, ukuran foto, waktu tahan sensor. | `image_service`, `sensor_service`, `app_snackbar` +3 |
+
+## `lib/core/database/`
+
+Database SQLite drift.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `app_database.dart` | Tabel drift (aktivitas, pembacaan sensor) dan kelas database. | `bootstrap`, `platform_adapters`, `drilling_repository` |
+| `app_database.g.dart` | Dibuat oleh drift. Jangan diubah. | - |
+
+## `lib/core/layout/`
+
+Kelas ukuran layar (ponsel atau tablet).
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `window_size_helper.dart` | Membedakan ponsel dan tablet. Dua panel hanya di tablet. | `router`, `activity_form_page`, `activity_workspace_page` +3 |
+
+## `lib/core/resources/`
+
+Tipe hasil dan kegagalan.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `app_failure.dart` | Kode kegagalan dan tipe error AppFailure. | `app_bloc_observer`, `data_state`, `image_service` +7 |
+| `data_state.dart` | Pembungkus hasil DataSuccess atau DataFailed. | `bootstrap`, `image_service`, `sensor_service` +5 |
+
+## `lib/core/services/`
+
+Layanan perangkat: kamera dan foto, sensor, pengaturan, log error.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `error_log_service.dart` | Menyimpan log error lokal singkat di perangkat. | `app_bloc_observer`, `bootstrap`, `main` |
+| `image_service.dart` | Izin kamera, ambil foto, kompresi dan pembersihan. | `bootstrap`, `platform_adapters`, `activity_form_cubit` +4 |
+| `sensor_service.dart` | Membaca akselerometer dan giroskop dan merata-ratakan satu tangkapan. | `bootstrap`, `platform_adapters`, `activity_form_cubit` +2 |
+| `settings_service.dart` | Menyimpan tema, bahasa dan toggle grid di perangkat. | `bootstrap`, `platform_adapters`, `home_page` +2 |
+
+## `lib/core/theme/`
+
+Warna, token, data tema, gradasi header.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `app_colors.dart` | Palet warna terang dan gelap. | `app_nav_bar`, `app_tokens`, `app_card` |
+| `app_theme.dart` | Membuat ThemeData terang dan gelap. | `app`, `activity_form_page`, `home_page` +1 |
+| `app_tokens.dart` | Token jarak, radius dan teks, dibaca lewat context.tokens. | `app_nav_bar`, `app_theme`, `header_fade_background` +44 |
+| `header_fade_background.dart` | Gradasi di belakang header semua layar. | `activity_form_page`, `home_page`, `activity_date_header` +1 |
+
+## `lib/core/utils/`
+
+Pembantu format tanggal.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `app_date_format.dart` | Satu format tanggal aplikasi (Wed, 9 Dec 2026). | `activity_card_widget`, `activity_filter_sheet`, `activity_grid_card_widget` +4 |
+| `detail_date_format.dart` | Memilih teks tanggal terpanjang yang muat satu baris. | `read_only_detail_body` |
+
+## `lib/core/widgets/`
+
+Bagian UI bersama untuk semua layar.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `app_bottom_sheet.dart` | Cangkang bottom sheet standar. | `camera_permission_sheet` |
+| `app_button.dart` | Tombol dalam semua varian dan ukuran. | `app_dialog`, `camera_permission_sheet` |
+| `app_card.dart` | Kartu bulat dengan efek tekan opsional. | `app_skeleton` |
+| `app_dialog.dart` | Dialog standar dengan judul, isi dan aksi. | - |
+| `app_field_tile.dart` | Cangkang field form yang bisa diketuk dengan border aksen. | - |
+| `app_icon.dart` | Set ikon (SVG) dan widget AppIcon. | `app_bottom_sheet`, `app_field_tile`, `app_icon_button` +4 |
+| `app_icon_button.dart` | Tombol ikon dengan area ketuk 56 dp dan tooltip. | `app_bottom_sheet` |
+| `app_section_label.dart` | Label kecil di atas sekelompok field. | - |
+| `app_sheet_row.dart` | Baris pilihan untuk bottom sheet. | - |
+| `app_skeleton.dart` | Placeholder shimmer saat memuat. | - |
+| `app_snackbar.dart` | Banner atas dan pill centang singkat setelah Simpan atau Kirim. | - |
+| `app_widgets.dart` | Berkas barrel: satu import untuk semua widget bersama. | `app_nav_bar`, `activity_form_page`, `activity_workspace_page` +26 |
+
+## `lib/features/drilling/data/models/`
+
+Kelas data untuk aktivitas, draf, pembacaan sensor.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `activity_draft_model.dart` | Potret form untuk memulihkan draf. | `drilling_activity_model`, `drilling_repository`, `activity_form_cubit` +6 |
+| `drilling_activity_model.dart` | Satu aktivitas, dengan status rekaman (draf atau terkirim) dan status kerja. | `activity_draft_model`, `drilling_repository`, `activity_form_cubit` +15 |
+| `sensor_reading_model.dart` | Satu pembacaan sensor (akselerometer atau giroskop). | `sensor_service`, `activity_draft_model`, `drilling_activity_model` +10 |
+
+## `lib/features/drilling/data/repositories/`
+
+Satu-satunya kode yang membaca dan menulis aktivitas di database.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `drilling_repository.dart` | Simpan, muat, daftar, kirim, hapus dan cek duplikat aktivitas. | `bootstrap`, `activity_form_cubit`, `activity_list_cubit` +2 |
+
+## `lib/features/drilling/ui/cubit/`
+
+Pemegang state (Cubit) untuk daftar, workspace dan form.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `activity_form_cubit.dart` | Logika form: field, validasi, tangkap sensor, foto, simpan dan kirim. | `bootstrap`, `activity_form_page`, `form_app_bar` +7 |
+| `activity_form_state.dart` | State form dan aturan field kurang atau buang. | `activity_form_cubit`, `activity_form_page`, `form_app_bar` +6 |
+| `activity_list_cubit.dart` | Daftar draf dan rekaman terkirim, dengan filter dan urutan. | `bootstrap`, `home_page`, `activity_list_widget` |
+| `activity_list_state.dart` | State daftar, opsi filter dan urutan. | `activity_list_cubit`, `activity_filter_sheet`, `activity_list_widget` |
+| `activity_workspace_cubit.dart` | Memuat satu aktivitas untuk form atau layar detail. | `bootstrap`, `router`, `activity_form_page` +1 |
+| `activity_workspace_state.dart` | State workspace: memuat, siap, gagal. | `activity_workspace_cubit` |
+
+## `lib/features/drilling/ui/helper/`
+
+Pembantu Dart murni tanpa widget.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `activity_validator_helper.dart` | Memeriksa tiap field dan mengembalikan masalah pertama. | `activity_form_cubit`, `activity_form_state`, `activity_form_page` +5 |
+| `date_groups.dart` | Mengelompokkan daftar per tanggal (Hari ini, Kemarin, tanggal). | `activity_list_widget` |
+
+## `lib/features/drilling/ui/pages/`
+
+Layar penuh.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `activity_form_page.dart` | Layar form untuk aktivitas baru, draf atau detail baca saja. | `router` |
+| `activity_workspace_page.dart` | Membuka layar yang tepat (form atau detail) untuk id aktivitas. | `router` |
+| `form_scroll_controller.dart` | Aturan scroll form: header muncul atau sembunyi, pudar bawah. | `activity_form_page`, `form_body`, `form_scroll_chrome` |
+| `home_page.dart` | Home: tab draf dan terkirim, daftar atau grid, filter, header tanggal menempel. | `router`, `activity_workspace_page` |
+
+## `lib/features/drilling/ui/widgets/`
+
+Bagian dari layar pengeboran.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `activity_card_widget.dart` | Kartu daftar untuk satu aktivitas. | `activity_list_widget` |
+| `activity_date_header.dart` | Header tanggal yang menempel di dalam daftar. | `activity_list_widget` |
+| `activity_filter_sheet.dart` | Bottom sheet untuk filter dan urutan daftar. | `activity_list_widget` |
+| `activity_grid_card_widget.dart` | Kartu grid dua kolom ringkas dengan nilai X Y Z. | `activity_list_widget` |
+| `activity_list_widget.dart` | Daftar atau grid dengan headernya (jumlah draf, toggle, filter). | `home_page` |
+| `app_date_picker_sheet.dart` | Bottom sheet pemilih tanggal. | `activity_filter_sheet`, `date_field_widget` |
+| `camera_permission_sheet.dart` | Sheet yang meminta izin kamera dan menjelaskan penolakan. | `form_photo_flow` |
+| `constrained_body_widget.dart` | Membatasi lebar isi dan menentukan satu atau dua kolom form. | `form_body`, `read_only_detail_body` |
+| `date_field_widget.dart` | Field tanggal pada form. | `form_identity_fields` |
+| `delete_draft_button_widget.dart` | Tombol hapus draf. | - |
+| `discard_dialog_widget.dart` | Dialog saat keluar dari form dengan perubahan belum disimpan. | `activity_form_page` |
+| `draft_detail_actions_widget.dart` | Dialog konfirmasi hapus draf. | `activity_form_page` |
+| `duplicate_dialog_widget.dart` | Dialog saat ID lubang sudah ada. | `activity_form_page` |
+| `duplicate_notice_widget.dart` | Pemberitahuan sebaris untuk ID lubang duplikat. | `form_identity_fields` |
+| `empty_state_widget.dart` | Ilustrasi dan teks daftar kosong. | `activity_list_widget` |
+| `form_actions_widget.dart` | Tombol Kirim dengan jumlah field tersisa. | `form_bottom_actions` |
+| `hole_id_field_widget.dart` | Field teks ID lubang. | `form_identity_fields` |
+| `offline_notice_widget.dart` | Pemberitahuan bahwa aplikasi bekerja offline. | `activity_list_widget` |
+| `photo_picker_widget.dart` | Kotak pratinjau foto dengan aksi tambah dan ganti. | `activity_grid_card_widget`, `form_photo_status_fields`, `read_only_detail_body` +1 |
+| `read_only_detail_body.dart` | Metadata rekaman terkirim (sheet info). | `form_app_bar`, `form_body` |
+| `save_status_label_widget.dart` | Label waktu simpan terakhir. | `form_bottom_actions` |
+| `sensor_axes_widget.dart` | Tampilan X Y Z langsung: gelembung dan batang (akselerometer), rotasi (giroskop). | `sensor_capture_widget` |
+| `sensor_capture_widget.dart` | Alur tangkap sensor: mulai, tahan diam, selesai. | `form_sensor_field`, `read_only_detail_body` |
+| `work_status_dropdown_widget.dart` | Dropdown status kerja. | `form_photo_status_fields` |
+| `work_status_pill_widget.dart` | Pill berwarna untuk Selesai atau Belum Selesai. | `activity_card_widget`, `activity_grid_card_widget`, `read_only_detail_body` |
+
+## `lib/features/drilling/ui/widgets/form/`
+
+Bagian form aktivitas, satu berkas per kartu atau area.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `form_app_bar.dart` | Bilah atas form: tutup atau kembali, judul, aksi detail. | `activity_form_page` |
+| `form_body.dart` | Kolom form yang bisa di-scroll berisi kartu field. | `activity_form_page` |
+| `form_bottom_actions.dart` | Bilah bawah: waktu simpan, field kurang, Simpan draf dan Kirim. | `form_body` |
+| `form_identity_fields.dart` | Kartu tanggal, ID lubang dan pemberitahuan duplikat. | `form_body` |
+| `form_photo_flow.dart` | Alur ambil foto: izin dulu, lalu kamera atau galeri. | `activity_form_page` |
+| `form_photo_status_fields.dart` | Kartu foto dan kartu status kerja. | `form_body` |
+| `form_pop_scope.dart` | Menangkap tombol Back sistem saat form punya perubahan belum disimpan. | `activity_form_page` |
+| `form_scroll_chrome.dart` | Pudar bawah dan panah scroll ke bawah. | `form_body` |
+| `form_sensor_field.dart` | Kartu tangkap untuk satu sensor. | `form_body` |
+| `form_status_views.dart` | Tampilan skeleton dan pesan error form. | `activity_form_page` |
+
+## `lib/features/settings/data/`
+
+Penulis data contoh.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `sample_data_seeder.dart` | Menulis atau menghapus rekaman contoh (hanya build non-release). | `bootstrap`, `activity_list_widget`, `sample_data_cubit` +1 |
+
+## `lib/features/settings/ui/cubit/`
+
+Pemegang state untuk pengaturan dan data contoh.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `sample_data_cubit.dart` | State tombol Isi dan Hapus data contoh. | `settings_page` |
+| `sample_data_state.dart` | State data contoh. | `sample_data_cubit`, `settings_page` |
+| `settings_cubit.dart` | Logika pengaturan tema, bahasa dan grid. | `app`, `bootstrap`, `language_selector_widget` +1 |
+| `settings_state.dart` | State pengaturan. | `app`, `settings_cubit`, `language_selector_widget` +1 |
+
+## `lib/features/settings/ui/pages/`
+
+Layar Pengaturan.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `settings_page.dart` | Layar Pengaturan. | `router` |
+
+## `lib/features/settings/ui/widgets/`
+
+Pemilih tema dan bahasa.
+
+| Berkas | Fungsi | Dipakai oleh |
+| --- | --- | --- |
+| `language_selector_widget.dart` | Pemilih bahasa (Inggris, Indonesia). | `settings_page` |
+| `theme_selector_widget.dart` | Pemilih tema (sistem, terang, gelap). | `settings_page` |

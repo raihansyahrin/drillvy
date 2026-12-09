@@ -1,0 +1,183 @@
+---
+title: Test reference
+description: How the tests are grouped, how to run each kind, and what each test file guards.
+---
+
+The case names below are read from the test files, so they match the code.
+
+## How to run
+
+| Kind | What it covers | Command |
+| --- | --- | --- |
+| Unit | Plain Dart logic: models, cubits, helpers, services. | `flutter test test/core test/features` |
+| Widget | One widget or screen in a test harness. Checks what the user sees and taps. | `flutter test test/features` |
+| Golden | Screenshot compare of real screens at phone and tablet sizes (`test/golden`). | `flutter test test/golden`; update with `tool/update_goldens.sh` |
+| Screen size matrix | Every screen at 364 phone, tablet and landscape sizes (`screen_size_matrix_test`). Catches overflow. | `flutter test test/features/drilling/ui` |
+| Integration | Full flow on a real device (`integration_test/app_flow_test.dart`). | `flutter test integration_test/app_flow_test.dart -d DEVICE_ID` |
+| Performance | Frame time on Home and the form (`integration_test/perf_scroll_test.dart`). | `flutter drive --profile -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart` |
+| All tests | | `flutter test` (all), `bash tool/verify.sh` (analyze, tests, coverage, secret scan) |
+
+## `integration_test/`
+
+Runs on a real device: full flow and speed.
+
+| File | What it checks | Cases |
+| --- | --- | --- |
+| `app_flow_test.dart` | field flow: draft, edit, submit, read-only; autosaved draft survives an app restart | 2 |
+| `perf_scroll_test.dart` | scroll home and form | 1 |
+
+## `test/app/`
+
+App shell: startup, routes, nav bar.
+
+| File | What it checks | Cases |
+| --- | --- | --- |
+| `app_nav_bar_test.dart` | renders exactly 2 keyed items and no Text widget; each nav item has at least 48x48 dp hit area; exposes button and selected semantics in English; … | 6 |
+| `app_test.dart` | app opens on the home page with Offline and Online tabs; an unsupported system language falls back to English; app respects the disable animations setting; … | 4 |
+| `home_cubits_persistence_test.dart` | shows skeleton on first launch, then keeps list and filter across settings navigation | 1 |
+| `round5b_startup_test.dart` | bootstrap returns without waiting for the orphan sweep, ; deleteOrphans with minAge keeps a fresh file, removes an old orphan | 2 |
+| `router_test.dart` | tab offline opens home on the Offline tab; tab online opens home on the Online tab; new activity route opens the form without an id; … | 9 |
+| `router_workspace_test.dart` | going back to the list on a wide screen closes the open activity; the new activity button on a wide screen opens a blank form beside the list; phone landscape shows the plain home page, not the workspace; … | 8 |
+
+## `test/core/`
+
+Shared services, theme, layout, widgets and database.
+
+| File | What it checks | Cases |
+| --- | --- | --- |
+| `config/app_info_test.dart` | AppInfo.full matches the version line in pubspec.yaml | 1 |
+| `database/app_database_schema_test.dart` | the activity table columns are only usable by the code generator; the sensor table columns are only usable by the code generator; a database opened on the device keeps its rows on disk; … | 4 |
+| `database/app_database_test.dart` | rejects a work status outside complete and not_complete; rejects a record status outside draft and submitted; rejects two activities with the same uuid; … | 8 |
+| `database/migration_test.dart` | schema v1 matches the dumped schema; schema v1 passes Drift migration verification | 2 |
+| `layout/window_size_helper_test.dart` | 599 is compact; 600 is medium; 839 is medium; … | 13 |
+| `resources/data_state_test.dart` | DataFailed carries the failure code; DataSuccess carries the data value; AppFailure equality uses code only when cause is null; … | 4 |
+| `services/error_log_service_test.dart` | records one JSON line without form data; rotates the log at 512 KB keeping one old file; truncates long messages to 500 characters; … | 7 |
+| `services/image_service_edge_test.dart` | simultaneous picks with one clock value keep both files | 1 |
+| `services/image_service_failure_test.dart` | the camera permission status comes from the permission handler; opening app settings goes through the permission handler; picking a photo fails with an unknown failure when the picker breaks; … | 7 |
+| `services/image_service_test.dart` | saves the first compression attempt under 100000 bytes; never saves a file of exactly 100000 bytes; returns null and saves nothing when the user cancels; … | 12 |
+| `services/sensor_service_cleanup_test.dart` | cancels the sensor subscription after … | 1 |
+| `services/sensor_service_failure_test.dart` | capture reports the sensor as unavailable when its stream ends with no samples; capture reports the sensor as unavailable when it cannot be started | 2 |
+| `services/sensor_service_test.dart` | averages samples collected over one second; captures gyroscope samples over one second; reports sensor unavailable when no sample arrives within three seconds; … | 10 |
+| `services/settings_service_test.dart` | theme mode defaults to system and persists dark; locale defaults to null and persists id; coachmark flags persist; … | 6 |
+| `theme/app_theme_test.dart` | every text token has at least 7:1 contrast on its surface in light and dark; the offline chip does not use the danger color | 2 |
+| `theme/app_tokens_test.dart` | copying tokens without changes keeps every colour; copying tokens replaces only the colours given; blending tokens at the ends gives the original sets; … | 4 |
+| `theme/apple_tokens_test.dart` | light tokens and AppColors match Apple light palette; dark tokens and AppColors match Apple dark palette; … tokens meet minimum contrast ratios; … | 5 |
+| `theme/beranda_palette_test.dart` | dark tokens and AppColors match S1 dark Strava palette; light tokens and AppColors match S1 light Strava palette; … meets 7:1 text and 4.5:1 orange/accent contrast; … | 4 |
+| `theme/no_material_icons_test.dart` | lib/ contains zero Material Icons. references; lib/ has no direct iconoir_flutter or lucide_icons_flutter imports outside lib/core/widgets | 2 |
+| `theme/no_ripple_test.dart` | light and dark themes turn the ripple off | 1 |
+| `theme/orange_softer_test.dart` | onPrimary on primary is at least 5.5:1 in both themes; no FC4C02 literal is left in lib | 2 |
+| `theme/radius_tokens_test.dart` | AppTokens defines the radius scale; no raw radius literal above 3 outside app_tokens.dart | 2 |
+| `utils/app_date_format_test.dart` | English uses EEE, d MMM y; Indonesian uses the same pattern with local names; a single-digit day is not zero padded; … | 4 |
+| `utils/detail_date_format_test.dart` | en: full form when it fits, then short month, then short weekday; id: full form when it fits, then short month, then short weekday | 2 |
+| `widgets/app_snackbar_confirmation_test.dart` | confirmation pill shows, ignores touches, disappears by itself | 1 |
+| `widgets/app_snackbar_timing_test.dart` | info banner lasts 3 s; undo banner lasts 4 s and runs its action; banner dismisses on swipe up; … | 4 |
+| `widgets/no_raw_material_kit_test.dart` | lib/core/widgets/app_widgets.dart barrel exists; no raw Material dialogs, sheets, snackbars, or buttons exist outside lib/core/widgets | 2 |
+
+## `test/features/`
+
+Screens and logic per feature.
+
+| File | What it checks | Cases |
+| --- | --- | --- |
+| `drilling/data/drilling_repository_edge_test.dart` | concurrent duplicate submit creates one row; equal new drafts remain separate concurrent submissions; failed database opening maps to a failure without an uncaught error; … | 4 |
+| `drilling/data/drilling_repository_failure_test.dart` | reading an activity fails with a database failure when the database is closed; deleting a draft fails with a database failure when the database is closed; restoring a draft fails with a database failure when the database is closed; … | 6 |
+| `drilling/data/drilling_repository_stress_test.dart` | stress: watchByStatus returns 10000 drafts in order | 1 |
+| `drilling/data/drilling_repository_test.dart` | saves a draft with only a hole id; trims the hole id before saving; updating a draft keeps its id and uuid; … | 17 |
+| `drilling/ui/activity_date_header_fade_test.dart` | …: pinned date header matches the page fade at two scroll positions; …: cards under the pinned date header do not show through | 2 |
+| `drilling/ui/activity_date_headers_test.dart` | newest sort shows headers in English; headers are in Indonesian for the id locale; oldest sort shows headers in reverse order; … | 7 |
+| `drilling/ui/activity_form_cubit_failure_test.dart` | a failed autosave stops saving and shows the failure; a failed explicit save keeps the form open and shows the failure | 2 |
+| `drilling/ui/activity_form_cubit_test.dart` | autosaves 800 ms after the last change once hole id exists; autosave reuses the id from the first save; no autosave while hole id is blank; … | 7 |
+| `drilling/ui/activity_form_discard_test.dart` | discard restores the loaded draft after autosave ran; discard before autosave fires leaves the draft untouched; discard of a new activity deletes the row autosave inserted; … | 8 |
+| `drilling/ui/activity_form_page_flow_test.dart` | a form that fails to load offers retry and then shows the activity; submit stays disabled without a date and shows no required text; saving a duplicate draft anyway saves the draft; … | 6 |
+| `drilling/ui/activity_form_page_test.dart` | shows every required field from the spec in vertical order; Save as Draft is a button right above Submit, not in the app bar; date picker does not allow dates after today; … | 34 |
+| `drilling/ui/activity_form_tap_outside_test.dart` | Hole ID TextField wires onTapOutside; focus Hole ID, tap blank area unfocuses, then focus again and tap Simpan draf still works; opening date picker, photo picker, or status dropdown unfocuses Hole ID | 3 |
+| `drilling/ui/activity_form_v3_test.dart` | app bar shows close X and centered 17 bold title; accent Simpan draf sits above Kirim; names the unfilled cards and hides when all 6 are filled; Hole ID uses 20 bold input and hides counter until near limit; … | 10 |
+| `drilling/ui/activity_list_cubit_failure_test.dart` | a failed delete keeps the item in the list and shows the failure; a failed undo keeps the deleted item gone and shows the failure; deleting a second draft removes the first draft photo for good | 3 |
+| `drilling/ui/activity_list_cubit_test.dart` | delete removes the item and keeps it for undo; undo restores the deleted draft with the same uuid and photo; deletes the photo file only after eight seconds; … | 5 |
+| `drilling/ui/activity_list_samples_test.dart` | load samples on an empty list adds the sample drafts; load samples without a seeder opens settings; the sent tab on an empty list offers no sample action | 3 |
+| `drilling/ui/activity_validator_helper_test.dart` | draft needs only a non-blank hole id; submit lists every missing field | 2 |
+| `drilling/ui/adaptive_layout_test.dart` | expanded width shows the list and the form side by side; medium width limits the form to 600 dp; rotating keeps the hole id and the selected tab; … | 5 |
+| `drilling/ui/batch_b_feedback_test.dart` | 800 ms autosave does NOT flip Simpan draf or Kirim into loading state, while manual save does; tapping X at real coordinates with HeaderFadeBackground, status bar inset, and direct /activity/new route leaves form cleanly; tapping X at real coordinates when dirty opens DiscardDialogWidget and Discard returns home; … | 13 |
+| `drilling/ui/camera_permission_page_test.dart` | first camera tap shows the explanation sheet with one Continue button; tapping Continue asks for camera permission once; granting permission on the explanation sheet opens the camera; … | 14 |
+| `drilling/ui/card_rail_test.dart` | pill text is never truncated and nothing overflows at 320 dp, 200% text; chevron centre x is identical for Complete, Not Complete and no status | 2 |
+| `drilling/ui/cubit_states_test.dart` | each list status answers true for itself only; each workspace status answers true for itself only; each form status answers true for itself only; … | 8 |
+| `drilling/ui/date_groups_test.dart` | empty list gives no groups; newest first: buckets in order with midnight boundaries; oldest first reverses the bucket order; … | 7 |
+| `drilling/ui/date_picker_sheet_test.dart` | opens BottomSheet with Pilih tanggal, Monday-first grid, &gt;= 48 dp cells, and selects day; supports switching month and year, and cancels with Batal; disables future dates after today and exposes selected day semantics; … | 4 |
+| `drilling/ui/form_n4_n8_test.dart` | shows hints for Status, Hole ID, and null Date in id and en; aligns action pills to right inner edge of card at …()&#125; dp; Ambil data keeps identical size while capturing; … | 6 |
+| `drilling/ui/form_widgets_test.dart` | choosing a date in the picker reports it; closing the date picker keeps the date unchanged; choosing gallery in the source sheet reports the gallery; … | 4 |
+| `drilling/ui/grid_card_axes_test.dart` | shows X, Y, Z letters in axis colours for both sensors; X, Y, Z values sit on one row for both sensors; all sensor values use the same font size; … | 18 |
+| `drilling/ui/hold_still_warning_alignment_test.dart` | warning icon is vertically centered on the one-line text; warning icon aligns with first line when text wraps at 200% scale, 320 dp | 2 |
+| `drilling/ui/home_apple_style_test.dart` | TabBar keeps 2 tabs styled without underline or divider; app bar has no settings gear IconButton and settings label is in nav bar; FAB is present and opens the new activity form; … | 4 |
+| `drilling/ui/home_card_style_fade_test.dart` | HomePage renders radial orange glow in dark and light; ActivityFormPage renders radial orange glow; SettingsPage uses radial glow and radius 24 grouped cards | 3 |
+| `drilling/ui/home_grid_layout_test.dart` | toggle switches to the grid and saves the choice; grid card shows hole id, status pill, sensor previews and the ; grid and list cards use the same status pill widget; … | 5 |
+| `drilling/ui/home_page_test.dart` | shows two tabs labelled Offline and Online; Offline tab lists drafts and Online tab lists submitted; FAB opens the new activity form; … | 22 |
+| `drilling/ui/home_shimmer_test.dart` | shows 4 skeleton cards, hides 0 tab count, exposes Memuat semantics, then shows real cards; is static when disableAnimations and disposes controller cleanly | 2 |
+| `drilling/ui/home_summary_test.dart` | shows Aktivitas 30 bold in id with no date line or resume card; shows Activities 30 bold in en with no date line or resume card; uses underline orange indicator and no count in the tabs; … | 8 |
+| `drilling/ui/home_tab_nav_polish_test.dart` | AppNavBar selected icon uses theme accent and unselected uses textSecondary; HomePage configures transparent overlay style and surface bg; ActivityFormPage configures overlay style per theme; … | 6 |
+| `drilling/ui/offline_info_sheet_test.dart` | renders ghost info button left of the list caption in &gt;= 56 dp tap target; tapping info button opens sheet with Disimpan di perangkat copy and Mengerti button | 2 |
+| `drilling/ui/performance_hygiene_test.dart` | AppNavBar BackdropFilter is bounded by RepaintBoundary, sigma &lt;= 20, and disabled when disableAnimations; HomePage uses ValueKey(id), RepaintBoundary around top fade, and no saveLayer traps; HomePage and ActivityFormPage dispose controllers, focus nodes, and tickers cleanly | 3 |
+| `drilling/ui/photo_status_confirm_n10_n13_test.dart` | portrait photo uses clamped [3/4..16/9] aspect, &lt;= 320 height, radius 20, BoxFit.cover, cacheWidth, and leaves stored file untouched; landscape wide photo clamps aspect ratio to 16/9; tapping photo preview opens full-screen viewer with InteractiveViewer, BoxFit.contain, and &gt;= 48 dp close button; … | 11 |
+| `drilling/ui/rebuild_scope_test.dart` | ActivityCardWidget is StatelessWidget and pressing it preserves card content instances; typing in Hole ID preserves date, sensor, photo, and status widget instances; capturing accelerometer rebuilds only the accelerometer subtree; … | 4 |
+| `drilling/ui/round3_card_status_test.dart` | shows Complete / Not Complete text and no record-status label; pill is tinted green (Complete) or amber (Not Complete); pill is vertically centered on the card, draft and submitted; … | 8 |
+| `drilling/ui/round3_form_test.dart` | editing other fields of a draft that has a twin shows no notice; changing Hole ID to collide shows a compact inline warning; View opens the twin; … | 21 |
+| `drilling/ui/round4_card_test.dart` | date reads weekday, day, short month and year in id; date reads weekday, day, short month and year in en; card face has no delete button; … | 7 |
+| `drilling/ui/round4_detail_test.dart` | tapping a draft opens a read-only detail with Ubah and Hapus; Ubah opens the edit route for the draft; a submitted record has neither Ubah nor Hapus; … | 6 |
+| `drilling/ui/round4_form_test.dart` | Kirim is truly disabled while fewer than 6 data are filled; tapping the caption focuses the first missing field; Kirim is enabled when all 6 required data are filled; … | 7 |
+| `drilling/ui/round4_home_list_test.dart` | FAB is a flat rounded rectangle 60 dp with no glow; caption is only Draf or Terkirim, with no count and no dot; filter button sits at the right of the caption row; … | 12 |
+| `drilling/ui/round4_sensor_test.dart` | accelerometer shows a 132 dp bubble level; accelerometer shows tilt in degrees with one decimal; accelerometer rows show X Y Z with the value; … | 6 |
+| `drilling/ui/round4_style_test.dart` | Tanggal field is a lighter fill than the card with a calendar in accent; Status field is a lighter fill with a chevron in accent; bottom sheet surface carries the warm orange top glow; … | 5 |
+| `drilling/ui/round5_appbar_title_test.dart` | camera permission sheet title is centred in the sheet; settings page title sits in the body without an app bar; activity form title is centred with the close button | 3 |
+| `drilling/ui/round5_back_discard_test.dart` | system back with a Hole ID asks to discard instead of saving; system back with a dirty form and no Hole ID asks to discard; system back on a clean new form closes without a dialog; … | 4 |
+| `drilling/ui/round5_card_layout_test.dart` | year and pill stay whole at …dp x… | 1 |
+| `drilling/ui/round5_date_format_test.dart` | card and detail show the same date string for one date | 1 |
+| `drilling/ui/round5_detail_actions_test.dart` | draft detail has no bottom Ubah/Hapus bar; draft detail shows Edit and Delete icons in the AppBar; submitted detail has no Edit or Delete actions; … | 8 |
+| `drilling/ui/round5_detail_bottom_gap_test.dart` | draft and submitted detail end space24 under the last card | 1 |
+| `drilling/ui/round5_dialog_colour_test.dart` | discard dialog text is never pink (…); duplicate dialog text is never pink (…); filled primary button has black text (…) | 3 |
+| `drilling/ui/round5_edit_shared_cubit_test.dart` | Edit with the shared cubit opens an editable form | 1 |
+| `drilling/ui/round5_form_fade_test.dart` | scroll-down fade is 160 dp high with an orange bottom tint; bottom fade and scroll-down arrow hide while the keyboard is open | 2 |
+| `drilling/ui/round5_list_header_test.dart` | info and filter buttons are symmetric at 360 dp; header row stays fixed while the draft list scrolls; header row stays fixed in grid mode; … | 4 |
+| `drilling/ui/round5_progress_test.dart` | the missing line lists the missing cards in card order; everything filled hides the summary; no "Lengkapi ... data lagi" caption exists; … | 6 |
+| `drilling/ui/round5_sensor_axes_test.dart` | each axis letter shares the vertical centre of its value; the Y letter sits below the X value; the letter is left of its own value; … | 8 |
+| `drilling/ui/round5_sort_test.dart` | Default keeps the stored order; Complete first keeps order inside each group and puts null last; Not Complete first keeps order inside each group and puts null last; … | 9 |
+| `drilling/ui/round5b_filter_sheet_test.dart` | chips are compact (not full width), fit 360x640 without scroll, ; pinned close button stays visible after scrolling and closes ; tapping barrier closes the filter sheet; … | 6 |
+| `drilling/ui/round5b_item33_test.dart` | draft detail AppBar actions: 12 dp right inset, 40 dp boxes, ; destructive token meets 4.5:1 contrast on fieldFill in both themes; nav bar icons use icon24 whether selected or not; … | 5 |
+| `drilling/ui/round5b_progress_header_test.dart` | no progress header: no segments and no header background; missing summary sits directly above Save draft, at most two lines; saved label sits at the right edge (within 20 dp of padding); … | 5 |
+| `drilling/ui/round7_chrome_hide_test.dart` | long list: scroll down hides title and nav bar, up shows; grid mode: long list hides title and nav bar, up shows; short list never hides the title or the nav bar | 3 |
+| `drilling/ui/round7_empty_states_test.dart` | missing work status shows the status empty state; missing activity date shows the date empty state; empty hole ID shows the hole ID empty state; … | 4 |
+| `drilling/ui/round7_hole_id_border_test.dart` | outline is neutral idle and orange only when focused; empty uses the neutral border, filled uses the tile border | 2 |
+| `drilling/ui/screen_size_matrix_test.dart` | - | 0 |
+| `drilling/ui/sensor_axes_widget_test.dart` | picture is …()&#125; dp at …()&#125; dp wide; accelerometer captions explain the picture and average (en); gyroscope caption states the range in rad/s (en); … | 13 |
+| `drilling/ui/wide_layout_nav_fab_test.dart` | wide …x…: two cards per row; wide …x…: nav is a centered pill; wide …x…: last card clears nav, ; … | 4 |
+| `settings/sample_data_cubit_test.dart` | loading sample data ends loaded when the seeder works; loading sample data ends in error when a photo cannot be copied; removing sample data deletes sample rows only and ends loaded | 3 |
+| `settings/sample_data_env_test.dart` | sample data gate is on outside release builds; settings shows Fill sample data when the gate is on; settings hides Fill sample data when the gate is off; … | 4 |
+| `settings/sample_data_seeder_test.dart` | seeding creates 9 drafts and 8 submitted activities with photos ; seeded set has 10 complete and 7 not complete, 2 without photo and ; sensor values stay near gravity when present; … | 6 |
+| `settings/settings_cubit_test.dart` | - | 0 |
+| `settings/settings_page_test.dart` | settings page switches the app to dark and Indonesian; fill sample data adds drafts and submitted activities; settings title matches the Home title style; … | 9 |
+| `settings/settings_selectors_test.dart` | tapping the chosen theme saves it again; tapping another theme selects it; tapping the chosen language saves it again; … | 6 |
+| `splash/round4_splash_tokens_test.dart` | dark palette follows the Strava-like tokens; light palette follows the Strava-like tokens; orange pairs meet 4.5:1 contrast; … | 4 |
+
+## `test/golden/`
+
+Screenshot comparison tests (golden files).
+
+| File | What it checks | Cases |
+| --- | --- | --- |
+| `screens_golden_test.dart` | home list … …; home list en galaxy_a50 …; home grid … …; … | 8 |
+
+## `test/l10n/`
+
+Translation checks.
+
+| File | What it checks | Cases |
+| --- | --- | --- |
+| `l10n_test.dart` | id and en arb files define the same keys and placeholders | 1 |
+| `round5b_labels_test.dart` | status and sort labels per language; guard: no Indonesian " dulu" in the English file | 2 |
+
+## `test/tool/`
+
+Checks for the project scripts.
+
+| File | What it checks | Cases |
+| --- | --- | --- |
+| `check_coverage_test.dart` | reports uncovered lines and ignores generated files | 1 |
+| `manifest_test.dart` | Android manifest excludes internet and location permissions; Android locales configuration lists English and Indonesian; iOS Info.plist bundle localizations list English and Indonesian | 3 |

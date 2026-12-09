@@ -8,22 +8,21 @@ description: Static analysis, unit and widget tests, integration tests, on-devic
 | Check | Command | Scope |
 | --- | --- | --- |
 | Static analysis | `flutter analyze --fatal-infos` | `lib/` and `test/` |
-| Unit and widget tests | `flutter test --dart-define-from-file=env/dev.json` | `test/` |
+| Unit and widget tests | `flutter test` | `test/` |
 | Coverage report | `flutter test --coverage` then `dart run tool/check_coverage.dart coverage/lcov.info` | Coverage gate |
 | Integration flow | `flutter test integration_test/app_flow_test.dart -d DEVICE_ID` | Run on an emulator or device |
-| On-device performance | `flutter drive --profile --flavor dev -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart` | Frame timing on Home and the form |
+| On-device performance | `flutter drive --profile -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart` | Frame timing on Home and the form |
 | Full verification | `bash tool/verify.sh` | Runs the steps above and a secret scan |
 
 ## Full verification
 
 `tool/verify.sh` does these steps in order:
 
-1. Copies missing environment files from their templates.
-2. Runs `flutter pub get`, code generation, and localization generation.
-3. Runs `flutter analyze --fatal-infos`.
-4. Runs `flutter test` with coverage. Golden tests are excluded.
-5. Checks the coverage report.
-6. Runs `gitleaks detect`. The gitleaks binary must be installed.
+1. Runs `flutter pub get`, code generation, and localization generation.
+2. Runs `flutter analyze --fatal-infos`.
+3. Runs `flutter test` with coverage. Golden tests are excluded.
+4. Checks the coverage report.
+5. Runs `gitleaks detect`. The gitleaks binary must be installed.
 
 ## Test scenarios
 

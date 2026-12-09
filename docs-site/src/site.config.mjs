@@ -21,8 +21,10 @@ export default {
   nav: [
     { label: 'Get started', labelId: 'Mulai', path: '/get-started/' },
     { label: 'Features', labelId: 'Fitur', path: '/features/' },
+    { label: 'Project structure', labelId: 'Struktur proyek', path: '/project-structure/', more: true },
     { label: 'Architecture', labelId: 'Arsitektur', path: '/architecture/' },
     { label: 'Testing', labelId: 'Pengujian', path: '/testing/', more: true },
+    { label: 'Test reference', labelId: 'Referensi tes', path: '/test-reference/', more: true },
     { label: 'Performance', labelId: 'Performa', path: '/performance/', more: true },
     { label: 'Runbook', labelId: 'Runbook', path: '/runbook/', more: true },
     { label: 'Decisions', labelId: 'Keputusan', path: '/decisions/', more: true },
