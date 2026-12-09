@@ -11,7 +11,6 @@ import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_grid_card_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/work_status_pill_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -163,21 +162,41 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.byType(WorkStatusPillWidget)),
+      find.descendant(
+        of: card,
+        matching: find.bySemanticsLabel(RegExp(en.statusComplete)),
+      ),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('1.0')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.text('1.0  2.0  9.5')),
+      find.descendant(of: card, matching: find.text('9.5')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.text('0.5  0.5  0.5')),
-      findsOneWidget,
+      find.descendant(of: card, matching: find.text('0.5')),
+      findsNWidgets(3),
     );
     expect(
       find.descendant(of: card, matching: find.text(en.emptyPhoto)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('layout toggle sits 8 dp left of the filter button', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    drafts.add([_draft(id: 1), _draft(id: 2)]);
+    await tester.pumpAndSettle();
+
+    final toggle = tester.getRect(find.bySemanticsLabel(en.showAsGrid));
+    final filter = tester.getRect(find.bySemanticsLabel(en.filterButtonLabel));
+    expect(filter.left - toggle.right, closeTo(8, 0.5));
+    expect(toggle.center.dy, closeTo(filter.center.dy, 0.5));
   });
 
   testWidgets('layout toggle is not shown when the list is empty', (

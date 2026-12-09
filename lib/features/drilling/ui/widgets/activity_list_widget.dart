@@ -276,16 +276,23 @@ class _ListHeader extends StatelessWidget {
         0,
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(
-            child: OfflineNoticeWidget(submitted: submitted, caption: caption),
+          // Expanded pushes the two buttons to the right edge; the pill stays left.
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OfflineNoticeWidget(
+                submitted: submitted,
+                caption: caption,
+              ),
+            ),
           ),
           _HeaderIconButton(
             icon: gridView ? AppIcons.list : AppIcons.viewGrid,
             label: gridView ? l10n.showAsList : l10n.showAsGrid,
             onTap: onToggleLayout,
           ),
+          const SizedBox(width: AppTokens.space8),
           _HeaderIconButton(
             icon: AppIcons.filterList,
             label: l10n.filterButtonLabel,

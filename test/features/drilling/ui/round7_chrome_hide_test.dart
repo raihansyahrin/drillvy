@@ -153,6 +153,32 @@ void main() {
     expect(tabsTop(tester), tabsShown);
   });
 
+  testWidgets('grid mode: long list hides title and nav bar, up shows', (
+    tester,
+  ) async {
+    await pumpHome(tester, 30);
+    await tester.tap(find.bySemanticsLabel('Tampilkan sebagai grid'));
+    await tester.pumpAndSettle();
+    final navShown = navTop(tester);
+    final tabsShown = tabsTop(tester);
+
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(navTop(tester), greaterThanOrEqualTo(800));
+    expect(tabsTop(tester), lessThan(tabsShown));
+
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, 100),
+    );
+    await tester.pumpAndSettle();
+    expect(navTop(tester), navShown);
+    expect(tabsTop(tester), tabsShown);
+  });
+
   testWidgets('short list never hides the title or the nav bar', (
     tester,
   ) async {
