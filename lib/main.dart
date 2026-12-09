@@ -16,7 +16,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Card dates use DateFormat with 'id'; intl needs its locale data first.
   await initializeDateFormatting('id');
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  // Not awaited: the platform call took ~1.8 s on the phone (round 5b, 26).
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   final errorLog = ErrorLogService(
     logsDir: () async =>
         Directory('${(await getApplicationDocumentsDirectory()).path}/logs'),
@@ -49,5 +50,5 @@ Future<void> main() async {
     unawaited(recordSafely(error, stack, 'platform'));
     return true;
   };
-  runApp(await bootstrap(errorLog: errorLog, showSplash: true));
+  runApp(await bootstrap(errorLog: errorLog));
 }

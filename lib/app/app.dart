@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../core/theme/app_theme.dart';
 import '../core/config/app_env.dart';
 import '../features/settings/ui/cubit/settings_cubit.dart';
-import '../features/splash/splash_gate.dart';
 import '../features/settings/ui/cubit/settings_state.dart';
 import 'env_banner_widget.dart';
 
@@ -19,12 +18,10 @@ class DrillingApp extends StatelessWidget {
       appNameSuffix: ' DEV',
       showDebugTools: true,
     ),
-    this.showSplash = false,
     super.key,
   });
 
   final GoRouter router;
-  final bool showSplash;
   final AppEnv env;
 
   @override
@@ -54,10 +51,7 @@ class DrillingApp extends StatelessWidget {
           final body = EnvBannerWidget(env: env, child: child!);
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: AppTheme.overlayStyleFor(brightness),
-            child: showSplash
-                // bootstrap already finished before runApp, so ready is done.
-                ? SplashGate(ready: Future.value(), child: body)
-                : body,
+            child: body,
           );
         },
       ),

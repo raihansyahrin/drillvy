@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:drillvy/core/layout/window_size_helper.dart';
 import 'package:drillvy/core/resources/app_failure.dart';
@@ -58,6 +59,14 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   late final TextEditingController _holeIdController;
   late final FocusNode _holeIdFocus;
   late final ScrollController _scrollController;
+  // Progress header: shown at offset 0 and on scroll up, hidden on scroll down
+  // and 1.5 s after an upward scroll stops.
+  final ValueNotifier<bool> _headerShown = ValueNotifier<bool>(true);
+  double _headerHeight = 0;
+  double _lastOffset = 0;
+  double _upTravel = 0;
+  bool _programmaticScroll = false;
+  Timer? _headerHideTimer;
   late final ValueNotifier<bool> _showBottomFade;
   late final ValueNotifier<bool> _showScrollDown;
   final GlobalKey _submitKey = GlobalKey();
@@ -131,7 +140,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     _holeIdFocus = FocusNode();
     _showBottomFade = ValueNotifier<bool>(false);
     _showScrollDown = ValueNotifier<bool>(false);
-    _scrollController = ScrollController()..addListener(_updateBottomFade);
+    _scrollController = ScrollController()
+      ..addListener(_updateBottomFade)
+      ..addListener(_onHeaderScroll);
     _lifecycleListener = AppLifecycleListener(
       onPause: () => unawaited(_cubit.flushAutosave()),
     );
@@ -226,8 +237,11 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   @override
   void dispose() {
     _lifecycleListener.dispose();
+    _headerHideTimer?.cancel();
+    _headerShown.dispose();
     _scrollController
       ..removeListener(_updateBottomFade)
+      ..removeListener(_onHeaderScroll)
       ..dispose();
     _showBottomFade.dispose();
     _showScrollDown.dispose();
@@ -237,6 +251,43 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       unawaited(_cubit.close());
     }
     super.dispose();
+  }
+
+  void _setHeaderHeight(double h) {
+    if (mounted && h != _headerHeight) setState(() => _headerHeight = h);
+  }
+
+  void _showHeaderTemporarily() {
+    _headerShown.value = true;
+    _headerHideTimer?.cancel();
+    if (_scrollController.hasClients && _scrollController.offset > 0) {
+      _headerHideTimer = Timer(const Duration(milliseconds: 1500), () {
+        if (_scrollController.hasClients && _scrollController.offset > 0) {
+          _headerShown.value = false;
+        }
+      });
+    }
+  }
+
+  void _onHeaderScroll() {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    final delta = pos.pixels - _lastOffset;
+    _lastOffset = pos.pixels;
+    if (pos.pixels <= 0) {
+      _headerHideTimer?.cancel();
+      _upTravel = 0;
+      _headerShown.value = true;
+    } else if (_programmaticScroll) {
+      return;
+    } else if (delta > 0) {
+      _upTravel = 0;
+      _headerHideTimer?.cancel();
+      _headerShown.value = false;
+    } else if (delta < 0 && pos.pixels < pos.maxScrollExtent) {
+      _upTravel -= delta;
+      if (_upTravel > 8) _showHeaderTemporarily();
+    }
   }
 
   void _updateBottomFade() {
@@ -431,17 +482,22 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     if (targetContext == null) return;
     final disableAnimations =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (targetContext.mounted) {
-        unawaited(
-          Scrollable.ensureVisible(
-            targetContext,
-            duration: disableAnimations
-                ? Duration.zero
-                : const Duration(milliseconds: 250),
-            alignment: 0.1,
-          ),
+        _programmaticScroll = true;
+        await Scrollable.ensureVisible(
+          targetContext,
+          duration: disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+          alignment: 0.1,
         );
+        _programmaticScroll = false;
+        if (!mounted) return;
+        if (_scrollController.hasClients) {
+          _lastOffset = _scrollController.offset;
+        }
+        _showHeaderTemporarily();
       }
     });
   }
@@ -695,19 +751,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                   ),
                 ),
               ),
-              ActivityFormStatus.loaded => Column(
+              ActivityFormStatus.loaded => Stack(
                 children: [
-                  // Sticky progress header (create/edit only).
-                  BlocSelector<ActivityFormCubit, ActivityFormState, bool>(
-                    selector: (state) => state.readOnly,
-                    builder: (context, readOnly) => readOnly
-                        ? const SizedBox.shrink()
-                        : _FormProgressHeader(
-                            missingSelector: _missingFields,
-                            onJump: _jumpToField,
-                          ),
-                  ),
-                  Expanded(
+                  Positioned.fill(
                     child: Stack(
                       children: [
                         GestureDetector(
@@ -729,7 +775,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                 controller: _scrollController,
                                 padding: EdgeInsets.fromLTRB(
                                   AppTokens.space20,
-                                  AppTokens.space8,
+                                  AppTokens.space8 + _headerHeight,
                                   AppTokens.space20,
                                   AppTokens.space24 +
                                       MediaQuery.paddingOf(context).bottom,
@@ -1115,21 +1161,24 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                               valueListenable: _showBottomFade,
                               builder: (context, visible, _) {
                                 if (!visible) return const SizedBox.shrink();
-                                return RepaintBoundary(
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          tokens.surface.withValues(alpha: 0),
-                                          Color.alphaBlend(
-                                            tokens.primary.withValues(
-                                              alpha: 0.18,
+                                return _ScrollChrome(
+                                  shown: _headerShown,
+                                  child: RepaintBoundary(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            tokens.surface.withValues(alpha: 0),
+                                            Color.alphaBlend(
+                                              tokens.primary.withValues(
+                                                alpha: 0.18,
+                                              ),
+                                              tokens.surface,
                                             ),
-                                            tokens.surface,
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1143,45 +1192,51 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                           right: 0,
                           bottom: 24,
                           child: _ScrollDownHitGate(
-                            canHit: () => _scrollDownActive,
+                            canHit: () =>
+                                _scrollDownActive && _headerShown.value,
                             child: ValueListenableBuilder<bool>(
                               valueListenable: _showScrollDown,
                               builder: (context, visible, _) {
                                 if (!visible) return const SizedBox.shrink();
-                                return Center(
-                                  child: Semantics(
-                                    button: true,
-                                    label: l10n.scrollToBottom,
-                                    excludeSemantics: true,
-                                    child: GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: _scrollToBottom,
-                                      child: SizedBox.square(
-                                        dimension: 56,
-                                        child: Center(
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              color: tokens.fieldFill,
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: tokens.hairline,
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.18),
-                                                  blurRadius: 12,
-                                                  offset: const Offset(0, 4),
+                                return _ScrollChrome(
+                                  shown: _headerShown,
+                                  child: Center(
+                                    child: Semantics(
+                                      button: true,
+                                      label: l10n.scrollToBottom,
+                                      excludeSemantics: true,
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: _scrollToBottom,
+                                        child: SizedBox.square(
+                                          dimension: 56,
+                                          child: Center(
+                                            child: DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                color: tokens.fieldFill,
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: tokens.hairline,
                                                 ),
-                                              ],
-                                            ),
-                                            child: SizedBox.square(
-                                              dimension: 56,
-                                              child: Center(
-                                                child: AppIcon(
-                                                  AppIcons.arrowDown,
-                                                  size: AppTokens.icon20,
-                                                  color: tokens.textPrimary,
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black
+                                                        .withValues(
+                                                          alpha: 0.18,
+                                                        ),
+                                                    blurRadius: 12,
+                                                    offset: const Offset(0, 4),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: SizedBox.square(
+                                                dimension: 56,
+                                                child: Center(
+                                                  child: AppIcon(
+                                                    AppIcons.arrowDown,
+                                                    size: AppTokens.icon20,
+                                                    color: tokens.textPrimary,
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -1197,6 +1252,61 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                         ),
                       ],
                     ),
+                  ),
+                  // Sticky progress header (create/edit only). Floats over the
+                  // content: it hides on scroll down and shows on scroll up.
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child:
+                        BlocSelector<
+                          ActivityFormCubit,
+                          ActivityFormState,
+                          bool
+                        >(
+                          selector: (state) => state.readOnly,
+                          builder: (context, readOnly) => _ReportHeight(
+                            onHeight: _setHeaderHeight,
+                            child: readOnly
+                                ? const SizedBox.shrink()
+                                : ClipRect(
+                                    child: ValueListenableBuilder<bool>(
+                                      valueListenable: _headerShown,
+                                      builder: (context, shown, child) {
+                                        final d =
+                                            MediaQuery.disableAnimationsOf(
+                                              context,
+                                            )
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 180);
+                                        return IgnorePointer(
+                                          ignoring: !shown,
+                                          child: ExcludeSemantics(
+                                            excluding: !shown,
+                                            child: AnimatedSlide(
+                                              offset: Offset(0, shown ? 0 : -1),
+                                              duration: d,
+                                              curve: Curves.easeOut,
+                                              child: AnimatedOpacity(
+                                                opacity: shown ? 1 : 0,
+                                                duration: d,
+                                                curve: Curves.easeOut,
+                                                child: child,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: _FormProgressHeader(
+                                        missingSelector: _missingFields,
+                                        onJump: _jumpToField,
+                                        scroll: _scrollController,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        ),
                   ),
                 ],
               ),
@@ -1300,10 +1410,12 @@ class _FormProgressHeader extends StatelessWidget {
   const _FormProgressHeader({
     required this.missingSelector,
     required this.onJump,
+    required this.scroll,
   });
 
   final Set<ActivityField> Function(ActivityDraftModel draft) missingSelector;
   final ValueChanged<ActivityField> onJump;
+  final ScrollController scroll;
 
   static String _name(AppLocalizations l10n, ActivityField field) =>
       switch (field) {
@@ -1343,135 +1455,219 @@ class _FormProgressHeader extends StatelessWidget {
       ),
     );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.surface.withValues(alpha: 0.92),
-        border: Border(bottom: BorderSide(color: tokens.hairline)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppTokens.space20,
-          AppTokens.space8,
-          AppTokens.space20,
-          AppTokens.space4,
+    final instant = MediaQuery.disableAnimationsOf(context);
+    return Stack(
+      children: [
+        // Glass: transparent at offset 0 (the page gradient shows through),
+        // blur + light tint once cards scroll under the header. Never a solid
+        // surface colour.
+        Positioned.fill(
+          child: ListenableBuilder(
+            listenable: scroll,
+            builder: (context, _) => AnimatedOpacity(
+              key: const ValueKey('progress-header-bg'),
+              opacity: scroll.hasClients && scroll.offset > 0 ? 1 : 0,
+              duration: instant
+                  ? Duration.zero
+                  : const Duration(milliseconds: 120),
+              child: ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tokens.surface.withValues(alpha: 0.35),
+                      border: Border(
+                        bottom: BorderSide(color: tokens.hairline),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-        child:
-            BlocSelector<
-              ActivityFormCubit,
-              ActivityFormState,
-              Set<ActivityField>
-            >(
-              selector: (state) => missingSelector(state.draft),
-              builder: (context, missing) {
-                final names = [
-                  for (final f in ActivityField.values)
-                    if (missing.contains(f)) _name(l10n, f),
-                ];
-                final firstMissing = ActivityField.values
-                    .where(missing.contains)
-                    .firstOrNull;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (stackLabels)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          countWidget,
-                          const SizedBox(height: 2),
-                          savedWidget,
-                        ],
-                      )
-                    else
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.space20,
+            AppTokens.space4,
+            AppTokens.space20,
+            0,
+          ),
+          child:
+              BlocSelector<
+                ActivityFormCubit,
+                ActivityFormState,
+                Set<ActivityField>
+              >(
+                selector: (state) => missingSelector(state.draft),
+                builder: (context, missing) {
+                  final names = [
+                    for (final f in ActivityField.values)
+                      if (missing.contains(f)) _name(l10n, f),
+                  ];
+                  final firstMissing = ActivityField.values
+                      .where(missing.contains)
+                      .firstOrNull;
+                  final missingWidget = Semantics(
+                    button: firstMissing != null,
+                    label: firstMissing == null ? null : l10n.goToMissingField,
+                    excludeSemantics: firstMissing != null,
+                    child: InkWell(
+                      onTap: firstMissing == null
+                          ? null
+                          : () => onJump(firstMissing),
+                      child: Text(
+                        firstMissing == null
+                            ? l10n.progressAllFilled
+                            : l10n.progressMissing(names.join(', ')),
+                        key: const ValueKey('progress-missing-line'),
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: tokens.textSecondary,
+                        ),
+                      ),
+                    ),
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Row 1: count left, missing text middle, saved right.
+                      if (stackLabels) ...[
+                        Row(
+                          children: [
+                            Flexible(child: countWidget),
+                            const SizedBox(width: 8),
+                            Expanded(child: savedWidget),
+                          ],
+                        ),
+                        missingWidget,
+                      ] else
+                        Row(
+                          children: [
+                            countWidget,
+                            const SizedBox(width: 8),
+                            Expanded(child: missingWidget),
+                            const SizedBox(width: 8),
+                            Flexible(child: savedWidget),
+                          ],
+                        ),
+                      // Segment i = card i. Hollow = missing. Each has a 48 dp
+                      // hit area that jumps to its card.
                       Row(
                         children: [
-                          Flexible(child: countWidget),
-                          const SizedBox(width: 8),
-                          Expanded(child: savedWidget),
-                        ],
-                      ),
-                    // Segment i = card i. Hollow = missing. Each is a 56 dp tap
-                    // target that jumps to its card.
-                    Row(
-                      children: [
-                        for (final field in ActivityField.values) ...[
-                          if (field != ActivityField.values.first)
-                            const SizedBox(width: 5),
-                          Expanded(
-                            child: Semantics(
-                              button: true,
-                              label: missing.contains(field)
-                                  ? l10n.progressSegmentMissing(
-                                      _name(l10n, field),
-                                    )
-                                  : l10n.progressSegmentFilled(
-                                      _name(l10n, field),
-                                    ),
-                              excludeSemantics: true,
-                              child: InkResponse(
-                                key: ValueKey('progress-${field.name}'),
-                                onTap: () => onJump(field),
-                                child: SizedBox(
-                                  height: 56,
-                                  child: Center(
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: missing.contains(field)
-                                            ? tokens.hairline
-                                            : tokens.primary,
-                                        // Radius 2-3 dp: tiny bar/indicator corner, no token.
-                                        borderRadius: BorderRadius.circular(3),
+                          for (final field in ActivityField.values) ...[
+                            if (field != ActivityField.values.first)
+                              const SizedBox(width: 5),
+                            Expanded(
+                              child: Semantics(
+                                button: true,
+                                label: missing.contains(field)
+                                    ? l10n.progressSegmentMissing(
+                                        _name(l10n, field),
+                                      )
+                                    : l10n.progressSegmentFilled(
+                                        _name(l10n, field),
                                       ),
-                                      child: const SizedBox(
-                                        height: 5,
-                                        width: double.infinity,
+                                excludeSemantics: true,
+                                child: InkResponse(
+                                  key: ValueKey('progress-${field.name}'),
+                                  onTap: () => onJump(field),
+                                  child: SizedBox(
+                                    height: 48,
+                                    child: Center(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: missing.contains(field)
+                                              ? tokens.hairline
+                                              : tokens.primary,
+                                          // Radius 2-3 dp: tiny bar/indicator corner, no token.
+                                          borderRadius: BorderRadius.circular(
+                                            3,
+                                          ),
+                                        ),
+                                        child: const SizedBox(
+                                          height: 5,
+                                          width: double.infinity,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
-                    ),
-                    Semantics(
-                      button: firstMissing != null,
-                      label: firstMissing == null
-                          ? null
-                          : l10n.goToMissingField,
-                      excludeSemantics: firstMissing != null,
-                      child: InkWell(
-                        onTap: firstMissing == null
-                            ? null
-                            : () => onJump(firstMissing),
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: AppTokens.space4,
-                          ),
-                          child: Text(
-                            firstMissing == null
-                                ? l10n.progressAllFilled
-                                : l10n.progressMissing(names.join(', ')),
-                            key: const ValueKey('progress-missing-line'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: tokens.textSecondary,
-                            ),
-                          ),
-                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
-            ),
-      ),
+                    ],
+                  );
+                },
+              ),
+        ),
+      ],
     );
+  }
+}
+
+/// Fades [child] in/out by [shown] (180 ms, none with disableAnimations) and
+/// ignores taps while hidden.
+class _ScrollChrome extends StatelessWidget {
+  const _ScrollChrome({required this.shown, required this.child});
+
+  final ValueNotifier<bool> shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: shown,
+    child: child,
+    builder: (context, on, child) => IgnorePointer(
+      ignoring: !on,
+      child: AnimatedOpacity(
+        opacity: on ? 1 : 0,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// Reports its child's height after layout (one frame later).
+class _ReportHeight extends SingleChildRenderObjectWidget {
+  const _ReportHeight({required this.onHeight, super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderReportHeight(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderReportHeight renderObject,
+  ) => renderObject.onHeight = onHeight;
+}
+
+class _RenderReportHeight extends RenderProxyBox {
+  _RenderReportHeight(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _last;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size.height == _last) return;
+    final h = _last = size.height;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(h));
   }
 }
 

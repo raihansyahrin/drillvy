@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -28,7 +29,6 @@ Future<Widget> bootstrap({
   ImageService? images,
   ErrorLogService? errorLog,
   AppEnv? env,
-  bool showSplash = false,
 }) async {
   final appEnv = env ?? AppEnv.fromEnvironment();
   final log =
@@ -46,7 +46,6 @@ Future<Widget> bootstrap({
   final sensorService = sensors ?? createSensorService();
   final imageService = images ?? createImageService();
   final repo = DrillingRepository(database);
-  await warmSampleAssets();
   final photosDirectory = await imageService.photosDir();
   final seeder = SampleDataSeeder(
     repo,
@@ -65,11 +64,12 @@ Future<Widget> bootstrap({
     initialLocation = target == null ? '/activity/new' : '/activity/$target';
   }
 
-  final keepPaths = await repo.allPhotoPaths();
-  if (recoveredPhotoPath != null) {
-    keepPaths.add(recoveredPhotoPath);
-  }
-  await imageService.deleteOrphans(keepPaths);
+  // Off the critical path: runs after the first frame. Files younger than
+  // 60 s are kept, so a photo being added right now is never deleted.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(warmSampleAssets());
+    unawaited(_sweepOrphans(repo, imageService, recoveredPhotoPath));
+  });
 
   final router = createAppRouter(
     initialLocation: initialLocation,
@@ -96,7 +96,21 @@ Future<Widget> bootstrap({
           create: (_) => ActivityFormCubit(repo, sensorService, imageService),
         ),
       ],
-      child: DrillingApp(router: router, env: appEnv, showSplash: showSplash),
+      child: DrillingApp(router: router, env: appEnv),
     ),
   );
+}
+
+Future<void> _sweepOrphans(
+  DrillingRepository repo,
+  ImageService images,
+  String? recoveredPhotoPath,
+) async {
+  try {
+    final keep = await repo.allPhotoPaths();
+    if (recoveredPhotoPath != null) keep.add(recoveredPhotoPath);
+    await images.deleteOrphans(keep, minAge: const Duration(seconds: 60));
+  } catch (e) {
+    debugPrint('Orphan sweep failed: ${e.runtimeType}');
+  }
 }

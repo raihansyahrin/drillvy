@@ -1,13 +1,11 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
-import 'package:drillvy/features/splash/animated_splash_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Round 4 palette and type (law v3 S1, S2) and full-screen splash glow (C19).
+// Round 4 palette and type (law v3 S1, S2).
 
 double _lum(Color c) {
   double ch(double v) =>
@@ -67,32 +65,5 @@ void main() {
       AppTheme.light().textTheme.titleLarge?.fontFamily,
       'PlusJakartaSans',
     );
-  });
-
-  testWidgets('splash background is a full-screen radial glow', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final ready = Completer<void>();
-    addTearDown(() {
-      if (!ready.isCompleted) ready.complete();
-    });
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark(),
-        home: AnimatedSplashPage(ready: ready.future, onDone: () {}),
-      ),
-    );
-    await tester.pump();
-
-    final glow = find.byWidgetPredicate(
-      (w) =>
-          w is DecoratedBox &&
-          w.decoration is BoxDecoration &&
-          (w.decoration as BoxDecoration).gradient is RadialGradient,
-    );
-    expect(glow, findsWidgets);
-    final size = tester.getSize(glow.first);
-    expect(size, const Size(390, 844));
   });
 }

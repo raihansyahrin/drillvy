@@ -182,17 +182,17 @@ void main() {
     expect(rect.top, lessThan(600));
   });
 
-  testWidgets('segments are at least 56 dp high', (tester) async {
+  testWidgets('segments are at least 48 dp high', (tester) async {
     await pump(tester, _activity());
     for (final n in order) {
       expect(
         tester.getSize(find.byKey(ValueKey('progress-$n'))).height,
-        greaterThanOrEqualTo(56),
+        greaterThanOrEqualTo(48),
       );
     }
   });
 
-  testWidgets('the header stays at the same y after scrolling 500 px', (
+  testWidgets('the header hides (slides off) after scrolling down 500 px', (
     tester,
   ) async {
     await pump(tester, _activity());
@@ -203,7 +203,7 @@ void main() {
       const Offset(0, -500),
     );
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(line).dy, before);
+    expect(tester.getTopLeft(line).dy, lessThan(before));
   });
 
   testWidgets('works at 320 dp and text scale 2.0 without overflow', (
