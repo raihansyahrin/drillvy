@@ -6,9 +6,9 @@ import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Round 4 sensors (C14): accelerometer = 96 dp bubble level + X/Y/Z rows +
+// Round 4 sensors (C14): accelerometer = 132 dp bubble level + X/Y/Z rows +
 // tilt caption; gyroscope = three centered bars with one scale line.
-// Assumption: the bubble is a CustomPaint of exactly 96 x 96; no new names.
+// Assumption: the bubble is a CustomPaint of exactly 132 x 132; no new names.
 // Owner decision (R7-5): accelerometer shows an isometric pseudo-3D view.
 
 SensorReadingModel _accel({
@@ -59,7 +59,7 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('accelerometer shows a 96 dp bubble level', (tester) async {
+  testWidgets('accelerometer shows a 132 dp bubble level', (tester) async {
     await _pump(
       tester,
       title: 'Akselerometer',
@@ -67,7 +67,7 @@ void main() {
       scale: 10,
       reading: _accel(x: 0.1, y: 0.2, z: 9.8),
     );
-    // The 96 dp box is the SizedBox that wraps the BubbleLevelPainter.
+    // The 132 dp box is the SizedBox that wraps the BubbleLevelPainter.
     final bubbleBox = find.ancestor(
       of: find.byWidgetPredicate(
         (w) => w is CustomPaint && w.painter is IsometricAxesPainter,
@@ -77,7 +77,7 @@ void main() {
     final sizes = bubbleBox.evaluate().map((e) {
       return tester.getSize(find.byElementPredicate((x) => x == e));
     });
-    expect(sizes, contains(const Size(96, 96)));
+    expect(sizes, contains(const Size(132, 132)));
   });
 
   testWidgets('accelerometer shows tilt in degrees with one decimal', (

@@ -111,6 +111,16 @@ class _AccelLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 132 dp picture; 112 dp under 340 dp so the value rows keep their room.
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          _content(context, constraints.maxWidth < 340 ? 112 : 132),
+    );
+  }
+
+  Widget _content(BuildContext context, double pictureDim) {
+    final fontFamily =
+        Theme.of(context).textTheme.bodyMedium?.fontFamily ?? 'PlusJakartaSans';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -119,7 +129,7 @@ class _AccelLayout extends StatelessWidget {
           children: [
             RepaintBoundary(
               child: SizedBox.square(
-                dimension: 96,
+                dimension: pictureDim,
                 child: CustomPaint(
                   painter: SensorAxesWidget.kPseudo3d
                       ? IsometricAxesPainter(
@@ -133,6 +143,7 @@ class _AccelLayout extends StatelessWidget {
                           arrowColor: tokens.textPrimary,
                           backgroundColor: tokens.cardFill,
                           borderColor: tokens.cardBorder,
+                          fontFamily: fontFamily,
                         )
                       : BubbleLevelPainter(
                           x: current?.x,
@@ -481,11 +492,14 @@ class IsometricAxesPainter extends CustomPainter {
     required this.arrowColor,
     required this.backgroundColor,
     required this.borderColor,
+    this.fontFamily = 'PlusJakartaSans',
   });
 
   final double? x;
   final double? y;
   final double? z;
+  // App font, so the X/Y/Z letters are real glyphs (tests default to Ahem).
+  final String fontFamily;
   final Color axisX;
   final Color axisY;
   final Color axisZ;
@@ -573,7 +587,7 @@ class IsometricAxesPainter extends CustomPainter {
         c,
         tip,
         Paint()
-          ..strokeWidth = 2
+          ..strokeWidth = 2.5
           ..color = arrowColor,
       );
       canvas.drawCircle(tip, _isoTipRadius, Paint()..color = arrowColor);
@@ -588,7 +602,8 @@ class IsometricAxesPainter extends CustomPainter {
         text: TextSpan(
           text: names[i],
           style: TextStyle(
-            fontSize: 12,
+            fontFamily: fontFamily,
+            fontSize: 13,
             fontWeight: FontWeight.bold,
             color: colors[i],
           ),
@@ -613,7 +628,8 @@ class IsometricAxesPainter extends CustomPainter {
       tickColor != oldDelegate.tickColor ||
       arrowColor != oldDelegate.arrowColor ||
       backgroundColor != oldDelegate.backgroundColor ||
-      borderColor != oldDelegate.borderColor;
+      borderColor != oldDelegate.borderColor ||
+      fontFamily != oldDelegate.fontFamily;
 }
 
 void _drawDashed(Canvas canvas, Offset a, Offset b, Paint paint) {

@@ -76,6 +76,49 @@ Future<void> _pumpCard(
 
 void main() {
   _isoPhysicsTests();
+
+  for (final (width, dim) in [(390.0, 132.0), (320.0, 112.0)]) {
+    testWidgets('picture is ${dim.toInt()} dp at ${width.toInt()} dp wide', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(),
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SensorAxesWidget(
+                title: 'Accel',
+                unit: 'm/s²',
+                scale: 10,
+                reading: SensorReadingModel(
+                  x: 0.1,
+                  y: 9.8,
+                  z: 0.15,
+                  stdDev: 0.04,
+                  capturedAt: DateTime(2026),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final picture = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is IsometricAxesPainter,
+      );
+      expect(tester.getSize(picture), Size(dim, dim));
+      // The value rows keep their full 22 sp font at both sizes.
+      final valueText = tester.widget<Text>(find.text('9.800'));
+      expect(valueText.style?.fontSize, 22);
+    });
+  }
   testWidgets('accelerometer captions explain the picture and average (en)', (
     tester,
   ) async {
@@ -249,6 +292,10 @@ void _isoPhysicsTests() {
       (-9.81, 0.0, 0.0),
       (12.0, -12.0, 12.0),
       (-0.03, 0.17, 0.1),
+      (0.1, 9.8, 0.15),
+      (9.8, 0.0, 0.0),
+      (0.0, 0.0, 9.8),
+      (-9.8, 0.0, 0.0),
     ];
     for (final (x, y, z) in readings) {
       final g = isoGeometry(size, x, y, z);
@@ -279,4 +326,43 @@ void _isoPhysicsTests() {
       }
     }
   });
+
+  // Both picture sizes the widget uses (132 dp, and 112 dp under 340 dp).
+  for (final dim in [132.0, 112.0]) {
+    test('arrow tip and stair path stay inside the padding at $dim dp', () {
+      // Mirrors _isoPad (14) in the widget, which is private.
+      const pad = 14.0;
+      final box = Size(dim, dim);
+      const readings = [
+        (0.1, 9.8, 0.15),
+        (9.8, 0.0, 0.0),
+        (0.0, 0.0, 9.8),
+        (-9.8, 0.0, 0.0),
+        (12.0, -12.0, 12.0),
+      ];
+      for (final (x, y, z) in readings) {
+        final g = isoGeometry(box, x, y, z);
+        final tip = g.tip!;
+        expect(tip.dx, inInclusiveRange(pad, dim - pad), reason: '$x,$y,$z');
+        expect(tip.dy, inInclusiveRange(pad, dim - pad), reason: '$x,$y,$z');
+        // The stair corner (X then Y) is the farthest guide point.
+        final corner = g.center + isoProject(x, y, 0) * g.scale;
+        expect(
+          (corner - g.center).distance,
+          lessThanOrEqualTo(g.axisLength),
+          reason: '$x,$y,$z',
+        );
+      }
+    });
+  }
+
+  test(
+    'realistic reading (0.1, 9.8, 0.15) draws a visible arrow at 132 dp',
+    () {
+      final g = isoGeometry(const Size(132, 132), 0.1, 9.8, 0.15);
+      expect(g.axisLength, greaterThanOrEqualTo(40));
+      // The arrow should cover a real part of the picture, not a dot.
+      expect((g.tip! - g.center).distance, greaterThan(25));
+    },
+  );
 }
