@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/app_nav_bar.dart';
 import '../../../../core/config/app_env.dart';
 
 import '../../data/sample_data_seeder.dart';
@@ -30,9 +31,15 @@ class SettingsPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => SampleDataCubit(context.read<SampleDataSeeder>()),
       child: Scaffold(
+        extendBody: true,
         appBar: AppBar(title: Text(l10n.settings)),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            AppNavBar.bottomClearance(context),
+          ),
           children: [
             const ThemeSelectorWidget(),
             const SizedBox(height: 16),
@@ -57,6 +64,9 @@ class SettingsPage extends StatelessWidget {
                 onTap: () => context.push('/settings/logs'),
               ),
           ],
+        ),
+        bottomNavigationBar: const AppNavBar(
+          current: AppNavDestination.settings,
         ),
       ),
     );

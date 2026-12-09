@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/app_nav_bar.dart';
 import '../../../../core/layout/window_size_helper.dart';
 import '../../../../core/services/image_service.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/models/drilling_activity_model.dart';
 import '../../data/repositories/drilling_repository.dart';
@@ -89,23 +93,70 @@ class _HomePageState extends State<HomePage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tokens =
+        Theme.of(context).extension<AppTokens>() ??
+        (isDark ? AppTokens.dark : AppTokens.light);
+    final trackColor = isDark
+        ? AppColors.darkSegmentedTrack
+        : AppColors.lightSegmentedTrack;
+    final tabHeight = math.max(
+      36.0,
+      MediaQuery.textScalerOf(context).scale(15) + 14,
+    );
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: Text(l10n.appTitle),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.settings, semanticLabel: l10n.settings),
-            tooltip: l10n.settings,
-            constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
-            onPressed: () => unawaited(context.push('/settings')),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(tabHeight + 18),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: trackColor,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: TabBar(
+                  controller: _tabController,
+                  dividerColor: Colors.transparent,
+                  dividerHeight: 0,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  splashFactory: NoSplash.splashFactory,
+                  overlayColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                  labelColor: tokens.textPrimary,
+                  unselectedLabelColor: tokens.textSecondary,
+                  labelStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  unselectedLabelStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  indicator: BoxDecoration(
+                    color: tokens.surfaceRaised,
+                    borderRadius: BorderRadius.circular(17),
+                    boxShadow: const [
+                      BoxShadow(
+                        offset: Offset(0, 1),
+                        blurRadius: 3,
+                        color: AppColors.segmentedThumbShadow,
+                      ),
+                    ],
+                  ),
+                  tabs: [
+                    Tab(height: tabHeight, text: l10n.tabOffline),
+                    Tab(height: tabHeight, text: l10n.tabOnline),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            Tab(text: l10n.tabOffline),
-            Tab(text: l10n.tabOnline),
-          ],
         ),
       ),
       body: TabBarView(
@@ -125,6 +176,9 @@ class _HomePageState extends State<HomePage>
         label: l10n.newActivity,
         button: true,
         child: FloatingActionButton(
+          shape: const CircleBorder(),
+          backgroundColor: tokens.primary,
+          foregroundColor: tokens.onPrimary,
           onPressed: () {
             if (context.windowSize == WindowSize.expanded) {
               context.go('/activity/new');
@@ -136,6 +190,7 @@ class _HomePageState extends State<HomePage>
           child: const Icon(Icons.add),
         ),
       ),
+      bottomNavigationBar: const AppNavBar(current: AppNavDestination.home),
     );
   }
 }

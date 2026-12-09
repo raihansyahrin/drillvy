@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/app_nav_bar.dart';
+
 class EmptyStateWidget extends StatelessWidget {
   const EmptyStateWidget({
     required this.message,
@@ -18,7 +20,12 @@ class EmptyStateWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          AppNavBar.bottomClearance(context),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -137,6 +137,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get navHome => 'Home';
+
+  @override
   String get language => 'Language';
 
   @override

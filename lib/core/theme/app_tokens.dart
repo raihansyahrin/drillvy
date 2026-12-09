@@ -38,15 +38,15 @@ class AppTokens extends ThemeExtension<AppTokens> {
     textSecondary: AppColors.lightTextSecondary,
     surface: AppColors.lightSurface,
     surfaceRaised: AppColors.lightSurfaceRaised,
-    border: Color(0xFF6B7280),
+    border: AppColors.lightBorder,
     primary: AppColors.lightPrimary,
-    onPrimary: Colors.white,
-    draftAccent: Color(0xFF765500),
-    submittedAccent: Color(0xFF165D32),
+    onPrimary: AppColors.lightOnPrimary,
+    draftAccent: AppColors.lightDraftAccent,
+    submittedAccent: AppColors.lightSubmittedAccent,
     offlineChipBg: AppColors.lightOfflineChipBg,
     offlineChipFg: AppColors.lightOfflineChipFg,
-    danger: Color(0xFF9B1C1C),
-    warning: Color(0xFF765500),
+    danger: AppColors.lightDanger,
+    warning: AppColors.lightWarning,
   );
 
   static const dark = AppTokens(
@@ -54,15 +54,15 @@ class AppTokens extends ThemeExtension<AppTokens> {
     textSecondary: AppColors.darkTextSecondary,
     surface: AppColors.darkSurface,
     surfaceRaised: AppColors.darkSurfaceRaised,
-    border: Color(0xFF9CA3AF),
+    border: AppColors.darkBorder,
     primary: AppColors.darkPrimary,
-    onPrimary: Color(0xFF061B35),
-    draftAccent: Color(0xFFFFD27A),
-    submittedAccent: Color(0xFF9CE5B0),
+    onPrimary: AppColors.darkOnPrimary,
+    draftAccent: AppColors.darkDraftAccent,
+    submittedAccent: AppColors.darkSubmittedAccent,
     offlineChipBg: AppColors.darkOfflineChipBg,
     offlineChipFg: AppColors.darkOfflineChipFg,
-    danger: Color(0xFFFFB4AB),
-    warning: Color(0xFFFFD27A),
+    danger: AppColors.darkDanger,
+    warning: AppColors.darkWarning,
   );
 
   @override

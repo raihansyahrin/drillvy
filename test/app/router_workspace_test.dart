@@ -123,7 +123,7 @@ void main() {
   ) async {
     await pumpTablet(tester);
 
-    await tester.tap(find.byIcon(Icons.settings));
+    await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsPage), findsOneWidget);

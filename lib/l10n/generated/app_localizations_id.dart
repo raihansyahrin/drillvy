@@ -138,6 +138,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get settings => 'Pengaturan';
 
   @override
+  String get navHome => 'Beranda';
+
+  @override
   String get language => 'Bahasa';
 
   @override

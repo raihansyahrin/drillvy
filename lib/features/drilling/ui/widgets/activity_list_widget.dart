@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/app_nav_bar.dart';
 import '../../../../core/constants/app_limits.dart';
 import '../../../../core/layout/window_size_helper.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -97,7 +98,9 @@ class ActivityListWidget extends StatelessWidget {
               ),
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 88),
+                padding: EdgeInsets.only(
+                  bottom: AppNavBar.bottomClearance(context),
+                ),
                 itemCount: state.items.length,
                 prototypeItem: ActivityCardWidget(
                   activity: state.items.first, onTap: () {},
