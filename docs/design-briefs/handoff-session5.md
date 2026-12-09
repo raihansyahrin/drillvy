@@ -9,7 +9,9 @@ Luncurkan Claude dari /Users/raihansyahrin/Documents/Personal-Project/drillvy (b
 - README Inggris saja. Situs docs Astro di docs-site/ (build dan security scan lulus).
 
 ## Masih berjalan atau belum
-- Worker W7 (Haiku): screenshot semua layar, landscape, iPad, ukur ulang perf, isi docs-site (screenshots dan performance). Cek hasilnya, jalankan `npm run build` dan `npm run security:scan` di docs-site, lalu commit docs-site dan docs/screenshots.
+- W7 selesai (commit docs-site dan screenshots): 22 screenshot HP (dark dan light) di docs/screenshots/ofa-final dan docs-site/public/screenshots, halaman Screenshots dan Performance EN+ID diisi, build 0 tautan putus, scan 0 temuan. Startup am start 1317, 1308, 1328 ms. p99 form 41,8 dan 27,3 ms, p99 Home 56,3 dan 61,4 ms (Home dari list kosong karena drive menghapus data).
+- Belum dari W7: splash tidak tertangkap di dokumentasi, iPad hanya Home potret (simulator iPad Pro 11 iOS 26.5; tap dan rotasi gagal), landscape: FAB menutup sebagian teks kartu di list. Detail Selesai masih punya tombol Ubah dan Hapus, dan tidak ada tombol (i) di AppBar detail (info pill di Home yang membuka sheet): periksa apakah R7-13 benar-benar terpasang di detail read-only. Label form sempat berganti Inggris dan Indonesia antar-run.
+- Draf uji "DH-TEST1" tertinggal di HP.
 - R7-9 banner atas belum terbukti di HP (tes widget lulus). Bug Back dari detail belum direproduksi.
 - Delay ikon empty state: dugaan flutter_svg parse di isolate saat pertama tampil. Belum reproduksi. Usulan: Offstage AppIcon(archive) saat skeleton loading. Tanya pemilik skenarionya.
 - Target T2 belum tercapai: startup 1400 ms (target 800), p99 scroll 26-42 ms (target 20). Ukur frame p99 untuk akselerometer isometrik di HP; kalau p99 lebih dari 20 ms set SensorAxesWidget.kPseudo3d = false.

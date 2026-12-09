@@ -1,18 +1,35 @@
 ---
 title: Performance
-description: Measured startup and frame timing on a Samsung Galaxy A50 (SM-A507FN), and the targets not met yet.
+description: Measured startup and frame timing on a Samsung Galaxy A50 (SM-A507FN), before and after the latest run, and the targets not met yet.
 ---
 
-Measurements were taken on a Samsung Galaxy A50 (SM-A507FN). The Galaxy A50 has no Vulkan support.
+Measurements were taken on a Samsung Galaxy A50 (SM-A507FN) with the dev profile build. The Galaxy A50 has no Vulkan support.
 
-| Measure | Result | Note |
-| --- | --- | --- |
-| Startup first frame | 2304 ms with Impeller, 561 ms with Skia | Impeller is disabled in the Android manifest. |
-| App start (`am start` TotalTime) | About 3000 ms before, 1366 to 1608 ms after | Measured after Impeller was disabled. |
-| Frame time p90, form with blurred header | 27.8 ms | Measured with the blurred form header. |
-| Frame time p90, form without blurred header | About 18 ms | Measured without the blurred form header. |
+## Startup
 
-Targets not met yet: startup 800 ms, and frame p99 20 ms.
+Cold start was measured three times with `am force-stop`, then `am start -W`.
+
+| Measure | Before | Now (3 runs) | Note |
+| --- | --- | --- | --- |
+| App start (`am start` TotalTime) | About 3000 ms, then 1366 to 1608 ms | 1317, 1308, 1328 ms | Impeller is disabled in the Android manifest. |
+| Startup first frame | 2304 ms with Impeller, 561 ms with Skia | Not measured again | Earlier run. |
+
+## Frame timing
+
+The on-device scroll test (`integration_test/perf_scroll_test.dart`) ran twice. Values are frame totals in milliseconds.
+
+| Scroll | Measure | Before | Now (run 1) | Now (run 2) |
+| --- | --- | --- | --- | --- |
+| Home | p50 | Not measured | 17.0 | 15.3 |
+| Home | p90 | Not measured | 35.3 | 25.7 |
+| Home | p99 | Not measured | 56.3 | 61.4 |
+| Form | p50 | Not measured | 13.4 | 12.6 |
+| Form | p90 | 27.8 (blurred header), about 18 (no blur) | 23.5 | 17.9 |
+| Form | p99 | Not measured | 41.8 | 27.3 |
+
+The Home numbers come from an empty list. The test reinstalls the app and wipes its data first, so the Home scroll did not scroll real records. Re-run with sample data before using the Home numbers as final.
+
+Targets not met yet: startup 800 ms, and frame p99 20 ms. Form p99 is above 20 ms in both runs, and Home p99 is above 50 ms.
 
 The on-device frame test is described on the [Testing](/testing/) page.
 
