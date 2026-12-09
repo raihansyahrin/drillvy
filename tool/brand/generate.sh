@@ -79,6 +79,7 @@ RES_DIR="$ROOT/android/app/src/main/res"
 DENSITIES=("mdpi:108:48" "hdpi:162:72" "xhdpi:216:96" "xxhdpi:324:144" "xxxhdpi:432:192")
 for entry in "${DENSITIES[@]}"; do
   IFS=":" read -r dpi fg_px leg_px <<< "$entry"
+  render_svg "$SRC_DIR/app-icon-bg.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher_background.png" "$fg_px" "$fg_px" 0 1.0
   render_svg "$SRC_DIR/logo-mark.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher_foreground.png" "$fg_px" "$fg_px" 1 0.72
   render_svg "$SRC_DIR/silhouette.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher_monochrome.png" "$fg_px" "$fg_px" 1 0.72
   render_svg "$SRC_DIR/app-icon.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher.png" "$leg_px" "$leg_px" 0 1.024
@@ -121,6 +122,7 @@ b64() {
 }
 
 B64_IOS="$(b64 "$IOS_ICON")"
+B64_BG="$(b64 "$RES_DIR/mipmap-xxxhdpi/ic_launcher_background.png")"
 B64_FG="$(b64 "$RES_DIR/mipmap-xxxhdpi/ic_launcher_foreground.png")"
 B64_MONO="$(b64 "$RES_DIR/mipmap-xxxhdpi/ic_launcher_monochrome.png")"
 B64_LEG48="$(b64 "$RES_DIR/mipmap-mdpi/ic_launcher.png")"
@@ -212,6 +214,7 @@ cat > "$PREVIEW_HTML" <<EOF
     background: #000000;
     border: 1px solid rgba(255,255,255,0.12);
   }
+  .adaptive-box img.bg,
   .adaptive-box img.fg {
     position: absolute;
     width: 150%;
@@ -363,18 +366,21 @@ cat > "$PREVIEW_HTML" <<EOF
         <div class="row">
           <div class="col">
             <div class="adaptive-box circle" style="width:120px;height:120px;">
+              <img class="bg" src="data:image/png;base64,${B64_BG}" alt="">
               <img class="fg" src="data:image/png;base64,${B64_FG}" alt="">
             </div>
             <div class="lbl">Circle 120px (Android)</div>
           </div>
           <div class="col">
             <div class="adaptive-box squircle" style="width:120px;height:120px;">
+              <img class="bg" src="data:image/png;base64,${B64_BG}" alt="">
               <img class="fg" src="data:image/png;base64,${B64_FG}" alt="">
             </div>
             <div class="lbl">Squircle 120px (Android)</div>
           </div>
           <div class="col">
             <div class="adaptive-box rounded" style="width:120px;height:120px;">
+              <img class="bg" src="data:image/png;base64,${B64_BG}" alt="">
               <img class="fg" src="data:image/png;base64,${B64_FG}" alt="">
             </div>
             <div class="lbl">Rounded Sq 120px</div>
@@ -389,18 +395,21 @@ cat > "$PREVIEW_HTML" <<EOF
         <div class="row">
           <div class="col">
             <div class="adaptive-box circle" style="width:48px;height:48px;">
+              <img class="bg" src="data:image/png;base64,${B64_BG}" alt="">
               <img class="fg" src="data:image/png;base64,${B64_FG}" alt="">
             </div>
             <div class="lbl">Circle 48px</div>
           </div>
           <div class="col">
             <div class="adaptive-box squircle" style="width:48px;height:48px;">
+              <img class="bg" src="data:image/png;base64,${B64_BG}" alt="">
               <img class="fg" src="data:image/png;base64,${B64_FG}" alt="">
             </div>
             <div class="lbl">Squircle 48px</div>
           </div>
           <div class="col">
             <div class="adaptive-box rounded" style="width:48px;height:48px;">
+              <img class="bg" src="data:image/png;base64,${B64_BG}" alt="">
               <img class="fg" src="data:image/png;base64,${B64_FG}" alt="">
             </div>
             <div class="lbl">Rounded 48px</div>

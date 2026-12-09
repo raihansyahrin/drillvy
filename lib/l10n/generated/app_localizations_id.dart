@@ -478,10 +478,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get filterSortSection => 'Urutkan';
 
   @override
-  String get sortCompleteFirst => 'Complete dulu';
+  String get sortCompleteFirst => 'Selesai dulu';
 
   @override
-  String get sortNotCompleteFirst => 'Not Complete dulu';
+  String get sortNotCompleteFirst => 'Belum selesai dulu';
 
   @override
   String get sortNewest => 'Terbaru';

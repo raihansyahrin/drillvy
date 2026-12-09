@@ -52,11 +52,12 @@ Future<Widget> bootstrap({
   );
 
   final settingsCubit = SettingsCubit(settingsService);
-  await settingsCubit.load();
+  final lostFuture = imageService.recoverLostPhoto();
+  await Future.wait([settingsCubit.load(), lostFuture]);
+  final lost = await lostFuture;
 
   var initialLocation = '/';
   String? recoveredPhotoPath;
-  final lost = await imageService.recoverLostPhoto();
   if (lost case DataSuccess(data: final path?)) {
     recoveredPhotoPath = path;
     final target = await settingsService.pendingPhotoTarget();

@@ -23,26 +23,6 @@ class ActivityCardWidget extends StatelessWidget {
   // Decode at 2x the thumbnail size so the image stays sharp and cheap.
   static const int _thumbDecodePx = 112;
 
-  static const double _minHoleIdWidth = 72;
-
-  /// Natural width of the status pill at the current text scale.
-  static double _pillWidth(BuildContext context, WorkStatus status) {
-    final l10n = AppLocalizations.of(context);
-    final label = status == WorkStatus.complete
-        ? l10n.statusComplete
-        : l10n.statusNotComplete;
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    // Padding 12 + 12, dot 6, gap 6.
-    return painter.width + 36;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -58,20 +38,27 @@ class ActivityCardWidget extends StatelessWidget {
         child: AppCard(
           onTap: onTap,
           padding: const EdgeInsets.all(AppTokens.space12),
-          child: Row(
-            children: [
-              _Thumbnail(photoPath: activity.photoPath, tokens: tokens),
-              const SizedBox(width: AppTokens.space12),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Line 1: Hole ID yields (ellipsis); the pill never does.
-                    // When the pill leaves too little room, it drops below.
-                    LayoutBuilder(
-                      builder: (context, box) {
-                        final holeId = Text(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final maxPillWidth =
+                  (box.maxWidth -
+                          _thumbSize -
+                          AppTokens.space12 -
+                          AppTokens.space8 -
+                          AppTokens.space4 -
+                          AppTokens.icon20 -
+                          36)
+                      .clamp(0.0, double.infinity);
+              return Row(
+                children: [
+                  _Thumbnail(photoPath: activity.photoPath, tokens: tokens),
+                  const SizedBox(width: AppTokens.space12),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
                           activity.holeId,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -81,58 +68,42 @@ class ActivityCardWidget extends StatelessWidget {
                             color: tokens.textPrimary,
                             height: 1.2,
                           ),
-                        );
-                        if (workStatus == null) return holeId;
-                        final pill = WorkStatusPillWidget(status: workStatus);
-                        final pillWidth = _pillWidth(context, workStatus);
-                        final sideBySide =
-                            box.maxWidth - pillWidth - AppTokens.space8 >=
-                            _minHoleIdWidth;
-                        if (!sideBySide) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              holeId,
-                              const SizedBox(height: AppTokens.space4),
-                              pill,
-                            ],
-                          );
-                        }
-                        return Row(
-                          children: [
-                            Expanded(child: holeId),
-                            const SizedBox(width: AppTokens.space8),
-                            pill,
-                          ],
-                        );
-                      },
+                        ),
+                        // Line 2: the full date on its own line, never cut.
+                        if (activity.activityDate != null) ...[
+                          const SizedBox(height: AppTokens.space4),
+                          Text(
+                            AppDateFormat.date(
+                              activity.activityDate!,
+                              l10n.localeName,
+                            ),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: tokens.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    // Line 2: the full date on its own line, never cut.
-                    if (activity.activityDate != null) ...[
-                      const SizedBox(height: AppTokens.space4),
-                      Text(
-                        AppDateFormat.date(
-                          activity.activityDate!,
-                          l10n.localeName,
-                        ),
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                    ],
+                  ),
+                  if (workStatus != null) ...[
+                    const SizedBox(width: AppTokens.space8),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: maxPillWidth),
+                      child: WorkStatusPillWidget(status: workStatus),
+                    ),
                   ],
-                ),
-              ),
-              const SizedBox(width: AppTokens.space4),
-              ExcludeSemantics(
-                child: AppIcon(
-                  AppIcons.navArrowRight,
-                  size: AppTokens.icon20,
-                  color: tokens.textSecondary,
-                ),
-              ),
-            ],
+                  const SizedBox(width: AppTokens.space4),
+                  ExcludeSemantics(
+                    child: AppIcon(
+                      AppIcons.navArrowRight,
+                      size: AppTokens.icon20,
+                      color: tokens.textSecondary,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

@@ -120,7 +120,7 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
               ),
             ],
           ),
-          const SizedBox(height: AppTokens.space20),
+          const SizedBox(height: AppTokens.space12),
           _SectionLabel(text: l10n.filterDateSection, tokens: tokens),
           const SizedBox(height: AppTokens.space8),
           Wrap(
@@ -154,7 +154,7 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
               ),
             ],
           ),
-          const SizedBox(height: AppTokens.space20),
+          const SizedBox(height: AppTokens.space12),
           _SectionLabel(text: l10n.filterSortSection, tokens: tokens),
           const SizedBox(height: AppTokens.space8),
           Wrap(
@@ -235,23 +235,40 @@ class _FilterChip extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 56),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space16,
-            vertical: AppTokens.space8,
-          ),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? tokens.primary : tokens.fieldFill,
-            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: selected ? tokens.onPrimary : tokens.textPrimary,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: tokens.fieldFill,
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              border: Border.all(
+                color: selected ? tokens.primary : Colors.transparent,
+                width: 1.5,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16,
+                vertical: AppTokens.space8,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: selected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                        color: tokens.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

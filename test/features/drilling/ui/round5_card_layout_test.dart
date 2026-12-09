@@ -62,11 +62,15 @@ void main() {
       final dateText = tester.widget<Text>(dateFinder);
       expect(dateText.maxLines, isNull);
       expect(dateText.overflow, isNot(TextOverflow.ellipsis));
-      final pill = find.text('Not Complete');
+      final pill = find.text('Incomplete');
       expect(pill, findsOneWidget);
       final text = tester.widget<Text>(pill);
       expect(text.overflow, isNot(TextOverflow.ellipsis));
       expect(text.maxLines, isNull);
+      // Item 30: pill sits vertically centred on the right side of the card.
+      final cardRect = tester.getRect(find.byType(ActivityCardWidget));
+      final pillCenter = tester.getCenter(pill);
+      expect(pillCenter.dy, closeTo(cardRect.center.dy, 2));
       expect(tester.takeException(), isNull);
     });
   }

@@ -391,7 +391,7 @@ class _AxisCell extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             SizedBox(
-              width: 14,
+              width: 16,
               child: Text(
                 axis,
                 style: TextStyle(
@@ -401,6 +401,7 @@ class _AxisCell extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: AppTokens.space12),
             Expanded(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -449,18 +450,21 @@ class _TotalRow extends StatelessWidget {
     return Row(
       children: [
         Flexible(
-          child: Text(
-            l10n.sensorTotalLabel,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: tokens.textSecondary,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 30),
+            child: Text(
+              l10n.sensorTotalLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: tokens.textSecondary,
+              ),
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppTokens.space12),
         Flexible(
           child: FittedBox(
             fit: BoxFit.scaleDown,

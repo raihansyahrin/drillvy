@@ -685,28 +685,33 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
             ),
             builder: (context, bar) {
               if (!bar.show) return const SizedBox.shrink();
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppIconButton(
-                    tooltip: l10n.editAction,
-                    icon: AppIcon(
-                      AppIcons.editPencil,
-                      size: AppTokens.icon24,
-                      color: tokens.textPrimary,
+              return Padding(
+                padding: const EdgeInsets.only(right: AppTokens.space12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppIconButton(
+                      tooltip: l10n.editAction,
+                      icon: AppIcon(
+                        AppIcons.editPencil,
+                        size: AppTokens.icon24,
+                        color: tokens.textPrimary,
+                      ),
+                      boxColor: tokens.fieldFill,
+                      onPressed: () => context.go('/activity/${bar.id}/edit'),
                     ),
-                    onPressed: () => context.go('/activity/${bar.id}/edit'),
-                  ),
-                  AppIconButton(
-                    tooltip: l10n.deleteAction,
-                    icon: AppIcon(
-                      AppIcons.trash,
-                      size: AppTokens.icon24,
-                      color: tokens.danger,
+                    AppIconButton(
+                      tooltip: l10n.deleteAction,
+                      icon: AppIcon(
+                        AppIcons.trash,
+                        size: AppTokens.icon24,
+                        color: tokens.destructive,
+                      ),
+                      boxColor: tokens.fieldFill,
+                      onPressed: () => unawaited(_confirmDelete(bar.holeId)),
                     ),
-                    onPressed: () => unawaited(_confirmDelete(bar.holeId)),
-                  ),
-                ],
+                  ],
+                ),
               );
             },
           ),

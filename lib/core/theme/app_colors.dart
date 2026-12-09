@@ -18,6 +18,7 @@ abstract final class AppColors {
   static const lightCardFill = lightSurfaceRaised;
   static const lightCardBorder = Color(0xFFE1E1E8);
   static const lightDanger = Color(0xFF9B1C1C);
+  static const lightDestructive = Color(0xFFB42318);
   static const lightWarning = Color(0xFFC23A00);
   static const lightHeaderFadeStart = Color(0x38E8541A);
   static const lightHeaderFadeEnd = lightSurface;
@@ -44,6 +45,7 @@ abstract final class AppColors {
   static const darkCardFill = Color(0xFF1C1C1C);
   static const darkCardBorder = Color(0xFF343434);
   static const darkDanger = Color(0xFFFFB4AB);
+  static const darkDestructive = Color(0xFFF35246);
   static const darkWarning = Color(0xFFE8541A);
   static const darkHeaderFadeStart = Color(0x4DE8541A);
   static const darkHeaderFadeEnd = darkSurface;
