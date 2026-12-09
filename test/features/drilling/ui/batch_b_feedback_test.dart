@@ -662,7 +662,7 @@ void main() {
         ]);
         await tester.pumpAndSettle();
 
-        final captionRect = tester.getRect(find.text('Draf'));
+        final captionRect = tester.getRect(find.textContaining('Draf'));
         final infoFinder = find.bySemanticsLabel('Info');
         expect(infoFinder, findsOneWidget);
         final infoRect = tester.getRect(infoFinder);

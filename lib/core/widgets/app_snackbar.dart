@@ -5,7 +5,12 @@ import 'package:flutter/material.dart';
 import '../constants/app_limits.dart';
 import '../theme/app_tokens.dart';
 
+/// A rounded banner that slides down from the top safe area. It lives in the
+/// root overlay, so it survives route changes and never meets the FAB or the
+/// nav bar. One banner at a time: a new one replaces the old one.
 abstract final class AppSnackbar {
+  static OverlayEntry? _current;
+
   static void show(
     BuildContext context, {
     required String message,
@@ -13,10 +18,9 @@ abstract final class AppSnackbar {
     VoidCallback? onAction,
     Duration? duration,
   }) {
-    final tokens = Theme.of(context).extension<AppTokens>() ?? AppTokens.light;
-    showWithMessenger(
-      ScaffoldMessenger.of(context),
-      tokens: tokens,
+    showWithOverlay(
+      Overlay.of(context, rootOverlay: true),
+      tokens: Theme.of(context).extension<AppTokens>() ?? AppTokens.light,
       message: message,
       actionLabel: actionLabel,
       onAction: onAction,
@@ -24,70 +28,69 @@ abstract final class AppSnackbar {
     );
   }
 
-  static void showWithMessenger(
-    ScaffoldMessengerState messenger, {
+  /// Use when the caller's context may be gone before the banner shows
+  /// (capture the overlay first, then pop the route).
+  static void showWithOverlay(
+    OverlayState overlay, {
     required AppTokens tokens,
     required String message,
     String? actionLabel,
     VoidCallback? onAction,
     Duration? duration,
   }) {
-    if (!messenger.mounted) return;
-    final effective =
-        duration ??
-        (actionLabel != null
-            ? AppLimits.undoDuration
-            : AppLimits.infoSnackbarDuration);
-    messenger.hideCurrentSnackBar();
-    late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason> shown;
-    shown = messenger.showSnackBar(
-      SnackBar(
-        duration: effective,
-        showCloseIcon: false,
-        persist: false,
-        dismissDirection: DismissDirection.horizontal,
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: tokens.cardFill,
-        shape: StadiumBorder(
-          side: BorderSide(color: tokens.cardBorder, width: 1),
-        ),
-        content: _AutoClose(
-          duration: effective,
-          onTimeout: () => shown.close(),
-          child: Text(message, style: TextStyle(color: tokens.textPrimary)),
-        ),
-        action: actionLabel != null && onAction != null
-            ? SnackBarAction(
-                label: actionLabel,
-                textColor: tokens.draftAccent,
-                onPressed: onAction,
-              )
-            : null,
+    if (!overlay.mounted) return;
+    _current?.remove();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => _Banner(
+        tokens: tokens,
+        message: message,
+        actionLabel: actionLabel,
+        onAction: onAction,
+        duration:
+            duration ??
+            (actionLabel != null
+                ? AppLimits.undoDuration
+                : AppLimits.infoSnackbarDuration),
+        onClosed: () {
+          if (_current == entry) _current = null;
+          entry.remove();
+        },
       ),
     );
+    _current = entry;
+    overlay.insert(entry);
   }
 }
 
-/// Closes its snackbar after [duration] from the moment it is shown. The
-/// scaffold's own timer starts only after the entry animation and not at all
-/// for some snackbars with an action. The timer dies with this widget.
-class _AutoClose extends StatefulWidget {
-  const _AutoClose({
+class _Banner extends StatefulWidget {
+  const _Banner({
+    required this.tokens,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
     required this.duration,
-    required this.onTimeout,
-    required this.child,
+    required this.onClosed,
   });
 
+  final AppTokens tokens;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final Duration duration;
-  final VoidCallback onTimeout;
-  final Widget child;
+  final VoidCallback onClosed;
 
   @override
-  State<_AutoClose> createState() => _AutoCloseState();
+  State<_Banner> createState() => _BannerState();
 }
 
-class _AutoCloseState extends State<_AutoClose> {
-  late final Timer _timer = Timer(widget.duration, widget.onTimeout);
+class _BannerState extends State<_Banner> with SingleTickerProviderStateMixin {
+  late final AnimationController _slide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  )..forward();
+  late final Timer _timer = Timer(widget.duration, _close);
+  bool _closed = false;
 
   @override
   void initState() {
@@ -95,12 +98,97 @@ class _AutoCloseState extends State<_AutoClose> {
     _timer;
   }
 
+  Future<void> _close() async {
+    if (_closed) return;
+    _closed = true;
+    _timer.cancel();
+    if (mounted) await _slide.reverse();
+    widget.onClosed();
+  }
+
   @override
   void dispose() {
     _timer.cancel();
+    _slide.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    final tokens = widget.tokens;
+    final label = widget.actionLabel;
+    final onAction = widget.onAction;
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, -1.5),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(parent: _slide, curve: Curves.easeOut)),
+              child: Dismissible(
+                key: const Key('app_snackbar'),
+                direction: DismissDirection.up,
+                onDismissed: (_) {
+                  _closed = true;
+                  _timer.cancel();
+                  widget.onClosed();
+                },
+                child: Semantics(
+                  liveRegion: true,
+                  child: Material(
+                    color: tokens.cardFill,
+                    elevation: 6,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(color: tokens.cardBorder),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                widget.message,
+                                style: TextStyle(color: tokens.textPrimary),
+                              ),
+                            ),
+                          ),
+                          if (label != null && onAction != null)
+                            TextButton(
+                              key: const Key('app_snackbar_action'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: tokens.draftAccent,
+                                minimumSize: const Size(48, 48),
+                              ),
+                              onPressed: () {
+                                onAction();
+                                unawaited(_close());
+                              },
+                              child: Text(label),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

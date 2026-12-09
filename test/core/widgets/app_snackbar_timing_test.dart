@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Round 5 item 13: snackbar timing, dismissal and position.
-// Law: info snackbars last 3 s; the undo snackbar (with action) lasts 4 s;
-// both dismiss on horizontal swipe, no close icon; they sit above the FAB.
+// Law (R7-9): the banner slides in from the TOP as a rounded rectangle.
+// Info lasts 3 s, undo (with action) lasts 4 s, both dismiss on swipe up.
 
 void main() {
   Future<void> pumpHost(
@@ -42,65 +42,89 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  SnackBar snackBar(WidgetTester tester) =>
-      tester.widget<SnackBar>(find.byType(SnackBar));
+  final bannerFinder = find.byKey(const Key('app_snackbar'));
 
-  testWidgets('info snackbar lasts 3 s', (tester) async {
+  // First pump builds the banner, the second runs its 220 ms slide-in.
+  Future<void> tapShow(WidgetTester tester) async {
+    await tester.tap(find.text('show'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  testWidgets('info banner lasts 3 s', (tester) async {
     await pumpHost(
       tester,
       onTap: (c) => AppSnackbar.show(c, message: 'Draf disimpan'),
     );
-    await tester.tap(find.text('show'));
-    await tester.pump();
+    await tapShow(tester);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Draf disimpan'), findsOneWidget);
 
-    expect(snackBar(tester).duration, const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Draf disimpan'), findsNothing);
   });
 
-  testWidgets('undo snackbar lasts 4 s and is gone after 5 s', (tester) async {
+  testWidgets('undo banner lasts 4 s and runs its action', (tester) async {
+    var undone = 0;
     await pumpHost(
       tester,
       onTap: (c) => AppSnackbar.show(
         c,
         message: 'Draf dihapus',
         actionLabel: 'Urungkan',
-        onAction: () {},
+        onAction: () => undone++,
       ),
     );
-    await tester.tap(find.text('show'));
-    await tester.pump();
+    await tapShow(tester);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Draf dihapus'), findsOneWidget);
 
-    expect(snackBar(tester).duration, const Duration(seconds: 4));
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
+    expect(find.text('Draf dihapus'), findsNothing);
+
+    await tapShow(tester);
+    await tester.tap(find.text('Urungkan'));
+    await tester.pumpAndSettle();
+    expect(undone, 1);
     expect(find.text('Draf dihapus'), findsNothing);
   });
 
-  testWidgets('snackbar has no close icon and dismisses on horizontal swipe', (
-    tester,
-  ) async {
+  testWidgets('banner dismisses on swipe up', (tester) async {
     await pumpHost(
       tester,
       onTap: (c) => AppSnackbar.show(c, message: 'Draf disimpan'),
     );
-    await tester.tap(find.text('show'));
-    await tester.pump();
-
-    expect(snackBar(tester).showCloseIcon ?? false, isFalse);
-    expect(snackBar(tester).dismissDirection, DismissDirection.horizontal);
+    await tapShow(tester);
+    await tester.drag(bannerFinder, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(bannerFinder, findsNothing);
   });
 
-  testWidgets('snackbar sits above the FAB and does not cover it', (
+  testWidgets('banner sits at the top, rounded, and does not cover the FAB', (
     tester,
   ) async {
     await pumpHost(
       tester,
       onTap: (c) => AppSnackbar.show(c, message: 'Draf disimpan'),
     );
-    await tester.tap(find.text('show'));
-    await tester.pumpAndSettle();
+    await tapShow(tester);
 
-    final bar = tester.getRect(find.byType(SnackBar));
+    final bar = tester.getRect(bannerFinder);
     final fab = tester.getRect(find.byKey(const Key('fab')));
-    expect(bar.bottom, lessThanOrEqualTo(fab.top));
+    expect(bar.top, lessThan(80));
+    expect(bar.bottom, lessThan(fab.top));
+    final shape =
+        tester
+                .widget<Material>(
+                  find.descendant(
+                    of: bannerFinder,
+                    matching: find.byType(Material),
+                  ),
+                )
+                .shape
+            as RoundedRectangleBorder;
+    expect(shape.borderRadius, BorderRadius.circular(16));
   });
 }
