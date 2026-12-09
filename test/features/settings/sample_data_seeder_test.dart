@@ -36,42 +36,110 @@ void main() {
   Future<List<DrillingActivityModel>> rows(RecordStatus status) =>
       repo.watchByStatus(status).first;
 
-  test('seeding creates three drafts and three submitted activities with '
-      'photos under 100000 bytes', () async {
+  Future<List<DrillingActivityModel>> allRows() async => [
+    ...await rows(RecordStatus.draft),
+    ...await rows(RecordStatus.submitted),
+  ];
+
+  // Whole days between the activity date and today, ignoring time and DST.
+  int daysAgo(DateTime? date) {
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    return today
+        .difference(DateTime.utc(date!.year, date.month, date.day))
+        .inDays;
+  }
+
+  test('seeding creates 9 drafts and 8 submitted activities with photos '
+      'under the size limit', () async {
     await seeder.seed();
 
     final drafts = await rows(RecordStatus.draft);
     final submitted = await rows(RecordStatus.submitted);
 
-    expect(drafts, hasLength(3));
-    expect(submitted, hasLength(3));
+    expect(drafts, hasLength(9));
+    expect(submitted, hasLength(8));
     for (final activity in [...drafts, ...submitted]) {
-      expect(activity.accelerometer, isNotNull);
-      expect(activity.gyroscope, isNotNull);
+      if (activity.photoPath == null) continue;
       final photo = File(activity.photoPath!);
       expect(photo.existsSync(), isTrue);
       expect(photo.lengthSync(), lessThan(AppLimits.maxPhotoBytes));
     }
   });
 
-  test('seeding twice adds six more rows with new uuids', () async {
+  test('seeded set has 10 complete and 7 not complete, 2 without photo and '
+      '2 without sensor readings', () async {
     await seeder.seed();
-    final firstUuids = [
-      ...await rows(RecordStatus.draft),
-      ...await rows(RecordStatus.submitted),
-    ].map((activity) => activity.uuid).toSet();
+    final all = await allRows();
 
-    await seeder.seed();
-
-    final all = [
-      ...await rows(RecordStatus.draft),
-      ...await rows(RecordStatus.submitted),
-    ];
-    expect(all, hasLength(12));
-    expect(all.map((activity) => activity.uuid).toSet(), hasLength(12));
     expect(
-      all.map((activity) => activity.uuid).toSet().containsAll(firstUuids),
-      isTrue,
+      all.where((a) => a.workStatus == WorkStatus.complete),
+      hasLength(10),
     );
+    expect(
+      all.where((a) => a.workStatus == WorkStatus.notComplete),
+      hasLength(7),
+    );
+    expect(all.where((a) => a.photoPath == null), hasLength(2));
+    expect(
+      all.where((a) => a.accelerometer == null || a.gyroscope == null),
+      hasLength(2),
+    );
+  });
+
+  test('sensor values stay near gravity when present', () async {
+    await seeder.seed();
+    for (final activity in await allRows()) {
+      final accel = activity.accelerometer;
+      if (accel == null) continue;
+      expect(accel.z, inInclusiveRange(9.5, 10.0));
+      expect(accel.x.abs(), lessThan(1));
+      expect(accel.y.abs(), lessThan(1));
+      expect(activity.gyroscope!.x.abs(), lessThan(0.1));
+    }
+  });
+
+  test(
+    'seeded dates cover today, yesterday, last 7, last 30 and older',
+    () async {
+      await seeder.seed();
+      final days = (await allRows())
+          .map((a) => daysAgo(a.activityDate))
+          .toList();
+
+      expect(days, contains(0));
+      expect(days, contains(1));
+      expect(days.where((d) => d >= 0 && d <= 6), isNotEmpty);
+      expect(
+        days.where((d) => d >= 7 && d <= 29),
+        hasLength(greaterThanOrEqualTo(3)),
+      );
+      expect(days.where((d) => d > 29), isNotEmpty);
+    },
+  );
+
+  test(
+    'at least 6 submitted records are seeded, some old and some recent',
+    () async {
+      await seeder.seed();
+      final submitted = await rows(RecordStatus.submitted);
+      final days = submitted.map((a) => daysAgo(a.activityDate)).toList();
+
+      expect(submitted.length, greaterThanOrEqualTo(6));
+      expect(days.where((d) => d <= 7), isNotEmpty);
+      expect(days.where((d) => d > 30), isNotEmpty);
+    },
+  );
+
+  test('seeding twice adds 17 more rows with new uuids', () async {
+    await seeder.seed();
+    final firstUuids = (await allRows()).map((a) => a.uuid).toSet();
+
+    await seeder.seed();
+
+    final all = await allRows();
+    expect(all, hasLength(34));
+    expect(all.map((a) => a.uuid).toSet(), hasLength(34));
+    expect(all.map((a) => a.uuid).toSet().containsAll(firstUuids), isTrue);
   });
 }
