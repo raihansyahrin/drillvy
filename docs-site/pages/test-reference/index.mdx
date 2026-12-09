@@ -35,6 +35,7 @@ App shell: startup, routes, nav bar.
 | `app_nav_bar_test.dart` | renders exactly 2 keyed items and no Text widget; each nav item has at least 48x48 dp hit area; exposes button and selected semantics in English; … | 6 |
 | `app_test.dart` | app opens on the home page with Offline and Online tabs; an unsupported system language falls back to English; app respects the disable animations setting; … | 4 |
 | `home_cubits_persistence_test.dart` | shows skeleton on first launch, then keeps list and filter across settings navigation | 1 |
+| `injection_container_test.dart` | every sl&lt;Type&gt;() used in lib/ is in the resolver list; initializeDependencies registers everything lib/ reads | 2 |
 | `round5b_startup_test.dart` | bootstrap returns without waiting for the orphan sweep, ; deleteOrphans with minAge keeps a fresh file, removes an old orphan | 2 |
 | `router_test.dart` | tab offline opens home on the Offline tab; tab online opens home on the Online tab; new activity route opens the form without an id; … | 9 |
 | `router_workspace_test.dart` | going back to the list on a wide screen closes the open activity; the new activity button on a wide screen opens a blank form beside the list; phone landscape shows the plain home page, not the workspace; … | 8 |

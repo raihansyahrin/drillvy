@@ -1,120 +1,32 @@
 ---
 title: Tangkapan layar
-description: Bukti tangkapan layar Drillvy untuk ponsel (gelap dan terang), landscape, dan tablet.
+description: Drillvy di ponsel nyata (gelap dan terang), landscape, tablet dan ponsel kecil.
 ---
 
-Tangkapan layar diambil pada Samsung Galaxy A50 (SM-A507FN) dengan build dev, dan pada simulator iPad Pro 11 inci (iOS 26.5). Gambar gelap dan terang mengikuti tema sistem.
+import ScreenshotStrip from '../../../../components/ui/ScreenshotStrip.astro';
 
-## Ponsel potret, gelap
+Gambar ponsel berasal dari Samsung Galaxy A50 (SM-A507FN), diambil dengan adb. Gambar tablet dan landscape adalah gambar golden test dari layar asli, dengan data tetap.
 
-![Beranda, tampilan kisi](/screenshots/phone-dark-home-grid.png)
-Beranda tampilan kisi. Kartu menampilkan status dan nilai sensor.
+## Ponsel, gelap
 
-![Beranda, tampilan daftar](/screenshots/phone-dark-home-list.png)
-Beranda tampilan daftar.
+<ScreenshotStrip items={[{"src":"/screenshots/device/dark-home-grid.png","alt":"Home, grid"},{"src":"/screenshots/device/dark-home-list.png","alt":"Home, daftar"},{"src":"/screenshots/device/dark-filter.png","alt":"Filter"},{"src":"/screenshots/device/dark-home-online.png","alt":"Tab Online"},{"src":"/screenshots/device/dark-detail.png","alt":"Detail"},{"src":"/screenshots/device/dark-form-top.png","alt":"Form, atas"},{"src":"/screenshots/device/dark-form-middle.png","alt":"Form, sensor"},{"src":"/screenshots/device/dark-form-bottom.png","alt":"Form, bawah"},{"src":"/screenshots/device/dark-settings.png","alt":"Pengaturan"}]} />
 
-![Beranda, tab Online](/screenshots/phone-dark-home-online.png)
-Tab Online dengan catatan terkirim.
+## Ponsel, terang
 
-![Lembar filter dan urutan](/screenshots/phone-dark-filter-sheet.png)
-Lembar filter dan urutan.
+<ScreenshotStrip items={[{"src":"/screenshots/device/light-home-grid.png","alt":"Home, grid"},{"src":"/screenshots/device/light-home-list.png","alt":"Home, daftar"},{"src":"/screenshots/device/light-filter.png","alt":"Filter"},{"src":"/screenshots/device/light-home-online.png","alt":"Tab Online"},{"src":"/screenshots/device/light-detail.png","alt":"Detail"},{"src":"/screenshots/device/light-form-top.png","alt":"Form, atas"},{"src":"/screenshots/device/light-form-middle.png","alt":"Form, sensor"},{"src":"/screenshots/device/light-form-bottom.png","alt":"Form, bawah"},{"src":"/screenshots/device/light-settings.png","alt":"Pengaturan"}]} />
 
-![Lembar info draf](/screenshots/phone-dark-info-sheet.png)
-Lembar info yang menjelaskan tempat draf disimpan.
+## Ponsel, landscape
 
-![Pengaturan](/screenshots/phone-dark-settings.png)
-Pengaturan dengan tema dan bahasa.
+<ScreenshotStrip items={[{"src":"/screenshots/device/light-landscape-home.png","alt":"Home"},{"src":"/screenshots/device/light-landscape-online.png","alt":"Online"},{"src":"/screenshots/device/light-landscape-form.png","alt":"Form"}]} />
 
-![Formulir aktivitas baru, atas](/screenshots/phone-dark-form-top.png)
-Formulir aktivitas baru, bagian atas. Baris progres menampilkan kolom yang belum terisi.
+## Tablet, potret (iPad Pro 11)
 
-![Formulir aktivitas baru, tengah dengan sensor](/screenshots/phone-dark-form-middle.png)
-Blok sensor akselerometer dan giroskop.
+<ScreenshotStrip items={[{"src":"/screenshots/golden/home_list_id_ipad_pro_11_dark.png","alt":"home_list"},{"src":"/screenshots/golden/home_grid_id_ipad_pro_11_dark.png","alt":"home_grid"},{"src":"/screenshots/golden/form_top_id_ipad_pro_11_dark.png","alt":"form_top"},{"src":"/screenshots/golden/detail_id_ipad_pro_11_dark.png","alt":"detail"},{"src":"/screenshots/golden/settings_id_ipad_pro_11_dark.png","alt":"settings"}]} />
 
-![Formulir aktivitas baru, ID Lubang dengan keyboard](/screenshots/phone-dark-form-keyboard.png)
-Kolom ID Lubang dengan keyboard terbuka.
+## Tablet, landscape
 
-![Formulir aktivitas baru, bawah](/screenshots/phone-dark-form-bottom.png)
-Foto, status, dan tombol Simpan sebagai Draf serta Kirim.
+<ScreenshotStrip items={[{"src":"/screenshots/golden/home_list_id_tablet_landscape_dark.png","alt":"home_list"},{"src":"/screenshots/golden/home_grid_id_tablet_landscape_dark.png","alt":"home_grid"},{"src":"/screenshots/golden/form_top_id_tablet_landscape_dark.png","alt":"form_top"},{"src":"/screenshots/golden/detail_id_tablet_landscape_dark.png","alt":"detail"},{"src":"/screenshots/golden/settings_id_tablet_landscape_dark.png","alt":"settings"}]} />
 
-![Detail catatan yang selesai](/screenshots/phone-dark-detail-selesai.png)
-Detail catatan dengan status Selesai.
+## Ponsel kecil (ukuran iPhone SE)
 
-## Ponsel potret, terang
-
-![Beranda, tampilan kisi](/screenshots/phone-light-home-grid.png)
-Beranda tampilan kisi.
-
-![Beranda, tampilan daftar](/screenshots/phone-light-home-list.png)
-Beranda tampilan daftar.
-
-![Pengaturan](/screenshots/phone-light-settings.png)
-Pengaturan.
-
-![Formulir aktivitas baru, atas](/screenshots/phone-light-form-top.png)
-Formulir aktivitas baru, bagian atas.
-
-![Formulir aktivitas baru, tengah](/screenshots/phone-light-form-middle.png)
-Formulir aktivitas baru, bagian tengah.
-
-![Formulir aktivitas baru, bawah](/screenshots/phone-light-form-bottom.png)
-Formulir aktivitas baru, bagian bawah.
-
-![Detail catatan yang selesai](/screenshots/phone-light-detail-selesai.png)
-Detail catatan dengan status Selesai.
-
-## Landscape
-
-![Beranda dalam landscape](/screenshots/landscape-home.png)
-Beranda dalam landscape. Daftar ada di kiri dan panel detail ada di kanan.
-
-![Formulir aktivitas baru dalam landscape](/screenshots/landscape-form.png)
-Formulir aktivitas baru di panel kanan. Tombol tambah melayang menutup sebagian teks kartu di daftar.
-
-![Detail dalam landscape](/screenshots/landscape-detail.png)
-Detail catatan yang selesai dalam landscape.
-
-## Tablet
-
-![iPad Pro 11 inci, potret, beranda kosong](/screenshots/tablet-ipad-portrait-empty.png)
-Beranda pada simulator iPad Pro 11 inci dalam potret, tanpa data. Formulir, detail, dan landscape belum diambil di iPad.
-
-## Tablet dan landscape
-
-Diambil di emulator Android dengan build dev, pada 914 x 1463 dp (tablet potret) dan 1463 x 914 dp (tablet landscape). Landscape ponsel memakai layar 1080 x 2400 yang diputar, sekitar 914 x 411 dp.
-
-![Tablet potret, daftar beranda](/screenshots/tablet-portrait-home.png)
-Tablet potret. Dua panel: daftar di kiri dan detail di kanan.
-
-![Tablet potret, tampilan grid beranda](/screenshots/tablet-portrait-grid.png)
-Tampilan grid di panel kiri. Dua kolom muat di panel.
-
-![Tablet potret, lembar filter dan urutan](/screenshots/tablet-portrait-filter.png)
-Lembar filter dan urutan. Lembar ini melayang di atas kedua panel.
-
-![Tablet potret, detail hanya baca](/screenshots/tablet-portrait-detail.png)
-Detail catatan yang selesai. Isi dibatasi 600 dp dan berada di kiri panel kanan.
-
-![Tablet potret, formulir aktivitas baru](/screenshots/tablet-portrait-form.png)
-Formulir aktivitas baru di panel kanan.
-
-![Tablet potret, pengaturan](/screenshots/tablet-portrait-settings.png)
-Pengaturan. Isi memakai lebar penuh.
-
-![Tablet landscape, beranda](/screenshots/tablet-landscape-home.png)
-Tablet landscape. Panel daftar sempit. Bilah bawah menutup bagian bawah kartu terakhir.
-
-![Tablet landscape, detail hanya baca](/screenshots/tablet-landscape-detail.png)
-Detail dalam landscape. Isi di tengah dengan ruang kosong di kedua sisi.
-
-![Tablet landscape, formulir aktivitas baru](/screenshots/tablet-landscape-form.png)
-Formulir aktivitas baru dalam landscape, di tengah panel kanan.
-
-![Landscape ponsel, beranda](/screenshots/tablet-phone-landscape-home.png)
-Ponsel yang diputar. Tetap memakai dua panel. Tombol tambah menutup foto sebuah kartu.
-
-![Landscape ponsel, detail hanya baca](/screenshots/tablet-phone-landscape-detail.png)
-Detail catatan yang selesai dalam landscape ponsel.
-
-![Landscape ponsel, formulir aktivitas baru](/screenshots/tablet-phone-landscape-form.png)
-Formulir aktivitas baru dalam landscape ponsel. Tombol gulir ke bawah berada di atas teks formulir.
+<ScreenshotStrip items={[{"src":"/screenshots/golden/home_list_id_iphone_se_dark.png","alt":"home_list"},{"src":"/screenshots/golden/form_top_id_iphone_se_dark.png","alt":"form_top"},{"src":"/screenshots/golden/detail_id_iphone_se_dark.png","alt":"detail"},{"src":"/screenshots/golden/settings_id_iphone_se_dark.png","alt":"settings"}]} />
