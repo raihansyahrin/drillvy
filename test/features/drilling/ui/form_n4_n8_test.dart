@@ -372,14 +372,21 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(FormActionsWidget),
-          matching: find.text('Simpan draf'),
-        ),
+      final saveDraft = find.descendant(
+        of: find.byType(FormActionsWidget),
+        matching: find.text('Simpan draf'),
       );
+      // The form got taller (sensor captions): scroll the button into view.
+      await tester.ensureVisible(saveDraft);
       await tester.pump();
+      await tester.tap(saveDraft);
+      await tester.pump();
+      // The confirmation is a check-mark pill now (1.2 s, never takes touches).
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Draf tersimpan di Offline'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pumpAndSettle();
+      expect(find.text('Draf tersimpan di Offline'), findsNothing);
     });
   });
 

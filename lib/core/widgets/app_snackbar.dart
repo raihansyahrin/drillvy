@@ -170,9 +170,13 @@ class _ConfirmPillState extends State<_ConfirmPill>
                             color: tokens.submittedAccent,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            widget.message,
-                            style: TextStyle(color: tokens.textPrimary),
+                          Flexible(
+                            child: Text(
+                              widget.message,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: tokens.textPrimary),
+                            ),
                           ),
                         ],
                       ),
