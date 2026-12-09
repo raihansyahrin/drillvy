@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_limits.dart';
 import '../theme/app_tokens.dart';
+import 'app_icon.dart';
 
 /// A rounded banner that slides down from the top safe area. It lives in the
 /// root overlay, so it survives route changes and never meets the FAB or the
@@ -26,6 +27,32 @@ abstract final class AppSnackbar {
       onAction: onAction,
       duration: duration,
     );
+  }
+
+  /// A small check-mark pill that fades out by itself after 1.2 s and never
+  /// takes a tap. For save and submit; errors and Undo keep the banner.
+  static void showConfirmation(
+    BuildContext context, {
+    required String message,
+  }) {
+    final overlay = Overlay.of(context, rootOverlay: true);
+    if (!overlay.mounted) return;
+    // Read now: the context may be gone when the overlay builds.
+    final tokens = Theme.of(context).extension<AppTokens>() ?? AppTokens.light;
+    _current?.remove();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => _ConfirmPill(
+        tokens: tokens,
+        message: message,
+        onClosed: () {
+          if (_current == entry) _current = null;
+          entry.remove();
+        },
+      ),
+    );
+    _current = entry;
+    overlay.insert(entry);
   }
 
   /// Use when the caller's context may be gone before the banner shows
@@ -60,6 +87,104 @@ abstract final class AppSnackbar {
     );
     _current = entry;
     overlay.insert(entry);
+  }
+}
+
+/// Confirmation after a save or submit. Use [AppSnackbar.showConfirmation].
+class _ConfirmPill extends StatefulWidget {
+  const _ConfirmPill({
+    required this.tokens,
+    required this.message,
+    required this.onClosed,
+  });
+
+  final AppTokens tokens;
+  final String message;
+  final VoidCallback onClosed;
+
+  @override
+  State<_ConfirmPill> createState() => _ConfirmPillState();
+}
+
+class _ConfirmPillState extends State<_ConfirmPill>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  )..forward();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(AppLimits.confirmationDuration, () async {
+      if (mounted) await _pop.reverse();
+      widget.onClosed();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = widget.tokens;
+    final curve = CurvedAnimation(parent: _pop, curve: Curves.easeOutBack);
+    // IgnorePointer: the pill never takes a tap, so a fast user keeps going.
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: IgnorePointer(
+        child: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: FadeTransition(
+              opacity: _pop,
+              child: ScaleTransition(
+                scale: Tween(begin: 0.85, end: 1.0).animate(curve),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Material(
+                    color: tokens.cardFill,
+                    elevation: 6,
+                    shape: StadiumBorder(
+                      side: BorderSide(color: tokens.cardBorder),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppIcon(
+                            AppIcons.check,
+                            size: AppTokens.icon20,
+                            color: tokens.submittedAccent,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            widget.message,
+                            style: TextStyle(color: tokens.textPrimary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
