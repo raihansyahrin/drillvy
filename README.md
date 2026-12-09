@@ -19,6 +19,14 @@ Validation rules:
 - Save as Draft: requires a non-empty Hole ID.
 - Submit: requires all six fields: activity date, Hole ID, accelerometer reading, gyroscope reading, compressed photo, and work status (`complete` or `not_complete`).
 
+## Screenshots
+
+| Home (grid) | Home (list) | Form | Detail |
+| --- | --- | --- | --- |
+| ![Home grid](docs/screenshots/device/dark-home-grid.png) | ![Home list](docs/screenshots/device/light-home-list.png) | ![Form](docs/screenshots/device/dark-form-middle.png) | ![Detail](docs/screenshots/device/light-detail.png) |
+
+More images (dark, light, landscape, tablet) are on the Screenshots page of the docs site.
+
 ## Requirements
 
 - Flutter 3.44.6 (stable channel)
@@ -30,106 +38,85 @@ Package versions are pinned in `pubspec.yaml`.
 
 ```bash
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs   # drift code
+flutter gen-l10n                                           # translations
+flutter run --profile -d DEVICE_ID                         # no flavors, no env files
 ```
 
-Copy the environment templates. The templates contain no secrets. `tool/verify.sh` copies missing files automatically.
+Replace `DEVICE_ID` with the ID from `flutter devices`. Sensors need a real phone.
+
+In debug and profile builds, Settings shows **Fill sample data** and **Remove all sample data**. They add sample drafts and submitted records with bundled core photos. A release build hides them (`AppInfo.showSampleData` is `!kReleaseMode`).
+
+Release builds:
 
 ```bash
-cp env/dev.json.example env/dev.json
-cp env/staging.json.example env/staging.json
-cp env/prod.json.example env/prod.json
+flutter build apk --release
+flutter build ios
 ```
-
-Run the app:
-
-```bash
-# Dev flavor (default for plain flutter run)
-flutter run
-
-# Staging
-flutter run --flavor staging --dart-define-from-file=env/staging.json
-
-# Production
-flutter run --flavor prod --dart-define-from-file=env/prod.json
-```
-
-Dart defaults to the dev environment when no environment file is given.
 
 ## Tests
 
-Static analysis:
+| What | Command |
+| --- | --- |
+| Static analysis | `flutter analyze --fatal-infos` |
+| Unit, widget, golden and screen size tests | `flutter test` |
+| Update golden images | `bash tool/update_goldens.sh` |
+| Integration flow (device) | `flutter test integration_test/app_flow_test.dart -d DEVICE_ID` |
+| Scroll performance (device, profile) | `flutter drive --profile -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart` |
+| Everything (codegen, analyze, tests, coverage, secret scan) | `bash tool/verify.sh` |
 
-```bash
-flutter analyze
-```
+`flutter drive` reinstalls the app and clears its data on the phone.
 
-Unit and widget tests:
+**Coverage:** line coverage of `lib/` is 95.29% (4992 of 5239 lines, measured 2026-12-09, generated code and `main.dart` excluded). The gate `dart run tool/check_coverage.dart coverage/lcov.info` asks for no uncovered line, so it does not pass yet. See the Test reference page for the folder table.
 
-```bash
-flutter test
-```
-
-Integration tests are in `integration_test/`. Run them on a connected device or emulator:
-
-```bash
-flutter test integration_test/app_flow_test.dart -d DEVICE_ID
-```
-
-On-device scroll performance test (profile mode):
-
-```bash
-flutter drive --profile --flavor dev -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart
-```
-
-Full verification (codegen, localization, analyze, tests, coverage, and secret scan):
-
-```bash
-bash tool/verify.sh
-```
-
-Replace `DEVICE_ID` with the ID from `flutter devices`.
+The suite has 1121 tests, including 72 golden images (phone, small phone, tablet portrait and landscape, phone landscape, light and dark) and a screen size matrix.
 
 ## Project structure
 
-The code follows a feature-first MVVM architecture. Pages and widgets read state from Cubits. Cubits call repositories and services. Repositories and services use Drift SQLite and platform adapters. There is no separate use-case layer.
+The code follows a feature-first MVVM architecture. Pages and widgets read state from Cubits. Cubits call repositories and services. Services and the repository are registered in get_it (`sl`). There is no separate use-case layer.
 
 ```text
 lib/
-├── main.dart
-├── injection_container.dart   get_it setup (sl)
-├── app/            App shell (buildApp), nav bar, router
+├── main.dart                  Starts the app
+├── injection_container.dart   get_it setup: sl<Type>()
+├── app/            App shell: DrillingApp, buildApp, nav bar, router
 ├── core/
-│   ├── config/     Environment configuration (AppEnv)
+│   ├── config/     App info and performance switches
 │   ├── constants/  App limits (AppLimits)
 │   ├── database/   Drift database (AppDatabase)
-│   ├── layout/     Adaptive layout for phones, tablets, and foldables
+│   ├── layout/     Phone and tablet size classes
 │   ├── resources/  Failure and data state types
 │   ├── services/   Image, sensor, settings, and error log services
-│   └── theme/      Colors, theme, and design tokens
+│   ├── theme/      Colors, theme, and design tokens
+│   ├── utils/      Date formatting
+│   └── widgets/    Shared UI parts
 ├── features/
-│   ├── drilling/   Activity models, repository, Cubits, pages, widgets
+│   ├── drilling/   Models, repository, Cubits, pages, widgets
 │   └── settings/   Settings page, sample data seeder, Cubits
 └── l10n/           ARB files (app_en.arb, app_id.arb) and generated code
+test/               Unit, widget, golden, screen size matrix
+integration_test/   Device flow and performance tests
+docs/               ADRs, runbook, design briefs
+docs-site/          Documentation website (Astro Starlight)
 ```
 
-## Environments
-
-Drillvy has three environments: `dev`, `staging`, and `prod`. Each has its own Android flavor and iOS scheme. The environment files are described in [ADR-014](docs/adr/ADR-014-environments-and-flavors.md).
-
-| Environment | Sample data button in Settings | Environment banner |
-|-------------|--------------------------------|--------------------|
-| dev         | Shown                          | Shown              |
-| staging     | Not shown                      | Shown              |
-| prod        | Not shown                      | Not shown          |
-
-In dev, the Settings page shows **Fill sample data**. It adds sample draft and submitted records with bundled sample core photos. This is useful on emulators that have no live sensors.
-
-Local error logs are stored in the app documents directory. Dev and staging can show them from Settings.
-
-Do not put credentials in `env/*.json`. Commit only the `.json.example` templates.
+Every folder and file is explained on the Project structure page of the docs site.
 
 ## Documentation
 
-- Architecture decision records: [docs/adr](docs/adr). Start with [ADR-001](docs/adr/ADR-001-mvvm-without-use-cases.md).
+The documentation website lives in `docs-site/`:
+
+```bash
+cd docs-site
+npm install
+npm run build        # also regenerates the file reference, test reference, coverage and screenshots pages
+npm run dev          # local preview
+npm run security:scan
+```
+
+Pages (English, with an Indonesian mirror under `/id/`): Get started, Product requirements (PRD), User flows, Data model (ERD), Startup flow, Guides, Features, Concepts, Reference, Contributing, Project structure, Architecture, Testing, Test reference (with coverage), Performance, Runbook, Decisions, Screenshots.
+
+Also in the repo:
+
+- Architecture decision records: [docs/adr](docs/adr). Start with [ADR-001](docs/adr/ADR-001-mvvm-without-use-cases.md). [ADR-017](docs/adr/ADR-017-single-build-no-flavors.md) removed flavors and [ADR-018](docs/adr/ADR-018-get-it-service-locator.md) added get_it.
 - Runbooks: [docs/runbook](docs/runbook).
-- Documentation website: will live in `docs-site/` once it is built.

@@ -1,0 +1,72 @@
+---
+title: Model data (ERD)
+description: Dua tabel database, batasan dan indeksnya, serta siklus hidup rekaman.
+---
+
+## Diagram relasi entitas
+
+```mermaid
+erDiagram
+  DRILLING_ACTIVITIES ||--o{ SENSOR_READINGS : "punya maks 2"
+  DRILLING_ACTIVITIES {
+    int id PK
+    text uuid UK
+    text hole_id
+    text activity_date "YYYY-MM-DD, boleh kosong"
+    text work_status "complete atau not_complete, boleh kosong"
+    text record_status "draft atau submitted"
+    text photo_path "boleh kosong"
+    int created_at
+    int updated_at
+    int submitted_at "boleh kosong"
+  }
+  SENSOR_READINGS {
+    int id PK
+    int activity_id FK
+    text sensor "accelerometer atau gyroscope"
+    real x
+    real y
+    real z
+    real std_dev
+    int captured_at
+  }
+```
+
+Satu aktivitas punya paling banyak satu bacaan akselerometer dan satu bacaan giroskop. Pasangan `(activity_id, sensor)` unik. Menghapus aktivitas menghapus bacaannya (`ON DELETE CASCADE`).
+
+## Aturan yang dijaga database
+
+| Aturan | Cara |
+| --- | --- |
+| ID lubang tidak kosong setelah trim | `CHECK (length(trim(hole_id)) >= 1)` |
+| Status kerja `complete` atau `not_complete` | `CHECK (work_status IN (...))` |
+| Status rekaman `draft` atau `submitted` | `CHECK (record_status IN (...))` |
+| Sensor `accelerometer` atau `gyroscope` | `CHECK (sensor IN (...))` |
+| `uuid` tidak pernah berulang | `UNIQUE` |
+| Tidak ada bacaan yatim | foreign key dengan cascade, `PRAGMA foreign_keys = ON` |
+
+## Indeks
+
+| Indeks | Kolom | Dipakai untuk |
+| --- | --- | --- |
+| `idx_activity_status_updated` | `record_status`, `updated_at` | Daftar Offline dan Online |
+| `idx_activity_hole_date` | `lower(hole_id)`, `activity_date` | Cek ID lubang kembar |
+
+## Tidak ada di database
+
+Foto adalah berkas. `photo_path` menunjuk berkas di folder `photos/`. Tanggal aktivitas berupa teks biasa, jadi tidak bergeser mengikuti zona waktu.
+
+## Siklus hidup rekaman
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draf: Simpan draf atau simpan otomatis
+  Draf --> Draf: Ubah
+  Draf --> [*]: Hapus (Batalkan 4 detik)
+  Draf --> Terkirim: Kirim (6 field lengkap)
+  Terkirim --> [*]
+```
+
+Rekaman terkirim mempertahankan `id` dan `uuid`. Ia hanya bisa dibaca. Tidak ada yang mengembalikannya ke draf.
+
+Sumber: `lib/core/database/app_database.dart`; `drift_schemas/`; ADR-004, ADR-005

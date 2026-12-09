@@ -1,0 +1,57 @@
+---
+title: Product requirements (PRD)
+description: Why Drillvy exists, who uses it, what it must do, and what it does not do yet.
+---
+
+## Problem
+
+Drilling crews write hole data on paper or in chat apps, often with no signal. Readings get lost, photos are large, and the same hole is logged twice. Crews need one app that works fully offline and keeps a clean record.
+
+## Users
+
+| User | Context | Needs |
+| --- | --- | --- |
+| Driller or geologist (main) | At the rig, with gloves, sun and bad signal | Big touch targets, fast capture, no data loss |
+| Reviewer (second) | Tries the app on a phone or emulator | Sample data in one tap, clear screens, readable code and docs |
+
+## Goals
+
+1. Record a drilling activity fully offline.
+2. Never lose a draft, even if the app is killed.
+3. Keep photos small (under 100,000 bytes) and free of GPS data.
+4. Work on phones, tablets and in landscape.
+
+## Functional requirements
+
+| ID | Requirement |
+| --- | --- |
+| F1 | Home has two tabs. **Offline** lists drafts. **Online** lists submitted records (treated as data from an API). |
+| F2 | A floating button opens the activity form. |
+| F3 | The form has: date (date only, no future date), hole ID (up to 50 characters), accelerometer, gyroscope, photo (camera or gallery), work status (Complete or Not Complete). |
+| F4 | Sensor button records about one second and shows the average x, y, z. It warns when the phone moved. |
+| F5 | **Save as draft** needs only a hole ID. The form also autosaves 800 ms after a change once a hole ID exists. |
+| F6 | **Submit** needs all six fields. A submitted record is read-only and cannot go back to draft. |
+| F7 | A draft can be deleted. Undo is open for 4 seconds. |
+| F8 | A duplicate hole ID on the same date shows a notice and a dialog, and does not block saving. |
+| F9 | The list can be filtered (status, date) and sorted, and shown as a list or a grid. |
+| F10 | Settings: theme (system, light, dark), language (English, Indonesian). |
+| F11 | Debug and profile builds can fill and remove sample data. Release builds hide this. |
+
+## Non-functional requirements
+
+- **Offline:** no network call at all. The release app asks for no internet permission.
+- **Data safety:** SQLite in WAL mode with full sync. A photo lost to an Android process kill is recovered at the next start.
+- **Accessibility:** touch targets of at least 56 dp, text contrast, labels for screen readers, system text size.
+- **Layout:** one panel on phones. Two panels only on tablets (shortest side 600 dp or more).
+- **Languages:** English and Indonesian from the same ARB files.
+- **Speed:** profile-mode measurements are on the [Performance](/performance/) page.
+
+## Out of scope for now
+
+AI features, push notification, home widget, live activities, share to supervisor, CSV export and import, and a real server (Supabase or Firebase). See ADR-011, 012, 013 and 015.
+
+## Acceptance
+
+`bash tool/verify.sh` is green, the integration flow passes on a phone, and the screenshots on the [Screenshots](/screenshots/) page match the app. See [Testing](/testing/) and [Test reference](/test-reference/). The coverage gap is stated there.
+
+Source: `README.md`; `docs/tugas/drilling-activity-mvp.md`; `docs/adr/`

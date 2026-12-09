@@ -21,6 +21,9 @@ export default {
   nav: [
     { label: 'Get started', labelId: 'Mulai', path: '/get-started/' },
     { label: 'Features', labelId: 'Fitur', path: '/features/' },
+    { label: 'Product requirements', labelId: 'Kebutuhan produk', path: '/prd/', more: true },
+    { label: 'User flows', labelId: 'Alur pengguna', path: '/user-flows/', more: true },
+    { label: 'Data model', labelId: 'Model data', path: '/data-model/', more: true },
     { label: 'Startup flow', labelId: 'Alur startup', path: '/startup-flow/', more: true },
     { label: 'Guides', labelId: 'Panduan', path: '/guides/', more: true },
     { label: 'Concepts', labelId: 'Konsep', path: '/concepts/', more: true },

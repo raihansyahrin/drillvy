@@ -9,7 +9,7 @@ An offline app can lose or corrupt field records. Repository transactions, valid
 
 ## Decision
 
-Keep focused unit and widget tests in [`test/`](../../test/) and end-to-end flows in [`integration_test/`](../../integration_test/). Run [`tool/verify.sh`](../../tool/verify.sh): dependency resolution, code generation, localization generation, analysis, non-golden tests with coverage, coverage check, and gitleaks. The coverage policy targets 100% of project-owned measured code; generated and plugin adapter code is outside that target. Golden and break-UI checks are Wave O work and currently excluded by `--exclude-tags golden`. Do not weaken existing tests to satisfy the metric.
+Keep focused unit and widget tests in [`test/`](../../test/) and end-to-end flows in [`integration_test/`](../../integration_test/). Run [`tool/verify.sh`](../../tool/verify.sh): dependency resolution, code generation, localization generation, analysis, non-golden tests with coverage, coverage check, and gitleaks. The coverage policy targets 100% of project-owned measured code; generated and plugin adapter code is outside that target. Golden and break-UI checks are Wave O work and currently excluded by `--exclude-tags golden`. Do not weaken existing tests to satisfy the metric. Status 2026-12-10: measured coverage is 95.29% (4992 of 5239 lines), so the gate does not pass yet. The folder table is on the Test reference page of the docs site.
 
 ## Consequences
 

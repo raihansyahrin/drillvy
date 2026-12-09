@@ -59,6 +59,9 @@ export default defineConfig({
       // Keep slugs aligned with pages/ and src/site.config.mjs nav paths.
       sidebar: [
         { label: 'Get started', translations: { id: 'Mulai' }, collapsed: true, items: [{ slug: 'get-started' }] },
+        { label: 'Product requirements', translations: { id: 'Kebutuhan produk' }, collapsed: true, items: [{ slug: 'prd' }] },
+        { label: 'User flows', translations: { id: 'Alur pengguna' }, collapsed: true, items: [{ slug: 'user-flows' }] },
+        { label: 'Data model', translations: { id: 'Model data' }, collapsed: true, items: [{ slug: 'data-model' }] },
         { label: 'Startup flow', translations: { id: 'Alur startup' }, collapsed: true, items: [{ slug: 'startup-flow' }] },
         { label: 'Guides', translations: { id: 'Panduan' }, collapsed: true, items: [{ slug: 'guides' }] },
         { label: 'Features', translations: { id: 'Fitur' }, collapsed: true, items: [{ slug: 'features' }] },

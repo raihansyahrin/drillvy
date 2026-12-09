@@ -1,6 +1,6 @@
 // Builds the "Project structure" and "Test reference" pages (EN and ID) from the real repo files.
 // Folder and file notes: scripts/file-notes.mjs. Test lines come from the real test names.
-import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileNotes, folderNotes, testFolderNotes } from './file-notes.mjs';
 
@@ -70,6 +70,12 @@ function tests(lang) {
   const out = [`---\ntitle: ${t.title}\ndescription: ${t.description}\n---\n\n${t.intro}\n\n## ${t.run}\n\n| ${t.kind} | ${t.what} | ${t.cmd} |\n| --- | --- | --- |`];
   for (const [a, b, c] of t.kinds) out.push(`| ${a} | ${b} | ${c} |`);
   out.push(`| ${t.all} | | ${t.allCmd} |`);
+  const cov = JSON.parse(readFileSync(new URL('../data/coverage.json', import.meta.url), 'utf8'));
+  const c = lang === 'en'
+    ? { h: 'Coverage', p: `Line coverage of \`lib/\` is **${cov.percent}%** (${cov.hit} of ${cov.total} lines, measured ${cov.date}). Generated code, \`main.dart\`, \`injection_container.dart\` and \`sample_assets.dart\` are not counted. The check \`dart run tool/check_coverage.dart coverage/lcov.info\` demands no uncovered line, so it does not pass yet. The lines below are the gap.`, a: 'Folder', b: 'Lines covered', d: 'Percent' }
+    : { h: 'Coverage', p: `Coverage baris \`lib/\` adalah **${cov.percent}%** (${cov.hit} dari ${cov.total} baris, diukur ${cov.date}). Kode hasil generate, \`main.dart\`, \`injection_container.dart\` dan \`sample_assets.dart\` tidak dihitung. Pemeriksaan \`dart run tool/check_coverage.dart coverage/lcov.info\` menuntut nol baris tak tercakup, jadi belum lulus. Selisih ada di tabel berikut.`, a: 'Folder', b: 'Baris tercakup', d: 'Persen' };
+  out.push(`\n## ${c.h}\n\n${c.p}\n\n| ${c.a} | ${c.b} | ${c.d} |\n| --- | --- | --- |`);
+  for (const [k, v] of Object.entries(cov.folders).sort()) out.push(`| \`${k}/\` | ${v.hit} / ${v.total} | ${(100 * v.hit / v.total).toFixed(1)}% |`);
   const groups = [...new Set(testFiles.map(f => f.split('/').slice(0, f.startsWith('test/') ? 2 : 1).join('/')))].sort();
   for (const g of groups) {
     const files = testFiles.filter(f => f === g || f.startsWith(g + '/'));

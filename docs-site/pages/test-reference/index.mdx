@@ -17,6 +17,19 @@ The case names below are read from the test files, so they match the code.
 | Performance | Frame time on Home and the form (`integration_test/perf_scroll_test.dart`). | `flutter drive --profile -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart` |
 | All tests | | `flutter test` (all), `bash tool/verify.sh` (analyze, tests, coverage, secret scan) |
 
+## Coverage
+
+Line coverage of `lib/` is **95.29%** (4992 of 5239 lines, measured 2026-12-09). Generated code, `main.dart`, `injection_container.dart` and `sample_assets.dart` are not counted. The check `dart run tool/check_coverage.dart coverage/lcov.info` demands no uncovered line, so it does not pass yet. The lines below are the gap.
+
+| Folder | Lines covered | Percent |
+| --- | --- | --- |
+| `lib/app/` | 167 / 168 | 99.4% |
+| `lib/core/` | 968 / 1009 | 95.9% |
+| `lib/features/drilling/data/` | 265 / 265 | 100.0% |
+| `lib/features/drilling/ui/` | 3278 / 3482 | 94.1% |
+| `lib/features/settings/data/` | 24 / 24 | 100.0% |
+| `lib/features/settings/ui/` | 290 / 291 | 99.7% |
+
 ## `integration_test/`
 
 Runs on a real device: full flow and speed.
