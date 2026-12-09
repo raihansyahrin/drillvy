@@ -7,7 +7,7 @@ import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
-import 'package:drillvy/features/drilling/ui/pages/camera_permission_page.dart';
+import 'package:drillvy/features/drilling/ui/widgets/camera_permission_sheet.dart';
 import 'package:drillvy/features/settings/data/sample_data_seeder.dart';
 import 'package:drillvy/features/settings/ui/cubit/settings_cubit.dart';
 import 'package:drillvy/features/settings/ui/pages/error_log_page.dart';
@@ -138,14 +138,26 @@ void main() {
     );
   }
 
-  testWidgets('camera permission page title is centred with the back button', (
+  testWidgets('camera permission sheet title is centred in the sheet', (
     tester,
   ) async {
     await pumpPushed(
       tester,
-      const CameraPermissionPage(permanentlyDenied: true),
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () =>
+                showCameraPermissionSheet(context, permanentlyDenied: true),
+            child: const Text('open'),
+          ),
+        ),
+      ),
     );
-    expectTitleCentred(tester, en.camera);
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final titleDx = tester.getCenter(find.text(en.camera)).dx;
+    final sheetDx = tester.getCenter(find.byType(CameraPermissionSheet)).dx;
+    expect((titleDx - sheetDx).abs(), lessThanOrEqualTo(1));
   });
 
   testWidgets('error log page title is centred with the back button', (
@@ -155,7 +167,7 @@ void main() {
     expectTitleCentred(tester, en.errorLogs);
   });
 
-  testWidgets('settings page title is centred with the back button', (
+  testWidgets('settings page title sits in the body without an app bar', (
     tester,
   ) async {
     await pumpPushed(
@@ -165,7 +177,8 @@ void main() {
         child: const SettingsPage(),
       ),
     );
-    expectTitleCentred(tester, en.settings);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text(en.settings), findsWidgets);
   });
 
   testWidgets('activity form title is centred with the close button', (

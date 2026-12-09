@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_cubit.dart';
-import 'package:drillvy/features/drilling/ui/pages/camera_permission_page.dart';
+import 'package:drillvy/features/drilling/ui/widgets/camera_permission_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 /// Picks a photo for the form. The camera first needs permission, and a
-/// blocked camera opens the permission page.
+/// blocked camera opens the permission sheet.
 Future<void> pickFormPhoto(
   BuildContext context,
   ActivityFormCubit cubit,
@@ -24,19 +24,13 @@ Future<void> pickFormPhoto(
     if (!status.isGranted && !status.isLimited) {
       final wasBlocked = status.isPermanentlyDenied;
       status =
-          await Navigator.of(context).push<PermissionStatus>(
-            MaterialPageRoute<PermissionStatus>(
-              builder: (_) =>
-                  CameraPermissionPage(permanentlyDenied: wasBlocked),
-            ),
+          await showCameraPermissionSheet(
+            context,
+            permanentlyDenied: wasBlocked,
           ) ??
           status;
       if (context.mounted && !wasBlocked && status.isPermanentlyDenied) {
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => const CameraPermissionPage(permanentlyDenied: true),
-          ),
-        );
+        await showCameraPermissionSheet(context, permanentlyDenied: true);
         return;
       }
       if (!context.mounted || (!status.isGranted && !status.isLimited)) return;

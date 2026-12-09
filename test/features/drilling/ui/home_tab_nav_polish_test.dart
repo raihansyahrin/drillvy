@@ -11,7 +11,7 @@ import 'package:drillvy/features/drilling/data/models/drilling_activity_model.da
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
-import 'package:drillvy/features/drilling/ui/pages/camera_permission_page.dart';
+import 'package:drillvy/features/drilling/ui/widgets/camera_permission_sheet.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/offline_notice_widget.dart';
 import 'package:drillvy/features/settings/data/sample_data_seeder.dart';
@@ -285,9 +285,10 @@ void main() {
       },
     );
 
-    testWidgets('CameraPermissionPage configures overlay style per theme', (
+    testWidgets('CameraPermissionSheet renders its content per theme', (
       tester,
     ) async {
+      final en = lookupAppLocalizations(const Locale('en'));
       for (final theme in [AppTheme.light(), AppTheme.dark()]) {
         await tester.pumpWidget(
           RepositoryProvider<ImageService>.value(
@@ -296,12 +297,27 @@ void main() {
               theme: theme,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: const CameraPermissionPage(permanentlyDenied: false),
+              home: Builder(
+                builder: (context) => Scaffold(
+                  body: ElevatedButton(
+                    onPressed: () => showCameraPermissionSheet(
+                      context,
+                      permanentlyDenied: false,
+                    ),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
             ),
           ),
         );
+        await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
-        expectOverlayStyle(tester, theme.brightness);
+        expect(find.byType(CameraPermissionSheet), findsOneWidget);
+        expect(find.text(en.cameraRationale), findsOneWidget);
+        expect(find.text(en.continueLabel), findsOneWidget);
+        await tester.tapAt(const Offset(4, 4));
+        await tester.pumpAndSettle();
       }
     });
 
