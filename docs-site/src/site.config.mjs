@@ -26,6 +26,7 @@ export default {
     { label: 'Data model', labelId: 'Model data', path: '/data-model/', more: true },
     { label: 'Startup flow', labelId: 'Alur startup', path: '/startup-flow/', more: true },
     { label: 'Guides', labelId: 'Panduan', path: '/guides/', more: true },
+    { label: 'Tech stack', labelId: 'Stack teknologi', path: '/tech-stack/', more: true },
     { label: 'Concepts', labelId: 'Konsep', path: '/concepts/', more: true },
     { label: 'Reference', labelId: 'Referensi', path: '/reference/', more: true },
     { label: 'Contributing', labelId: 'Kontribusi', path: '/contributing/', more: true },

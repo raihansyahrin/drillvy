@@ -77,6 +77,24 @@ flutter build ios
 
 The suite has 1121 tests, including 72 golden images (phone, small phone, tablet portrait and landscape, phone landscape, light and dark) and a screen size matrix.
 
+## Tech stack
+
+| Package | What it does | Why Drillvy needs it |
+| --- | --- | --- |
+| Flutter 3.44.6 | UI for Android and iOS | One code base, same look on every phone |
+| flutter_bloc (Cubit) | State holders | Rules stay out of widgets and are easy to test |
+| get_it | Service locator `sl<Type>()` | One place wires services; tests swap in fakes |
+| go_router | Routes and deep links | Reopen a form from a recovered photo; links for later features |
+| drift + sqlite3 | Type-safe local SQLite | Offline storage, reactive lists, CHECK constraints, migrations |
+| sensors_plus | Accelerometer and gyroscope | The core capture feature |
+| image_picker, flutter_image_compress, permission_handler | Camera, gallery, JPEG under 100,000 bytes, camera permission | Core photo without GPS data, recovered if Android kills the app |
+| shared_preferences | Key-value storage | Theme, language, grid choice |
+| uuid | UUID v4 | Stable key per activity for a future sync |
+| intl, flutter_localizations | Translations and dates | English and Indonesian |
+| mocktail, bloc_test, fake_async | Test tools | Fakes, state order checks, fake clock |
+
+The full list (every package, version, reason and rejected alternative) is on the Tech stack page of the docs site.
+
 ## Project structure
 
 The code follows a feature-first MVVM architecture. Pages and widgets read state from Cubits. Cubits call repositories and services. Services and the repository are registered in get_it (`sl`). There is no separate use-case layer.
@@ -120,7 +138,7 @@ npm run dev          # local preview
 npm run security:scan
 ```
 
-Pages (English, with an Indonesian mirror under `/id/`): Get started, Product requirements (PRD), User flows, Data model (ERD), Startup flow, Guides, Features, Concepts, Reference, Contributing, Project structure, Architecture, Testing, Test reference (with coverage), Performance, Runbook, Decisions, Screenshots.
+Pages (English, with an Indonesian mirror under `/id/`): Get started, Tech stack, Product requirements (PRD), User flows, Data model (ERD), Startup flow, Guides, Features, Concepts, Reference, Contributing, Project structure, Architecture, Testing, Test reference (with coverage), Performance, Runbook, Decisions, Screenshots.
 
 Also in the repo:
 

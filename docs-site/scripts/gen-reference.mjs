@@ -2,7 +2,7 @@
 // Folder and file notes: scripts/file-notes.mjs. Test lines come from the real test names.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
-import { fileNotes, folderNotes, testFolderNotes } from './file-notes.mjs';
+import { fileNotes, folderNotes, stackNotes, testFolderNotes } from './file-notes.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const pages = new URL('../pages/', import.meta.url).pathname;
@@ -21,7 +21,7 @@ const usedBy = f => {
   const users = allLib.filter(([p, t]) => p !== f && new RegExp(`import\\s+['"][^'"]*${name.replace('.', '\\.')}['"]`).test(t)).map(([p]) => basename(p, '.dart'));
   return users.length ? users.slice(0, 3).map(u => `\`${u}\``).join(', ') + (users.length > 3 ? ` +${users.length - 3}` : '') : '-';
 };
-const esc = s => s.replace(/\|/g, '\\|').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
+const esc = s => s.split('`').map((part, k) => k % 2 ? part : part.replace(/\|/g, '\\|').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;')).join('`').replace(/(`[^`]*)\|([^`]*`)/g, '$1\\|$2');
 const testCases = f => {
   const t = readFileSync(join(root, f), 'utf8');
   return [...t.matchAll(/\b(?:test|testWidgets|testGoldens)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g)].map(m => (m[1] ?? m[2]).replace(/\\'/g, "'").replace(/\$\{?[\w.]+\}?/g, '…'));
@@ -88,7 +88,31 @@ function tests(lang) {
   }
   return out.join('\n') + '\n';
 }
+function stack(lang) {
+  const i = lang === 'en' ? 0 : 2;
+  const pub = readFileSync(join(root, 'pubspec.yaml'), 'utf8');
+  const rows = [];
+  let section = '';
+  for (const line of pub.split('\n')) {
+    if (/^(dependencies|dev_dependencies):/.test(line)) { section = line.replace(':', ''); continue; }
+    if (/^\S/.test(line)) { section = ''; continue; }
+    const m = line.match(/^  (\w+):\s*(.*)$/);
+    if (!section || !m) continue;
+    rows.push({ name: m[1], version: m[2] || 'SDK', dev: section === 'dev_dependencies' });
+  }
+  const missing = rows.filter(r => !stackNotes[r.name]);
+  if (missing.length) { console.error('No stack note for:', missing.map(r => r.name).join(', ')); process.exit(1); }
+  const en = lang === 'en';
+  const t = en
+    ? { title: 'Tech stack', description: 'Every package, what it does, why Drillvy needs it, and what was rejected.', intro: 'The versions are read from `pubspec.yaml` and are pinned exactly. Package choices come from the package audit in `docs/riset/`; where the code later changed (get_it), the ADR says so.', cols: ['Package', 'Version', 'What it does', 'Why we need it', 'Rejected instead'], app: 'App packages', dev: 'Development and test packages', no: 'Packages we chose not to use', nolist: [['google_fonts', 'Downloads fonts at run time and fails offline. Fonts are bundled as assets.'], ['sizer, flutter_screenutil', 'Scaling by screen width breaks the 200% text size support.'], ['Firebase, Supabase', 'No server yet. The app makes no network call (ADR-011, ADR-015).']] }
+    : { title: 'Stack teknologi', description: 'Setiap paket, fungsinya, mengapa Drillvy membutuhkannya, dan apa yang ditolak.', intro: 'Versi dibaca dari `pubspec.yaml` dan dikunci tepat. Pilihan paket berasal dari audit paket di `docs/riset/`; bila kode berubah kemudian (get_it), ADR menjelaskannya.', cols: ['Paket', 'Versi', 'Fungsi', 'Mengapa dibutuhkan', 'Alternatif yang ditolak'], app: 'Paket aplikasi', dev: 'Paket pengembangan dan tes', no: 'Paket yang sengaja tidak dipakai', nolist: [['google_fonts', 'Mengunduh font saat berjalan dan gagal saat offline. Font dibundel sebagai aset.'], ['sizer, flutter_screenutil', 'Penskalaan menurut lebar layar merusak dukungan ukuran teks 200%.'], ['Firebase, Supabase', 'Belum ada server. Aplikasi tidak memanggil jaringan (ADR-011, ADR-015).']] };
+  const table = list => [`| ${t.cols.join(' | ')} |`, '| --- | --- | --- | --- | --- |', ...list.map(r => { const n = stackNotes[r.name]; return `| \`${r.name}\` | ${r.version} | ${esc(n[i])} | ${esc(n[i + 1])} | ${esc(i === 0 ? n[4] : n[4])} |`; })].join('\n');
+  return `---\ntitle: ${t.title}\ndescription: ${t.description}\n---\n\n${t.intro}\n\n## ${t.app}\n\n${table(rows.filter(r => !r.dev))}\n\n## ${t.dev}\n\n${table(rows.filter(r => r.dev))}\n\n## ${t.no}\n\n${t.nolist.map(([a, b]) => `- \`${a}\`: ${b}`).join('\n')}\n\n${en ? 'Source' : 'Sumber'}: \`pubspec.yaml\`; \`docs/riset/2026-12-08-audit-paket.md\`; ADR-018\n`;
+}
 for (const [lang, base] of [['en', ''], ['id', 'id/']]) {
+  const q = join(pages, base, 'tech-stack', 'index.mdx');
+  mkdirSync(dirname(q), { recursive: true });
+  writeFileSync(q, stack(lang));
   for (const [slug, body] of [['project-structure', structure(lang)], ['test-reference', tests(lang)]]) {
     const p = join(pages, base, slug, 'index.mdx');
     mkdirSync(dirname(p), { recursive: true });

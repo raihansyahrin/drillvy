@@ -65,6 +65,7 @@ export default defineConfig({
         { label: 'Startup flow', translations: { id: 'Alur startup' }, collapsed: true, items: [{ slug: 'startup-flow' }] },
         { label: 'Guides', translations: { id: 'Panduan' }, collapsed: true, items: [{ slug: 'guides' }] },
         { label: 'Features', translations: { id: 'Fitur' }, collapsed: true, items: [{ slug: 'features' }] },
+        { label: 'Tech stack', translations: { id: 'Stack teknologi' }, collapsed: true, items: [{ slug: 'tech-stack' }] },
         { label: 'Concepts', translations: { id: 'Konsep' }, collapsed: true, items: [{ slug: 'concepts' }] },
         { label: 'Reference', translations: { id: 'Referensi' }, collapsed: true, items: [{ slug: 'reference' }] },
         { label: 'Contributing', translations: { id: 'Kontribusi' }, collapsed: true, items: [{ slug: 'contributing' }] },
