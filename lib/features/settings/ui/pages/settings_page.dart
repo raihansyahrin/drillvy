@@ -77,40 +77,47 @@ class SettingsPage extends StatelessWidget {
                   const SizedBox(height: AppTokens.space24),
                   AppSectionLabel(l10n.settingsSectionHelp),
                   const SizedBox(height: AppTokens.space8),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppTokens.space16),
-                    color: tokens.surfaceRaised,
-                    showShadow: false,
-                    child: AppButton(
-                      label: l10n.replayGuide,
-                      variant: AppButtonVariant.outline,
-                      fullWidth: true,
-                      onPressed: () =>
-                          context.read<SettingsCubit>().replayCoachmarks(),
-                    ),
+                  _SettingsGroup(
+                    children: [
+                      _SettingsRow(
+                        icon: AppIcons.infoCircle,
+                        label: l10n.replayGuide,
+                        chevron: true,
+                        onTap: () =>
+                            context.read<SettingsCubit>().replayCoachmarks(),
+                      ),
+                    ],
                   ),
                   if (env.allowSampleData) ...[
                     const SizedBox(height: AppTokens.space24),
                     AppSectionLabel(l10n.settingsSectionDeveloper),
                     const SizedBox(height: AppTokens.space8),
-                    AppCard(
-                      padding: const EdgeInsets.all(AppTokens.space16),
-                      color: tokens.surfaceRaised,
-                      showShadow: false,
-                      child: BlocBuilder<SampleDataCubit, SampleDataState>(
-                        builder: (context, state) {
-                          if (state.status.isLoading) {
-                            return const AppSkeletonRows(rowCount: 3);
-                          }
-                          return AppButton(
-                            label: l10n.loadSamples,
-                            variant: AppButtonVariant.outline,
-                            fullWidth: true,
-                            onPressed: () =>
-                                context.read<SampleDataCubit>().seed(),
+                    BlocBuilder<SampleDataCubit, SampleDataState>(
+                      builder: (context, state) {
+                        if (state.status.isLoading) {
+                          return const AppCard(
+                            padding: EdgeInsets.all(AppTokens.space16),
+                            showShadow: false,
+                            child: AppSkeletonRows(rowCount: 3),
                           );
-                        },
-                      ),
+                        }
+                        return _SettingsGroup(
+                          children: [
+                            _SettingsRow(
+                              icon: AppIcons.plus,
+                              label: l10n.loadSamples,
+                              onTap: () =>
+                                  context.read<SampleDataCubit>().seed(),
+                            ),
+                            _SettingsRow(
+                              icon: AppIcons.trash,
+                              label: l10n.removeSamples,
+                              danger: true,
+                              onTap: () => _removeSamples(context),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ],
@@ -134,6 +141,166 @@ TextStyle settingsTitleStyle(AppTokens tokens) => TextStyle(
   color: tokens.textPrimary,
   height: 1.15,
 );
+
+Future<void> _removeSamples(BuildContext context) async {
+  final cubit = context.read<SampleDataCubit>();
+  final confirmed = await showAppDialog<bool>(
+    context: context,
+    builder: (_) => const _RemoveSamplesDialog(),
+  );
+  if (confirmed != true || !context.mounted) return;
+  await cubit.remove();
+  if (context.mounted && cubit.state.status.isLoaded) {
+    AppSnackbar.showConfirmation(
+      context,
+      message: AppLocalizations.of(context).removeSamplesDone,
+    );
+  }
+}
+
+/// Same look as the launcher icon: black base with an orange glow at top left.
+/// Uses the app orange token, not the icon master's brand orange (see orange_softer_test).
+const _appIconRadius = 18.0;
+
+BoxDecoration _appIconDecoration(AppTokens tokens) => BoxDecoration(
+  gradient: RadialGradient(
+    center: Alignment.topLeft,
+    radius: 1.2,
+    colors: [tokens.primary.withValues(alpha: 0.45), const Color(0xFF000000)],
+  ),
+  borderRadius: BorderRadius.circular(_appIconRadius),
+  border: Border.all(color: tokens.border),
+);
+
+/// One rounded card holding rows separated by hairline dividers.
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      color: tokens.surfaceRaised,
+      showShadow: false,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppTokens.space24),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent:
+                        AppTokens.space16 +
+                        AppTokens.icon24 +
+                        AppTokens.space16,
+                    color: tokens.cardBorder,
+                  ),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.danger = false,
+    this.chevron = false,
+  });
+
+  final AppIcons icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+  final bool chevron;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
+            child: Row(
+              children: [
+                AppIcon(
+                  icon,
+                  size: AppTokens.icon24,
+                  color: danger ? tokens.danger : tokens.primary,
+                ),
+                const SizedBox(width: AppTokens.space16),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: danger ? tokens.danger : tokens.textPrimary,
+                    ),
+                  ),
+                ),
+                if (chevron)
+                  AppIcon(
+                    AppIcons.navArrowRight,
+                    size: AppTokens.icon20,
+                    color: tokens.textSecondary,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Confirm dialog for removing sample data. Resolves to true when confirmed.
+class _RemoveSamplesDialog extends StatelessWidget {
+  const _RemoveSamplesDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppDialog(
+      title: l10n.removeSamplesConfirmTitle,
+      message: l10n.removeSamplesConfirmBody,
+      actions: [
+        AppButton(
+          label: l10n.removeSamples,
+          variant: AppButtonVariant.destructive,
+          fullWidth: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+        AppButton(
+          label: l10n.cancelAction,
+          variant: AppButtonVariant.text,
+          fullWidth: true,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+      ],
+    );
+  }
+}
 
 class _CardDivider extends StatelessWidget {
   const _CardDivider();
@@ -164,11 +331,7 @@ class _HeroCard extends StatelessWidget {
               width: 72,
               height: 72,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: tokens.surfaceRaised,
-                borderRadius: BorderRadius.circular(AppTokens.space20),
-                border: Border.all(color: tokens.cardBorder),
-              ),
+              decoration: _appIconDecoration(tokens),
               child: Image.asset(
                 'assets/brand/logo.png',
                 width: 56,

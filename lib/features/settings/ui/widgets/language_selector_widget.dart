@@ -37,7 +37,13 @@ class LanguageSelectorWidget extends StatelessWidget {
                       options[i]?.languageCode == current?.languageCode;
                   return Material(
                     color: selected ? tokens.fieldFill : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppTokens.radius16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppTokens.radius16),
+                      side: BorderSide(
+                        color: selected ? tokens.primary : Colors.transparent,
+                        width: 1.5,
+                      ),
+                    ),
                     child: InkWell(
                       onTap: () =>
                           Navigator.of(sheetContext).pop((true, options[i])),

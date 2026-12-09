@@ -34,7 +34,15 @@ class ThemeSelectorWidget extends StatelessWidget {
                 color: options[i] == current
                     ? tokens.fieldFill
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppTokens.radius16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTokens.radius16),
+                  side: BorderSide(
+                    color: options[i] == current
+                        ? tokens.primary
+                        : Colors.transparent,
+                    width: 1.5,
+                  ),
+                ),
                 child: InkWell(
                   onTap: () => Navigator.of(sheetContext).pop(options[i]),
                   borderRadius: BorderRadius.circular(AppTokens.radius16),

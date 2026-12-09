@@ -4,9 +4,12 @@ import 'package:drift/native.dart';
 import 'package:drillvy/app/bootstrap.dart';
 import 'package:drillvy/app/platform_adapters.dart';
 import 'package:drillvy/core/database/app_database.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/core/services/image_service.dart';
+import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
+import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/settings/ui/widgets/language_selector_widget.dart';
@@ -255,5 +258,108 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Drillvy'), findsOneWidget);
+  });
+
+  testWidgets('help and developer actions are list rows with labels', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, '/settings');
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Show guide again'), findsOneWidget);
+    expect(find.text('Fill sample data'), findsOneWidget);
+    expect(find.text('Remove all sample data'), findsOneWidget);
+    expect(find.bySemanticsLabel('Remove all sample data'), findsOneWidget);
+  });
+
+  testWidgets('remove sample data deletes only sample rows after confirm', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, '/settings');
+    final repo = RepositoryProvider.of<DrillingRepository>(
+      tester.element(find.byType(Scaffold).first),
+    );
+    await tester.runAsync(
+      () => repo.saveDraft(const ActivityDraftModel(holeId: 'MANUAL-1')),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fill sample data'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Remove all sample data'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove sample data?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppDialog),
+        matching: find.text('Remove all sample data'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final drafts = await tester.runAsync(
+      () => repo.watchByStatus(RecordStatus.draft).first,
+    );
+    final submitted = await tester.runAsync(
+      () => repo.watchByStatus(RecordStatus.submitted).first,
+    );
+    expect(drafts!.map((d) => d.holeId), ['MANUAL-1']);
+    expect(submitted, isEmpty);
+  });
+
+  testWidgets('cancel in the remove dialog deletes nothing', (tester) async {
+    await pumpApp(tester);
+    await goTo(tester, '/settings');
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fill sample data'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Remove all sample data'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppDialog),
+        matching: find.text('Cancel'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final repo = RepositoryProvider.of<DrillingRepository>(
+      tester.element(find.byType(Scaffold).first),
+    );
+    final drafts = await tester.runAsync(
+      () => repo.watchByStatus(RecordStatus.draft).first,
+    );
+    final submitted = await tester.runAsync(
+      () => repo.watchByStatus(RecordStatus.submitted).first,
+    );
+    expect(drafts, hasLength(9));
+    expect(submitted, hasLength(8));
+  });
+
+  testWidgets('hero tile uses the app icon radial glow on a black base', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, '/settings');
+
+    final tile = tester
+        .widgetList<Container>(find.byType(Container))
+        .map((c) => c.decoration)
+        .whereType<BoxDecoration>()
+        .singleWhere((d) => d.gradient is RadialGradient);
+    final glow = tile.gradient! as RadialGradient;
+    expect(glow.center, Alignment.topLeft);
+    expect(glow.radius, 1.2);
+    expect(glow.colors, [
+      AppTokens.light.primary.withValues(alpha: 0.45),
+      const Color(0xFF000000),
+    ]);
+    expect(tile.borderRadius, BorderRadius.circular(18));
   });
 }

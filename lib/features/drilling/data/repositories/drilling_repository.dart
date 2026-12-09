@@ -294,6 +294,23 @@ class DrillingRepository {
     });
   }
 
+  /// Deletes every activity whose uuid starts with `sample-` (drafts and
+  /// submitted) and their sensor readings. Returns the number of activities.
+  Future<int> deleteSampleActivities() => _db.transaction(() async {
+    const sampleIds =
+        "SELECT id FROM drilling_activities WHERE substr(uuid, 1, 7) = 'sample-'";
+    await _db.customUpdate(
+      'DELETE FROM sensor_readings WHERE activity_id IN ($sampleIds)',
+      updates: {_db.sensorReadings},
+      updateKind: UpdateKind.delete,
+    );
+    return _db.customUpdate(
+      "DELETE FROM drilling_activities WHERE substr(uuid, 1, 7) = 'sample-'",
+      updates: {_db.drillingActivities},
+      updateKind: UpdateKind.delete,
+    );
+  });
+
   Future<void> _upsertReading(
     int activityId,
     SensorType sensor,

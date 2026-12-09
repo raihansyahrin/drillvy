@@ -1,3 +1,4 @@
+import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/services/settings_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/features/settings/ui/cubit/settings_cubit.dart';
@@ -8,6 +9,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+/// The border of the sheet option that shows [label].
+BorderSide _optionSide(WidgetTester tester, String label) {
+  final option = find.ancestor(
+    of: find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.text(label),
+    ),
+    matching: find.byWidgetPredicate(
+      (w) => w is Material && w.shape is RoundedRectangleBorder,
+    ),
+  );
+  final shape = tester.widget<Material>(option.first).shape!;
+  return (shape as RoundedRectangleBorder).side;
+}
 
 class _MockSettingsService extends Mock implements SettingsService {}
 
@@ -123,4 +139,38 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the selected theme option has a primary border, others none', (
+    tester,
+  ) async {
+    // ignore: prefer_const_constructors
+    await pump(tester, ThemeSelectorWidget());
+    expect(cubit.state.themeMode, ThemeMode.system);
+
+    await tester.tap(find.byType(ThemeSelectorWidget));
+    await tester.pumpAndSettle();
+
+    final tokens = AppTokens.light;
+    expect(_optionSide(tester, 'System').color, tokens.primary);
+    expect(_optionSide(tester, 'System').width, 1.5);
+    expect(_optionSide(tester, 'Light').color, Colors.transparent);
+    expect(_optionSide(tester, 'Dark').color, Colors.transparent);
+  });
+
+  testWidgets(
+    'the selected language option has a primary border, others none',
+    (tester) async {
+      // ignore: prefer_const_constructors
+      await pump(tester, LanguageSelectorWidget());
+      expect(cubit.state.locale, isNull);
+
+      await tester.tap(find.byType(LanguageSelectorWidget));
+      await tester.pumpAndSettle();
+
+      final tokens = AppTokens.light;
+      expect(_optionSide(tester, 'System').color, tokens.primary);
+      expect(_optionSide(tester, 'English').color, Colors.transparent);
+      expect(_optionSide(tester, 'Bahasa Indonesia').color, Colors.transparent);
+    },
+  );
 }

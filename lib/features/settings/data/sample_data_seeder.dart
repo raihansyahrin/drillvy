@@ -1,3 +1,5 @@
+import 'package:uuid/uuid.dart';
+
 import '../../drilling/data/models/activity_draft_model.dart';
 import '../../drilling/data/models/drilling_activity_model.dart';
 import '../../drilling/data/models/sensor_reading_model.dart';
@@ -168,6 +170,8 @@ class SampleDataSeeder {
     ),
   ];
 
+  Future<int> removeAll() => _repo.deleteSampleActivities();
+
   Future<void> seed() async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -182,6 +186,8 @@ class SampleDataSeeder {
       final photoPath = asset == null ? null : await _copyAsset(asset);
       drafts.add(
         ActivityDraftModel(
+          // The 'sample-' prefix marks the row so removeAll() can find it.
+          uuid: 'sample-${const Uuid().v4()}',
           holeId: sample.holeId,
           activityDate: today.subtract(Duration(days: sample.daysAgo)),
           workStatus: sample.status,
