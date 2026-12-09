@@ -2,10 +2,10 @@ import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../app/app_nav_bar.dart';
 import '../../../../core/config/app_env.dart';
+import '../../../../core/config/app_info.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/header_fade_background.dart';
@@ -39,110 +39,77 @@ class SettingsPage extends StatelessWidget {
         value: AppTheme.overlayStyleFor(Theme.of(context).brightness),
         child: Scaffold(
           extendBody: true,
-          extendBodyBehindAppBar: true,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            title: Text(
-              l10n.settings,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: tokens.textPrimary,
-              ),
-            ),
-          ),
           body: HeaderFadeBackground(
             child: SafeArea(
-              top: true,
               bottom: false,
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
-                  AppTokens.space20,
-                  AppTokens.space8,
-                  AppTokens.space20,
+                  AppTokens.space24,
+                  AppTokens.space12,
+                  AppTokens.space24,
                   AppNavBar.bottomClearance(context),
                 ),
                 children: [
-                  AppCard(
-                    padding: const EdgeInsets.all(AppTokens.space16),
-                    color: tokens.surfaceRaised,
-                    showShadow: false,
-                    child: const ThemeSelectorWidget(),
+                  Text(
+                    l10n.settings,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: settingsTitleStyle(tokens),
                   ),
-                  const SizedBox(height: AppTokens.space12),
+                  const SizedBox(height: AppTokens.space16),
+                  const _HeroCard(),
+                  const SizedBox(height: AppTokens.space24),
+                  AppSectionLabel(l10n.settingsSectionAppearance),
+                  const SizedBox(height: AppTokens.space8),
                   AppCard(
                     padding: const EdgeInsets.all(AppTokens.space16),
                     color: tokens.surfaceRaised,
                     showShadow: false,
-                    child: const LanguageSelectorWidget(),
-                  ),
-                  const SizedBox(height: AppTokens.space12),
-                  AppCard(
-                    padding: const EdgeInsets.all(AppTokens.space16),
-                    color: tokens.surfaceRaised,
-                    showShadow: false,
-                    child: Column(
+                    child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (env.allowSampleData) ...[
-                          BlocBuilder<SampleDataCubit, SampleDataState>(
-                            builder: (context, state) {
-                              if (state.status.isLoading) {
-                                return const AppSkeletonRows(rowCount: 3);
-                              }
-                              return AppButton(
-                                label: l10n.loadSamples,
-                                variant: AppButtonVariant.outline,
-                                fullWidth: true,
-                                onPressed: () =>
-                                    context.read<SampleDataCubit>().seed(),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: AppTokens.space8),
-                        ],
-                        AppButton(
-                          label: l10n.replayGuide,
-                          variant: AppButtonVariant.outline,
-                          fullWidth: true,
-                          onPressed: () =>
-                              context.read<SettingsCubit>().replayCoachmarks(),
-                        ),
+                        ThemeSelectorWidget(),
+                        _CardDivider(),
+                        LanguageSelectorWidget(),
                       ],
                     ),
                   ),
-                  if (env.showDebugTools) ...[
-                    const SizedBox(height: AppTokens.space12),
+                  const SizedBox(height: AppTokens.space24),
+                  AppSectionLabel(l10n.settingsSectionHelp),
+                  const SizedBox(height: AppTokens.space8),
+                  AppCard(
+                    padding: const EdgeInsets.all(AppTokens.space16),
+                    color: tokens.surfaceRaised,
+                    showShadow: false,
+                    child: AppButton(
+                      label: l10n.replayGuide,
+                      variant: AppButtonVariant.outline,
+                      fullWidth: true,
+                      onPressed: () =>
+                          context.read<SettingsCubit>().replayCoachmarks(),
+                    ),
+                  ),
+                  if (env.allowSampleData) ...[
+                    const SizedBox(height: AppTokens.space24),
+                    AppSectionLabel(l10n.settingsSectionDeveloper),
+                    const SizedBox(height: AppTokens.space8),
                     AppCard(
-                      padding: EdgeInsets.zero,
+                      padding: const EdgeInsets.all(AppTokens.space16),
+                      color: tokens.surfaceRaised,
                       showShadow: false,
-                      onTap: () => context.push('/settings/logs'),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 56),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppTokens.space16,
-                            vertical: AppTokens.space12,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  l10n.errorLogs,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: tokens.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              AppIcon(
-                                AppIcons.navArrowRight,
-                                size: AppTokens.icon20,
-                                color: tokens.textSecondary,
-                              ),
-                            ],
-                          ),
-                        ),
+                      child: BlocBuilder<SampleDataCubit, SampleDataState>(
+                        builder: (context, state) {
+                          if (state.status.isLoading) {
+                            return const AppSkeletonRows(rowCount: 3);
+                          }
+                          return AppButton(
+                            label: l10n.loadSamples,
+                            variant: AppButtonVariant.outline,
+                            fullWidth: true,
+                            onPressed: () =>
+                                context.read<SampleDataCubit>().seed(),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -153,6 +120,108 @@ class SettingsPage extends StatelessWidget {
           bottomNavigationBar: const AppNavBar(
             current: AppNavDestination.settings,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Same style as the Home page title ("Aktivitas" in home_page.dart).
+TextStyle settingsTitleStyle(AppTokens tokens) => TextStyle(
+  fontSize: 28,
+  fontWeight: FontWeight.bold,
+  letterSpacing: -0.5,
+  color: tokens.textPrimary,
+  height: 1.15,
+);
+
+class _CardDivider extends StatelessWidget {
+  const _CardDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space16),
+      child: Divider(height: 1, color: context.tokens.cardBorder),
+    );
+  }
+}
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    return MergeSemantics(
+      child: AppCard(
+        padding: const EdgeInsets.all(AppTokens.space16),
+        showShadow: false,
+        child: Row(
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: tokens.surfaceRaised,
+                borderRadius: BorderRadius.circular(AppTokens.space20),
+                border: Border.all(color: tokens.cardBorder),
+              ),
+              child: Image.asset(
+                'assets/brand/logo.png',
+                width: 56,
+                height: 56,
+                excludeFromSemantics: true,
+              ),
+            ),
+            const SizedBox(width: AppTokens.space16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    AppInfo.name,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.settingsTagline,
+                    style: TextStyle(fontSize: 14, color: tokens.textSecondary),
+                  ),
+                  const SizedBox(height: AppTokens.space8),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tokens.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(AppTokens.space12),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppTokens.space8,
+                        vertical: AppTokens.space4,
+                      ),
+                      child: Text(
+                        l10n.settingsVersion(
+                          '${AppInfo.version} (${AppInfo.build})',
+                        ),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: tokens.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

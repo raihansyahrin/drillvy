@@ -85,7 +85,6 @@
   "openSettings": "Open Settings",
   "errorGeneric": "Something went wrong. Try again.",
   "retry": "Retry",
-  "errorLogs": "Error logs",
   "noErrorLogs": "No errors recorded",
   "activitiesTitle": "Activities",
   "badgeDraft": "Draft",
@@ -244,5 +243,12 @@
   "progressSegmentMissing": "{field}, not filled",
   "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}},
   "showAsGrid": "Show as grid",
-  "showAsList": "Show as list"
+  "showAsList": "Show as list",
+  "errorLogs": "Error logs",
+  "settingsTagline": "Offline drilling activity logger",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
+  "settingsSectionAppearance": "Appearance",
+  "settingsSectionHelp": "Help",
+  "settingsSectionDeveloper": "Developer"
 }

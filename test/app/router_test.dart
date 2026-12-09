@@ -192,46 +192,49 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
   });
 
-  testWidgets('staging settings opens the local error log', (tester) async {
-    const staging = AppEnv(
-      name: 'staging',
-      appNameSuffix: ' STG',
-      showDebugTools: true,
-    );
-    final completer = Completer<List<String>>();
-    final logs = _StubLogService(
-      staging,
-      Directory('${tempRoot.path}/logs'),
-      () => completer.future,
-    );
-    await pumpApp(tester, env: staging, errorLog: logs);
-    await goTo(tester, '/settings');
+  testWidgets(
+    'staging settings hides the error log entry but the route still opens it',
+    (tester) async {
+      const staging = AppEnv(
+        name: 'staging',
+        appNameSuffix: ' STG',
+        showDebugTools: true,
+      );
+      final completer = Completer<List<String>>();
+      final logs = _StubLogService(
+        staging,
+        Directory('${tempRoot.path}/logs'),
+        () => completer.future,
+      );
+      await pumpApp(tester, env: staging, errorLog: logs);
+      await goTo(tester, '/settings');
 
-    expect(find.text('Error logs'), findsOneWidget);
-    await tester.tap(find.text('Error logs'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Error logs'), findsNothing);
+      routerOf(tester).go('/settings/logs');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.byType(ErrorLogPage), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byType(AppSkeletonScope), findsOneWidget);
-    expect(logs.readAllCalls, 1);
+      expect(find.byType(ErrorLogPage), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(AppSkeletonScope), findsOneWidget);
+      expect(logs.readAllCalls, 1);
 
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(logs.readAllCalls, 1);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(logs.readAllCalls, 1);
 
-    completer.complete(['{"message":"database"}']);
-    await tester.pumpAndSettle();
+      completer.complete(['{"message":"database"}']);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byType(AppSkeletonScope), findsNothing);
-    expect(find.byType(SelectableText), findsOneWidget);
-    expect(
-      tester.widget<SelectableText>(find.byType(SelectableText)).data,
-      contains('database'),
-    );
-    expect(logs.readAllCalls, 1);
-  });
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(AppSkeletonScope), findsNothing);
+      expect(find.byType(SelectableText), findsOneWidget);
+      expect(
+        tester.widget<SelectableText>(find.byType(SelectableText)).data,
+        contains('database'),
+      );
+      expect(logs.readAllCalls, 1);
+    },
+  );
 
   testWidgets('empty local error log shows a clear message', (tester) async {
     const dev = AppEnv(

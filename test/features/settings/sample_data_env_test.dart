@@ -48,6 +48,8 @@ void main() {
 
   testWidgets('settings shows Fill sample data in dev', (tester) async {
     await _pump(tester, _env('dev', debug: true));
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pump();
     expect(find.text('Fill sample data'), findsOneWidget);
   });
 

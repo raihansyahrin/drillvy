@@ -458,12 +458,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
-  /// No description provided for @errorLogs.
-  ///
-  /// In en, this message translates to:
-  /// **'Error logs'**
-  String get errorLogs;
-
   /// No description provided for @noErrorLogs.
   ///
   /// In en, this message translates to:
@@ -1039,6 +1033,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show as list'**
   String get showAsList;
+
+  /// No description provided for @errorLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Error logs'**
+  String get errorLogs;
+
+  /// No description provided for @settingsTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline drilling activity logger'**
+  String get settingsTagline;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsSectionHelp;
+
+  /// No description provided for @settingsSectionDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get settingsSectionDeveloper;
 }
 
 class _AppLocalizationsDelegate

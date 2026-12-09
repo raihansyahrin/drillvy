@@ -85,7 +85,6 @@
   "openSettings": "Buka Pengaturan",
   "errorGeneric": "Terjadi kesalahan. Coba lagi.",
   "retry": "Coba lagi",
-  "errorLogs": "Catatan kesalahan",
   "noErrorLogs": "Belum ada kesalahan",
   "activitiesTitle": "Aktivitas",
   "badgeDraft": "Draf",
@@ -244,5 +243,12 @@
   "progressSegmentMissing": "{field}, belum diisi",
   "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}},
   "showAsGrid": "Tampilkan sebagai grid",
-  "showAsList": "Tampilkan sebagai daftar"
+  "showAsList": "Tampilkan sebagai daftar",
+  "errorLogs": "Catatan kesalahan",
+  "settingsTagline": "Pencatat aktivitas pengeboran offline",
+  "settingsVersion": "Versi {version}",
+  "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
+  "settingsSectionAppearance": "Tampilan",
+  "settingsSectionHelp": "Bantuan",
+  "settingsSectionDeveloper": "Pengembang"
 }

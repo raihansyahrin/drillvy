@@ -207,9 +207,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Retry';
 
   @override
-  String get errorLogs => 'Error logs';
-
-  @override
   String get noErrorLogs => 'No errors recorded';
 
   @override
@@ -534,4 +531,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showAsList => 'Show as list';
+
+  @override
+  String get errorLogs => 'Error logs';
+
+  @override
+  String get settingsTagline => 'Offline drilling activity logger';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsSectionAppearance => 'Appearance';
+
+  @override
+  String get settingsSectionHelp => 'Help';
+
+  @override
+  String get settingsSectionDeveloper => 'Developer';
 }

@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../core/database/app_database.dart';
 import '../core/config/app_env.dart';
+import '../core/config/app_info.dart';
 import '../core/resources/data_state.dart';
 import '../core/services/error_log_service.dart';
 import '../core/services/image_service.dart';
@@ -84,7 +85,7 @@ ErrorLogService _createErrorLog(AppEnv env) => ErrorLogService(
   logsDir: () async =>
       Directory('${(await getApplicationDocumentsDirectory()).path}/logs'),
   env: env,
-  appVersion: '1.0.0+1',
+  appVersion: AppInfo.full,
 );
 
 /// Loads settings, the database and a photo lost to an Android process kill,

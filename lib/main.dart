@@ -8,6 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'core/config/app_env.dart';
+import 'core/config/app_info.dart';
 import 'core/services/error_log_service.dart';
 
 import 'app/bootstrap.dart';
@@ -22,7 +23,7 @@ Future<void> main() async {
     logsDir: () async =>
         Directory('${(await getApplicationDocumentsDirectory()).path}/logs'),
     env: AppEnv.fromEnvironment(),
-    appVersion: '1.0.0+1',
+    appVersion: AppInfo.full,
   );
   Future<void> recordSafely(
     Object error,

@@ -207,9 +207,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get retry => 'Coba lagi';
 
   @override
-  String get errorLogs => 'Catatan kesalahan';
-
-  @override
   String get noErrorLogs => 'Belum ada kesalahan';
 
   @override
@@ -533,4 +530,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get showAsList => 'Tampilkan sebagai daftar';
+
+  @override
+  String get errorLogs => 'Catatan kesalahan';
+
+  @override
+  String get settingsTagline => 'Pencatat aktivitas pengeboran offline';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Versi $version';
+  }
+
+  @override
+  String get settingsSectionAppearance => 'Tampilan';
+
+  @override
+  String get settingsSectionHelp => 'Bantuan';
+
+  @override
+  String get settingsSectionDeveloper => 'Pengembang';
 }
