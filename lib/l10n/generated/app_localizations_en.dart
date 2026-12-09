@@ -33,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusComplete => 'Complete';
 
   @override
-  String get statusNotComplete => 'Incomplete';
+  String get statusNotComplete => 'Not Complete';
 
   @override
   String get accelerometer => 'Accelerometer';
@@ -488,7 +488,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortCompleteFirst => 'Status: Complete';
 
   @override
-  String get sortNotCompleteFirst => 'Status: Incomplete';
+  String get sortNotCompleteFirst => 'Status: Not Complete';
 
   @override
   String get sortNewest => 'Newest';

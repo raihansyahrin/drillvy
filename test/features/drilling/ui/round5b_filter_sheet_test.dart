@@ -103,7 +103,7 @@ void main() {
       expect(tester.getSize(chip).width, lessThan(sheetWidth / 2));
     }
     final incompleteChip = find.ancestor(
-      of: find.text('Incomplete'),
+      of: find.text('Not Complete'),
       matching: find.byType(GestureDetector),
     );
     expect(tester.getSize(incompleteChip).width, lessThan(sheetWidth - 80));

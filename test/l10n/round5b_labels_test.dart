@@ -10,10 +10,10 @@ void main() {
   final id = AppLocalizationsId();
 
   test('status and sort labels per language', () {
-    expect(en.statusNotComplete, 'Incomplete');
+    expect(en.statusNotComplete, 'Not Complete');
     expect(id.statusNotComplete, 'Belum Selesai');
     expect(en.sortCompleteFirst, 'Status: Complete');
-    expect(en.sortNotCompleteFirst, 'Status: Incomplete');
+    expect(en.sortNotCompleteFirst, 'Status: Not Complete');
     expect(id.sortCompleteFirst, 'Status: Selesai');
     expect(id.sortNotCompleteFirst, 'Status: Belum selesai');
   });

@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusNotComplete.
   ///
   /// In en, this message translates to:
-  /// **'Incomplete'**
+  /// **'Not Complete'**
   String get statusNotComplete;
 
   /// No description provided for @accelerometer.
@@ -959,7 +959,7 @@ abstract class AppLocalizations {
   /// No description provided for @sortNotCompleteFirst.
   ///
   /// In en, this message translates to:
-  /// **'Status: Incomplete'**
+  /// **'Status: Not Complete'**
   String get sortNotCompleteFirst;
 
   /// No description provided for @sortNewest.

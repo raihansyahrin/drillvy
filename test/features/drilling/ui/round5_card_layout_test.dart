@@ -67,7 +67,7 @@ void main() {
         find.ancestor(of: dateFinder, matching: find.byType(FittedBox)),
         findsOneWidget,
       );
-      final pill = find.text('Incomplete');
+      final pill = find.text('Not Complete');
       expect(pill, findsOneWidget);
       final text = tester.widget<Text>(pill);
       expect(text.overflow, isNot(TextOverflow.ellipsis));
