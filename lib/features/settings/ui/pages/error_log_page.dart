@@ -1,3 +1,4 @@
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,7 +33,10 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
             return Center(child: Text(l10n.errorGeneric));
           }
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: AppSkeletonList(),
+            );
           }
           if (snapshot.data!.isEmpty) {
             return Center(child: Text(l10n.noErrorLogs));

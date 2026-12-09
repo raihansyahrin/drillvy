@@ -312,7 +312,7 @@ void main() {
         expect(find.byType(OfflineNoticeWidget), findsOneWidget);
         expect(
           tester.getTopLeft(find.byType(OfflineNoticeWidget)).dy,
-          lessThan(tester.getTopLeft(tabBarFinder).dy),
+          greaterThanOrEqualTo(tester.getBottomLeft(tabBarFinder).dy),
         );
 
         expect(

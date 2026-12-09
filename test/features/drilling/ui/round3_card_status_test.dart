@@ -292,7 +292,7 @@ void main() {
       );
     });
 
-    testWidgets('only the delete button is an icon on a draft card', (
+    testWidgets('only the chevron is an icon on a draft card', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -303,23 +303,29 @@ void main() {
         of: cardOf('DH-1'),
         matching: find.byType(AppIcon),
       );
-      expect(draftIcons, findsOneWidget);
+      // Thumbnail placeholder icon + chevron. No delete icon on the card.
+      expect(draftIcons, findsNWidgets(2));
       expect(
-        tester.widget<AppIcon>(draftIcons).icon,
-        AppIcons.trash,
+        find.descendant(
+          of: cardOf('DH-1'),
+          matching: find.byWidgetPredicate(
+            (w) => w is AppIcon && w.icon == AppIcons.navArrowRight,
+          ),
+        ),
+        findsOneWidget,
       );
       expect(
         find.descendant(
           of: cardOf('DH-1'),
           matching: find.bySemanticsLabel(t.deleteDraft),
         ),
-        findsWidgets,
+        findsNothing,
       );
 
       await openOnline(tester);
       expect(
         find.descendant(of: cardOf('DH-3'), matching: find.byType(AppIcon)),
-        findsNothing,
+        findsNWidgets(2),
       );
       expect(
         find.descendant(of: cardOf('DH-3'), matching: find.byType(Icon)),
@@ -330,25 +336,15 @@ void main() {
   });
 
   group('list caption', () {
-    testWidgets('Offline shows DRAFTS · N and Online SUBMITTED · N, read-only', (
+    testWidgets('Offline shows Drafts and Online shows Submitted, no count', (
       tester,
     ) async {
       await showCards(tester);
-      expect(
-        find.textContaining(RegExp(r'drafts\s*·\s*2', caseSensitive: false)),
-        findsOneWidget,
-      );
+      expect(find.text('Drafts'), findsOneWidget);
       await openOnline(tester);
-      expect(
-        find.textContaining(
-          RegExp(r'submitted\s*·\s*1,\s*read-only', caseSensitive: false),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Submitted'), findsOneWidget);
       // captions sit under the tabs, above the first card
-      final capTop = tester
-          .getTopLeft(find.textContaining(RegExp(r'submitted\s*·', caseSensitive: false)))
-          .dy;
+      final capTop = tester.getTopLeft(find.text('Submitted')).dy;
       expect(capTop, greaterThan(tester.getBottomLeft(find.byType(TabBar)).dy - 1));
       expect(capTop, lessThan(tester.getTopLeft(cardOf('DH-3')).dy));
     });
@@ -358,17 +354,9 @@ void main() {
       drafts.add([draftA, draftB]);
       submitted.add([sent]);
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining(RegExp(r'draf\s*·\s*2\s*catatan', caseSensitive: false)),
-        findsOneWidget,
-      );
+      expect(find.text('Draf'), findsOneWidget);
       await openOnline(tester);
-      expect(
-        find.textContaining(
-          RegExp(r'terkirim\s*·\s*1\s*catatan,\s*baca-saja', caseSensitive: false),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Terkirim'), findsOneWidget);
     });
 
     testWidgets('while loading it shows a skeleton, never a count of 0', (

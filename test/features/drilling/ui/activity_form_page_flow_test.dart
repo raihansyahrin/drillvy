@@ -151,7 +151,7 @@ void main() {
     expect(find.text('DH-001'), findsOneWidget);
   });
 
-  testWidgets('submitting an activity without a date marks the date as required', (
+  testWidgets('submit stays disabled without a date and shows no required text', (
     tester,
   ) async {
     when(
@@ -159,15 +159,14 @@ void main() {
     ).thenAnswer((_) async => DataSuccess(makeActivity()));
     await pump(tester, ValueNotifier(7));
 
-    await tester.tap(
+    final submit = tester.widget<FilledButton>(
       find.descendant(
         of: find.byType(FormActionsWidget),
-        matching: find.text(en.submit),
+        matching: find.byType(FilledButton),
       ),
     );
-    await tester.pumpAndSettle();
-
-    expect(find.text(en.required), findsWidgets);
+    expect(submit.onPressed, isNull);
+    expect(find.text(en.required), findsNothing);
   });
 
   testWidgets('saving a duplicate draft anyway saves the draft', (tester) async {
@@ -182,7 +181,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(AppBar),
+        of: find.byType(FormActionsWidget),
         matching: find.text(en.saveAsDraft),
       ),
     );

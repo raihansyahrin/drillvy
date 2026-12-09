@@ -140,8 +140,8 @@ void main() {
         await tester.pump();
         expect(holeIdHasFocus(tester), isTrue);
 
-        // Blank area below the form content inside the 1400 dp viewport.
-        await tester.tapAt(const Offset(400, 1200));
+        // Blank gutter right of the cards (Simpan draf now sits at the form end).
+        await tester.tapAt(const Offset(792, 600));
         await tester.pump();
         expect(holeIdHasFocus(tester), isFalse);
         expect(

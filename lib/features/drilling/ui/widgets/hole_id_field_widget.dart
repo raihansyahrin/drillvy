@@ -71,22 +71,22 @@ class HoleIdFieldWidget extends StatelessWidget {
               errorBorder: errorUnderline,
               focusedErrorBorder: errorUnderline,
             ),
-            buildCounter: (
-              context, {
-              required currentLength,
-              required isFocused,
-              required maxLength,
-            }) {
-              if (maxLength == null || currentLength < maxLength - 10) {
-                return null;
-              }
-              return Text(
-                '$currentLength/$maxLength',
-                style: TextStyle(fontSize: 12, color: tokens.textSecondary),
-              );
-            },
-            onTapOutside: (_) =>
-                FocusManager.instance.primaryFocus?.unfocus(),
+            buildCounter:
+                (
+                  context, {
+                  required currentLength,
+                  required isFocused,
+                  required maxLength,
+                }) {
+                  if (maxLength == null || currentLength < maxLength - 10) {
+                    return null;
+                  }
+                  return Text(
+                    '$currentLength/$maxLength',
+                    style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                  );
+                },
+            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
             onChanged: onChanged,
           ),
           if (!readOnly && suggestedHoleId != null)
@@ -98,35 +98,72 @@ class HoleIdFieldWidget extends StatelessWidget {
                 }
                 return Padding(
                   padding: const EdgeInsets.only(top: AppTokens.space8),
-                  child: Material(
-                    color: tokens.fieldFill,
-                    borderRadius: BorderRadius.circular(16),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () {
-                        controller.value = TextEditingValue(
-                          text: suggestedHoleId!,
-                          selection: TextSelection.collapsed(
-                            offset: suggestedHoleId!.length,
-                          ),
-                        );
-                        onChanged(suggestedHoleId!);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppTokens.space12,
-                          vertical: AppTokens.space8,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.suggestionCaption,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: tokens.textSecondary,
                         ),
-                        child: Text(
-                          l10n.useSuggestion(suggestedHoleId!),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: tokens.draftAccent,
+                      ),
+                      Semantics(
+                        button: true,
+                        label: l10n.useSuggestionSemantics(suggestedHoleId!),
+                        excludeSemantics: true,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(22),
+                          onTap: () {
+                            controller.value = TextEditingValue(
+                              text: suggestedHoleId!,
+                              selection: TextSelection.collapsed(
+                                offset: suggestedHoleId!.length,
+                              ),
+                            );
+                            onChanged(suggestedHoleId!);
+                          },
+                          child: SizedBox(
+                            height: 56,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                height: 44,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppTokens.space16,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    color: tokens.primary,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AppIcon(
+                                      AppIcons.navArrowRight,
+                                      size: AppTokens.icon20,
+                                      color: tokens.primary,
+                                    ),
+                                    const SizedBox(width: AppTokens.space8),
+                                    Text(
+                                      l10n.useSuggestion(suggestedHoleId!),
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: tokens.draftAccent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 );
               },

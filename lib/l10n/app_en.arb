@@ -157,7 +157,15 @@
   "deleteDraftConfirmBody": "This draft will be removed from this device.",
   "deletePhotoConfirmTitle": "Remove photo?",
   "deletePhotoConfirmBody": "This photo will be removed from the draft.",
+  "editAction": "Edit",
   "deleteAction": "Delete",
+  "suggestionCaption": "Suggested from your last entry",
+  "useSuggestionSemantics": "Use suggested Hole ID {holeId}",
+  "@useSuggestionSemantics": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  },
   "useSuggestion": "Use {holeId}",
   "@useSuggestion": {
     "placeholders": {
@@ -181,9 +189,36 @@
     }
   },
   "readOnlyChip": "Read-only · Submitted",
+  "draftEditedChipWithTime": "Draft · edited {dateTime}",
+  "@draftEditedChipWithTime": {
+    "placeholders": {
+      "dateTime": { "type": "String" }
+    }
+  },
+  "draftChip": "Draft",
   "scrollToBottom": "Scroll to bottom",
-  "listCaptionDraft": "DRAFTS · {count}",
-  "@listCaptionDraft": {"placeholders": {"count": {"type": "int"}}},
-  "listCaptionSubmitted": "SUBMITTED · {count}, read-only",
-  "@listCaptionSubmitted": {"placeholders": {"count": {"type": "int"}}}
+  "goToMissingField": "Go to the missing field",
+  "listCaptionDraft": "Drafts",
+  "listCaptionSubmitted": "Submitted",
+  "submittedInfoBody": "Submitted records are saved on this device and are read-only. There is no server sync yet.",
+  "filterTitle": "Filter",
+  "filterStatusSection": "Status",
+  "filterDateSection": "Date",
+  "filterAll": "All",
+  "filterToday": "Today",
+  "filterLast7": "7 days",
+  "filterLast30": "30 days",
+  "filterPickDate": "Pick date",
+  "filterReset": "Reset",
+  "filterApply": "Apply",
+  "filterNoResults": "No results",
+  "filterResetAction": "Reset filter",
+  "filterButtonLabel": "Filter",
+  "sensorAverageCaption": "Average of 1 s",
+  "sensorTiltLabel": "Tilt {degrees}°",
+  "@sensorTiltLabel": {
+    "placeholders": {
+      "degrees": { "type": "String" }
+    }
+  }
 }

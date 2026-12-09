@@ -6,6 +6,19 @@ enum AppButtonVariant { primary, outline, text, destructive }
 
 enum AppButtonSize { regular, compact }
 
+/// Marks the subtree as dialog actions. Inside it, `text` and `destructive`
+/// become filled buttons (field fill + accent text, solid red + contrast text).
+class AppDialogActionScope extends InheritedWidget {
+  const AppDialogActionScope({required super.child, super.key});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppDialogActionScope>() !=
+      null;
+
+  @override
+  bool updateShouldNotify(AppDialogActionScope oldWidget) => false;
+}
+
 class AppButton extends StatelessWidget {
   const AppButton({
     required this.label,
@@ -47,29 +60,47 @@ class AppButton extends StatelessWidget {
     final effectiveFontSize = fontSize ?? 15.0;
     final effectiveFontWeight = fontWeight ?? FontWeight.w600;
     final isDisabled = onPressed == null || visualDisabled;
+    final inDialog = AppDialogActionScope.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final Color foreground;
     final Color? background;
     final Color? borderColor;
+    // Filled dialog look for text and destructive variants.
+    final Color dialogBackground;
+    final Color dialogForeground;
     switch (variant) {
       case AppButtonVariant.primary:
         background = isDisabled ? tokens.fieldFill : tokens.primary;
         foreground = isDisabled ? tokens.textSecondary : tokens.onPrimary;
         borderColor = null;
+        dialogBackground = background;
+        dialogForeground = foreground;
       case AppButtonVariant.outline:
         background = null;
         foreground = isDisabled ? tokens.textSecondary : tokens.draftAccent;
         borderColor = isDisabled
             ? tokens.border.withValues(alpha: 0.45)
             : tokens.draftAccent;
+        dialogBackground = background ?? tokens.fieldFill;
+        dialogForeground = foreground;
       case AppButtonVariant.text:
         background = null;
         foreground = isDisabled ? tokens.textSecondary : tokens.draftAccent;
         borderColor = null;
+        dialogBackground = tokens.fieldFill;
+        dialogForeground = foreground;
       case AppButtonVariant.destructive:
         background = null;
         foreground = tokens.danger;
         borderColor = null;
+        // Solid red keeps contrast 4.5:1 with white (light) or black (dark).
+        dialogBackground = isDisabled
+            ? tokens.fieldFill
+            : (isDark ? const Color(0xFFF04438) : const Color(0xFFD92D20));
+        dialogForeground = isDisabled
+            ? tokens.textSecondary
+            : (isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
     }
 
     final textWidget = Text(
@@ -113,6 +144,21 @@ class AppButton extends StatelessWidget {
           ),
           backgroundColor: WidgetStatePropertyAll(background),
           foregroundColor: WidgetStatePropertyAll(foreground),
+          shape: const WidgetStatePropertyAll<OutlinedBorder>(StadiumBorder()),
+        ),
+        onPressed: effectiveOnPressed,
+        child: innerContent,
+      );
+    } else if (inDialog && variant != AppButtonVariant.outline) {
+      button = FilledButton(
+        autofocus: autofocus,
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(minSize),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: AppTokens.space20),
+          ),
+          backgroundColor: WidgetStatePropertyAll(dialogBackground),
+          foregroundColor: WidgetStatePropertyAll(dialogForeground),
           shape: const WidgetStatePropertyAll<OutlinedBorder>(StadiumBorder()),
         ),
         onPressed: effectiveOnPressed,

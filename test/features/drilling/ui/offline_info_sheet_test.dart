@@ -91,7 +91,7 @@ void main() {
 
   group('N1 Offline info button and bottom sheet', () {
     testWidgets(
-      'renders right-aligned ghost info button in title row in >= 56 dp tap target',
+      'renders ghost info button left of the list caption in >= 56 dp tap target',
       (tester) async {
         final handle = tester.ensureSemantics();
         await pumpHome(tester, locale: const Locale('id'), theme: AppTheme.dark());
@@ -103,7 +103,7 @@ void main() {
         expect(notice, findsOneWidget);
         expect(
           tester.getTopLeft(notice).dy,
-          lessThan(tester.getTopLeft(find.byType(TabBar)).dy),
+          greaterThan(tester.getTopLeft(find.byType(TabBar)).dy),
         );
 
         // No inline strip copy in the list.
@@ -124,7 +124,7 @@ void main() {
         expect(infoIcon, findsOneWidget);
         expect(
           tester.getCenter(infoIcon).dx,
-          greaterThan(tester.getSize(find.byType(Scaffold)).width / 2),
+          lessThan(tester.getTopLeft(find.text('Draf')).dx),
         );
 
         // >= 56 dp tap area around ghost icon (no filled circle).
@@ -149,7 +149,7 @@ void main() {
         );
         expect(circleFinder, findsNothing);
 
-        // Hidden on Online tab.
+        // Shown on Online tab too (owner: both tabs), with the read-only copy.
         await tester.tap(
           find.descendant(
             of: find.byType(TabBar),
@@ -157,7 +157,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(notice, findsNothing);
+        expect(notice, findsOneWidget);
 
         handle.dispose();
       },

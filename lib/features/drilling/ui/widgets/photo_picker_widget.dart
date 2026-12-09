@@ -35,24 +35,23 @@ class PhotoPickerWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              minTileHeight: 56,
+            AppSheetRow(
               leading: AppIcon(
                 AppIcons.camera,
                 size: AppTokens.icon24,
                 color: tokens.textPrimary,
               ),
-              title: Text(l10n.camera),
+              label: l10n.camera,
               onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
             ),
-            ListTile(
-              minTileHeight: 56,
+            const SizedBox(height: AppTokens.space8),
+            AppSheetRow(
               leading: AppIcon(
                 AppIcons.mediaImage,
                 size: AppTokens.icon24,
                 color: tokens.textPrimary,
               ),
-              title: Text(l10n.gallery),
+              label: l10n.gallery,
               onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
             ),
           ],
@@ -127,7 +126,10 @@ class PhotoPickerWidget extends StatelessWidget {
                 excludeSemantics: true,
                 child: IconButton(
                   tooltip: l10n.closeAction,
-                  constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+                  constraints: const BoxConstraints(
+                    minWidth: 56,
+                    minHeight: 56,
+                  ),
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   icon: DecoratedBox(
                     decoration: BoxDecoration(
@@ -291,20 +293,17 @@ class _PhotoPreviewBoxState extends State<_PhotoPreviewBox> {
 
     final provider = FileImage(file);
     final stream = provider.resolve(ImageConfiguration.empty);
-    final listener = ImageStreamListener(
-      (info, _) {
-        final w = info.image.width.toDouble();
-        final h = info.image.height.toDouble();
-        if (mounted && w > 0 && h > 0) {
-          final clamped = (w / h).clamp(_minAspectRatio, _maxAspectRatio);
-          if ((_aspectRatio - clamped).abs() > 0.001) {
-            setState(() => _aspectRatio = clamped);
-          }
+    final listener = ImageStreamListener((info, _) {
+      final w = info.image.width.toDouble();
+      final h = info.image.height.toDouble();
+      if (mounted && w > 0 && h > 0) {
+        final clamped = (w / h).clamp(_minAspectRatio, _maxAspectRatio);
+        if ((_aspectRatio - clamped).abs() > 0.001) {
+          setState(() => _aspectRatio = clamped);
         }
-        _detachStream();
-      },
-      onError: (_, _) => _detachStream(),
-    );
+      }
+      _detachStream();
+    }, onError: (_, _) => _detachStream());
     _imageStream = stream;
     _listener = listener;
     stream.addListener(listener);

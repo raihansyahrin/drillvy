@@ -21,6 +21,7 @@ import 'package:drillvy/features/drilling/ui/pages/camera_permission_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/constrained_body_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/date_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/discard_dialog_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/draft_detail_actions_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/duplicate_dialog_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/duplicate_notice_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/form_actions_widget.dart';
@@ -74,6 +75,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   late ActivityFormState _previousState;
   bool _pendingSubmit = false;
   bool _showingDuplicateDialog = false;
+  // Route-based: /activity/:id opens the read-only detail, /edit the form.
+  bool _started = false;
+  bool _detailRoute = false;
 
   T? _maybeRead<T>(BuildContext context) {
     try {
@@ -93,6 +97,16 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     if (draft.workStatus != null) count++;
     return count;
   }
+
+  static Set<ActivityField> _missingFields(ActivityDraftModel draft) => {
+    if (draft.activityDate == null) ActivityField.activityDate,
+    if (draft.holeId.trim().isEmpty) ActivityField.holeId,
+    if (draft.accelerometer == null) ActivityField.accelerometer,
+    if (draft.gyroscope == null) ActivityField.gyroscope,
+    if (draft.photoPath == null || draft.photoPath!.isEmpty)
+      ActivityField.photo,
+    if (draft.workStatus == null) ActivityField.workStatus,
+  };
 
   @override
   void initState() {
@@ -121,7 +135,50 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     _lifecycleListener = AppLifecycleListener(
       onPause: () => unawaited(_cubit.flushAutosave()),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _detailRoute = _isDetailRoute();
     unawaited(_initForm());
+  }
+
+  bool _isDetailRoute() {
+    try {
+      final segments = GoRouterState.of(context).uri.pathSegments;
+      return segments.length == 2 &&
+          segments.first == 'activity' &&
+          segments.last != 'new';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _confirmDelete(String holeId) async {
+    final confirmed = await showAppDialog<bool>(
+      context: context,
+      builder: (_) => DeleteDraftDialogWidget(holeId: holeId),
+    );
+    if (confirmed != true || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final messenger = ScaffoldMessenger.of(context);
+    final removed = await _cubit.deleteDraft();
+    if (!removed || !mounted) return;
+    _workspaceCubit?.clearSelection();
+    // Announce before closing: the context is gone once the route pops.
+    _announce('${l10n.deleted}. ${l10n.undo}');
+    _closeRoute();
+    AppSnackbar.showWithMessenger(
+      messenger,
+      tokens: tokens,
+      message: l10n.deleted,
+      actionLabel: l10n.undo,
+      onAction: () => unawaited(_cubit.undoDelete()),
+    );
   }
 
   Future<void> _initForm() async {
@@ -141,7 +198,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
         workspace.selectActivity(widget.id!);
       }
     }
-    await _cubit.load(widget.id);
+    await _cubit.load(widget.id, detail: _detailRoute);
     if (!mounted) return;
     if (widget.recoveredPhotoPath != null) {
       _cubit.restoreLostPhoto(widget.recoveredPhotoPath!);
@@ -216,8 +273,8 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     final top = top0 - (_scrollController.position.pixels - _pixelsAtMeasure);
     final bottom = top + _submitHeight;
     final viewportHeight = MediaQuery.sizeOf(context).height;
-    // Arrow occupies the bottom 64 dp (8 dp inset + 56 dp tap area).
-    return top < viewportHeight && bottom > viewportHeight - 64;
+    // Arrow occupies the bottom 80 dp (24 dp inset + 56 dp tap area).
+    return top < viewportHeight && bottom > viewportHeight - 80;
   }
 
   void _scrollToBottom() {
@@ -555,41 +612,42 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
             ),
           ),
         ),
-        actions: [
+      ),
+      bottomNavigationBar:
           BlocSelector<
             ActivityFormCubit,
             ActivityFormState,
-            ({bool show, bool isSaving})
+            ({bool show, int? id, String holeId})
           >(
             selector: (state) => (
-              show: state.status.isLoaded && !state.readOnly,
-              isSaving: state.isSaving,
+              show: state.readOnly &&
+                  state.submittedAt == null &&
+                  state.draft.id != null,
+              id: state.draft.id,
+              holeId: state.draft.holeId,
             ),
-            builder: (context, action) {
-              if (!action.show) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(right: AppTokens.space16),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width * 0.44,
-                  ),
-                  child: AppButton(
-                    label: l10n.saveAsDraft,
-                    variant: AppButtonVariant.outline,
-                    size: AppButtonSize.compact,
-                    visualHeight: 36,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    isLoading: action.isSaving,
-                    semanticsLabel: l10n.saveDraftSemantics,
-                    onPressed: _onSaveDraft,
+            builder: (context, bar) {
+              if (!bar.show) return const SizedBox.shrink();
+              return ColoredBox(
+                color: tokens.surface,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppTokens.space20,
+                      AppTokens.space12,
+                      AppTokens.space20,
+                      AppTokens.space12,
+                    ),
+                    child: DraftDetailActionsWidget(
+                      onEdit: () => context.go('/activity/${bar.id}/edit'),
+                      onDelete: () => unawaited(_confirmDelete(bar.holeId)),
+                    ),
                   ),
                 ),
               );
             },
           ),
-        ],
-      ),
       body: HeaderFadeBackground(
         child: SafeArea(
           top: true,
@@ -597,8 +655,8 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
           child: BlocSelector<ActivityFormCubit, ActivityFormState, ActivityFormStatus>(
             selector: (state) => state.status,
             builder: (context, status) => switch (status) {
-              ActivityFormStatus.initial || ActivityFormStatus.loading =>
-                const Center(child: CircularProgressIndicator()),
+              ActivityFormStatus.initial ||
+              ActivityFormStatus.loading => const _FormSkeleton(),
               ActivityFormStatus.empty => Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -621,7 +679,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                       const SizedBox(height: 16),
                       AppButton(
                         label: l10n.retry,
-                        onPressed: () => unawaited(_cubit.load(widget.id)),
+                        onPressed: () => unawaited(
+                          _cubit.load(widget.id, detail: _detailRoute),
+                        ),
                       ),
                     ],
                   ),
@@ -667,17 +727,29 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                         ({
                                           ActivityDraftModel draft,
                                           DateTime? submittedAt,
+                                          DateTime? lastSavedAt,
                                         })
                                       >(
                                         selector: (state) => (
                                           draft: state.draft,
                                           submittedAt: state.submittedAt,
+                                          lastSavedAt: state.lastSavedAt,
                                         ),
-                                        builder: (context, data) =>
-                                            ReadOnlyDetailBody(
-                                              draft: data.draft,
-                                              submittedAt: data.submittedAt,
-                                            ),
+                                        builder: (context, data) => Padding(
+                                          // Room for the sticky draft actions.
+                                          padding: EdgeInsets.only(
+                                            bottom: data.submittedAt == null
+                                                ? 180
+                                                : 0,
+                                          ),
+                                          child: ReadOnlyDetailBody(
+                                            draft: data.draft,
+                                            isSubmitted: data.submittedAt != null,
+                                            timestamp:
+                                                data.submittedAt ??
+                                                data.lastSavedAt,
+                                          ),
+                                        ),
                                       );
                                     }
                                     return Column(
@@ -996,6 +1068,13 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                                 remainingCount:
                                                     6 - actions.filled,
                                                 onSubmit: _onSubmit,
+                                                onSaveDraft: _onSaveDraft,
+                                                onGoToMissing: () =>
+                                                    _focusFirstInvalid(
+                                                      _missingFields(
+                                                        _cubit.state.draft,
+                                                      ),
+                                                    ),
                                               ),
                                             );
                                           },
@@ -1013,7 +1092,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    height: 56,
+                    height: 112,
                     child: IgnorePointer(
                       child: ValueListenableBuilder<bool>(
                         valueListenable: _showBottomFade,
@@ -1040,7 +1119,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: AppTokens.space8,
+                    bottom: 24,
                     child: _ScrollDownHitGate(
                       canHit: () => _scrollDownActive,
                       child: ValueListenableBuilder<bool>(
@@ -1076,7 +1155,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                         ],
                                       ),
                                       child: SizedBox.square(
-                                        dimension: 44,
+                                        dimension: 56,
                                         child: Center(
                                           child: AppIcon(
                                             AppIcons.arrowDown,
@@ -1117,6 +1196,45 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
             onClearSelection: () => _workspaceCubit?.clearSelection(),
             child: scaffold,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// Shimmer shaped like the form: progress header plus four field blocks.
+class _FormSkeleton extends StatelessWidget {
+  const _FormSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      liveRegion: true,
+      label: l10n.loading,
+      excludeSemantics: true,
+      child: AppSkeletonScope(
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.space20,
+            AppTokens.space8,
+            AppTokens.space20,
+            AppTokens.space24,
+          ),
+          children: const [
+            AppSkeleton(width: 120, height: 14, borderRadius: 6),
+            SizedBox(height: AppTokens.space12),
+            AppSkeleton(height: 6, borderRadius: 3),
+            SizedBox(height: AppTokens.space16),
+            AppSkeleton(height: 72, borderRadius: 18),
+            SizedBox(height: AppTokens.space12),
+            AppSkeleton(height: 96, borderRadius: 24),
+            SizedBox(height: AppTokens.space12),
+            AppSkeleton(height: 96, borderRadius: 24),
+            SizedBox(height: AppTokens.space12),
+            AppSkeleton(height: 96, borderRadius: 24),
+          ],
         ),
       ),
     );
@@ -1169,27 +1287,30 @@ class _FormProgressHeader extends StatelessWidget {
         style: TextStyle(fontSize: 13, color: tokens.textSecondary),
       ),
     );
-    final savedWidget =
-        BlocSelector<ActivityFormCubit, ActivityFormState, DateTime?>(
-          selector: (state) => state.lastSavedAt,
-          builder: (context, lastSavedAt) =>
-              SaveStatusLabelWidget(lastSavedAt: lastSavedAt),
-        );
+    // Saved time sits at the right edge of the card rail.
+    final savedWidget = Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: BlocSelector<ActivityFormCubit, ActivityFormState, DateTime?>(
+        selector: (state) => state.lastSavedAt,
+        builder: (context, lastSavedAt) =>
+            SaveStatusLabelWidget(lastSavedAt: lastSavedAt),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (stackLabels)
           Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [countWidget, const SizedBox(height: 2), savedWidget],
           )
         else
           Row(
             children: [
-              Expanded(child: countWidget),
+              Flexible(child: countWidget),
               const SizedBox(width: 8),
-              Flexible(child: savedWidget),
+              Expanded(child: savedWidget),
             ],
           ),
         const SizedBox(height: 10),

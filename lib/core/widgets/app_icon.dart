@@ -26,6 +26,7 @@ enum AppIcons {
   warningCircle,
   archive,
   pasteClipboard,
+  filterList,
 }
 
 class AppIcon extends StatelessWidget {
@@ -152,6 +153,11 @@ class AppIcon extends StatelessWidget {
         color: effectiveColor,
       ),
       AppIcons.warningTriangle => iconoir.WarningTriangle(
+        width: size,
+        height: size,
+        color: effectiveColor,
+      ),
+      AppIcons.filterList => iconoir.FilterList(
         width: size,
         height: size,
         color: effectiveColor,

@@ -4,6 +4,7 @@ abstract final class AppColors {
   static const lightSurface = Color(0xFFFFFFFF);
   static const lightSurfaceRaised = Color(0xFFF7F7FA);
   static const lightFieldFill = Color(0xFFECECF1);
+  static const lightFieldFillRaised = Color(0xFFE3E3EA);
   static const lightTextPrimary = Color(0xFF242428);
   static const lightTextSecondary = Color(0xFF4A4A55);
   static const lightHairline = Color(0xFFDCDCE3);
@@ -26,6 +27,7 @@ abstract final class AppColors {
   static const darkSurface = Color(0xFF000000);
   static const darkSurfaceRaised = Color(0xFF141414);
   static const darkFieldFill = Color(0xFF1F1F1F);
+  static const darkFieldFillRaised = Color(0xFF2A2A2A);
   static const darkTextPrimary = Color(0xFFFFFFFF);
   static const darkTextSecondary = Color(0xFFB3B3B3);
   static const darkHairline = Color(0xFF2A2A2A);

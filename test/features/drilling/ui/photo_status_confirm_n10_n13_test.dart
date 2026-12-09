@@ -18,7 +18,6 @@ import 'package:drillvy/features/drilling/data/repositories/drilling_repository.
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
-import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/work_status_dropdown_widget.dart';
 import 'package:drillvy/features/settings/ui/cubit/settings_cubit.dart';
@@ -462,7 +461,7 @@ void main() {
           matching: find.byWidgetPredicate(
             (widget) =>
                 widget is Material &&
-                widget.color == AppTokens.dark.fieldFill &&
+                widget.color == AppTokens.dark.fieldFillRaised &&
                 widget.borderRadius == BorderRadius.circular(18),
           ),
         );
@@ -662,6 +661,7 @@ void main() {
           MultiRepositoryProvider(
             providers: [
               RepositoryProvider<DrillingRepository>.value(value: repo),
+              RepositoryProvider<SensorService>.value(value: sensors),
               RepositoryProvider<ImageService>.value(value: images),
             ],
             child: MaterialApp.router(
@@ -672,17 +672,31 @@ void main() {
               routerConfig: GoRouter(
                 routes: [
                   GoRoute(path: '/', builder: (_, _) => const HomePage()),
+                  GoRoute(
+                    path: '/activity/:id',
+                    builder: (_, state) => ActivityFormPage(
+                      id: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         );
         await tester.pump();
+        when(() => repo.getById(7)).thenAnswer(
+          (_) async => DataSuccess(_activity(id: 7, holeId: 'BH-07')),
+        );
         drafts.add([_activity(id: 7, holeId: 'BH-07')]);
         submitted.add(const []);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byType(DeleteDraftButtonWidget));
+        // Card opens the read-only detail; Hapus there opens the confirm dialog.
+        await tester.tap(find.text('BH-07'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.widgetWithText(AppButton, 'Hapus').first,
+        );
         await tester.pumpAndSettle();
 
         expect(find.byType(AppDialog), findsOneWidget);
@@ -723,7 +737,7 @@ void main() {
         expect(find.byType(AppDialog), findsNothing);
         verifyNever(() => repo.deleteDraft(any()));
 
-        await tester.tap(find.byType(DeleteDraftButtonWidget));
+        await tester.tap(find.widgetWithText(AppButton, 'Hapus').first);
         await tester.pumpAndSettle();
         expect(find.byType(AppDialog), findsOneWidget);
         await tester.tapAt(const Offset(5, 5));
@@ -731,7 +745,7 @@ void main() {
         expect(find.byType(AppDialog), findsNothing);
         verifyNever(() => repo.deleteDraft(any()));
 
-        await tester.tap(find.byType(DeleteDraftButtonWidget));
+        await tester.tap(find.widgetWithText(AppButton, 'Hapus').first);
         await tester.pumpAndSettle();
         await tester.tap(hapusButton);
         await tester.pump();

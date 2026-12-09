@@ -9,33 +9,63 @@ class FormActionsWidget extends StatelessWidget {
     required this.isSaving,
     required this.remainingCount,
     required this.onSubmit,
+    required this.onGoToMissing,
+    required this.onSaveDraft,
   });
 
   final bool isSaving;
   final int remainingCount;
   final VoidCallback onSubmit;
+  // Scrolls to and focuses the first missing field.
+  final VoidCallback onGoToMissing;
+  final VoidCallback onSaveDraft;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final incomplete = remainingCount > 0;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (remainingCount > 0) ...[
-          Text(
-            l10n.fillRemainingToSubmit(remainingCount),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: tokens.textSecondary,
+        if (incomplete) ...[
+          Semantics(
+            button: true,
+            label: l10n.goToMissingField,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: onGoToMissing,
+              child: SizedBox(
+                height: 56,
+                child: Center(
+                  child: Text(
+                    l10n.fillRemainingToSubmit(remainingCount),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: tokens.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: AppTokens.space8),
         ],
+        AppButton(
+          label: l10n.saveAsDraft,
+          variant: AppButtonVariant.outline,
+          fullWidth: true,
+          minHeight: 56,
+          fontSize: 15,
+          fontWeight: FontWeight.bold,
+          isLoading: isSaving,
+          semanticsLabel: l10n.saveDraftSemantics,
+          onPressed: onSaveDraft,
+        ),
+        const SizedBox(height: AppTokens.space8),
         AppButton(
           label: l10n.submit,
           variant: AppButtonVariant.primary,
@@ -43,9 +73,10 @@ class FormActionsWidget extends StatelessWidget {
           minHeight: 64,
           fontSize: 15,
           isLoading: isSaving,
-          visualDisabled: remainingCount > 0,
+          visualDisabled: incomplete,
           semanticsLabel: l10n.submitSemantics,
-          onPressed: onSubmit,
+          // Truly disabled until all required data is filled.
+          onPressed: incomplete ? null : onSubmit,
         ),
       ],
     );

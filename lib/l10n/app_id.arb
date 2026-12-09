@@ -157,7 +157,15 @@
   "deleteDraftConfirmBody": "Draf ini akan dihapus dari perangkat.",
   "deletePhotoConfirmTitle": "Hapus foto?",
   "deletePhotoConfirmBody": "Foto ini akan dihapus dari draf.",
+  "editAction": "Ubah",
   "deleteAction": "Hapus",
+  "suggestionCaption": "Saran dari data terakhir",
+  "useSuggestionSemantics": "Gunakan saran Hole ID {holeId}",
+  "@useSuggestionSemantics": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  },
   "useSuggestion": "Gunakan {holeId}",
   "@useSuggestion": {
     "placeholders": {
@@ -181,9 +189,36 @@
     }
   },
   "readOnlyChip": "Baca-saja · Terkirim",
+  "draftEditedChipWithTime": "Draf · diubah {dateTime}",
+  "@draftEditedChipWithTime": {
+    "placeholders": {
+      "dateTime": { "type": "String" }
+    }
+  },
+  "draftChip": "Draf",
   "scrollToBottom": "Gulir ke bawah",
-  "listCaptionDraft": "DRAF · {count} catatan",
-  "@listCaptionDraft": {"placeholders": {"count": {"type": "int"}}},
-  "listCaptionSubmitted": "TERKIRIM · {count} catatan, baca-saja",
-  "@listCaptionSubmitted": {"placeholders": {"count": {"type": "int"}}}
+  "goToMissingField": "Ke data yang belum lengkap",
+  "listCaptionDraft": "Draf",
+  "listCaptionSubmitted": "Terkirim",
+  "submittedInfoBody": "Catatan terkirim disimpan di perangkat ini dan hanya bisa dibaca. Belum ada sinkronisasi ke server.",
+  "filterTitle": "Filter",
+  "filterStatusSection": "Status",
+  "filterDateSection": "Tanggal",
+  "filterAll": "Semua",
+  "filterToday": "Hari ini",
+  "filterLast7": "7 hari",
+  "filterLast30": "30 hari",
+  "filterPickDate": "Pilih tanggal",
+  "filterReset": "Reset",
+  "filterApply": "Terapkan",
+  "filterNoResults": "Tidak ada hasil",
+  "filterResetAction": "Reset filter",
+  "filterButtonLabel": "Filter",
+  "sensorAverageCaption": "Rata-rata 1 detik",
+  "sensorTiltLabel": "Kemiringan {degrees}°",
+  "@sensorTiltLabel": {
+    "placeholders": {
+      "degrees": { "type": "String" }
+    }
+  }
 }

@@ -1,10 +1,10 @@
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drillvy/core/widgets/app_icon.dart';
 
 DrillingActivityModel _draft(WorkStatus? status) => DrillingActivityModel(
   id: 1,
@@ -46,7 +46,6 @@ Future<void> _pump(
         body: ActivityCardWidget(
           activity: activity,
           onTap: () {},
-          onDelete: () {},
         ),
       ),
     ),
@@ -79,7 +78,7 @@ void main() {
   );
 
   testWidgets(
-    'delete button centre x is identical for Complete, Not Complete and no status',
+    'chevron centre x is identical for Complete, Not Complete and no status',
     (tester) async {
       final xs = <double>[];
       for (final status in [
@@ -88,7 +87,11 @@ void main() {
         null,
       ]) {
         await _pump(tester, _draft(status));
-        final center = tester.getCenter(find.byType(DeleteDraftButtonWidget));
+        final center = tester.getCenter(
+          find.byWidgetPredicate(
+            (w) => w is AppIcon && w.icon == AppIcons.navArrowRight,
+          ),
+        );
         xs.add(center.dx);
       }
       expect(xs[0], closeTo(xs[1], 1));

@@ -29,6 +29,8 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
   final ImageService _images;
   final DateTime Function() _clock;
   Timer? _autosaveTimer;
+  Timer? _undoPhotoTimer;
+  DrillingActivityModel? _lastDeleted;
   bool _autosaving = false;
   bool _checkDuplicateNoticeOnAutosave = false;
   final Set<String> _pendingPhotoDeletions = {};
@@ -47,7 +49,7 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
     return '$prefix$nextText';
   }
 
-  Future<void> load(int? id) async {
+  Future<void> load(int? id, {bool detail = false}) async {
     _autosaveTimer?.cancel();
     _pendingPhotoDeletions.clear();
     _checkDuplicateNoticeOnAutosave = id == null;
@@ -86,7 +88,7 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
           ActivityFormState(
             status: ActivityFormStatus.loaded,
             draft: data.toDraft(),
-            readOnly: data.recordStatus == RecordStatus.submitted,
+            readOnly: detail || data.recordStatus == RecordStatus.submitted,
             lastSavedAt: data.updatedAt,
             submittedAt: data.recordStatus == RecordStatus.submitted
                 ? (data.submittedAt ?? data.updatedAt)
@@ -416,6 +418,51 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
     _pendingPhotoDeletions.clear();
     for (final path in toDelete) {
       await _images.delete(path);
+    }
+  }
+
+  // Deletes the open draft. Returns true when it was removed; undo restores it.
+  Future<bool> deleteDraft() async {
+    final id = state.draft.id;
+    if (id == null) return false;
+    final loaded = await _repo.getById(id);
+    if (isClosed) return false;
+    if (loaded case DataFailed(:final failure)) {
+      addError(failure, StackTrace.current);
+      emit(state.copyWith(failure: () => failure));
+      return false;
+    }
+    final model = (loaded as DataSuccess<DrillingActivityModel>).data;
+    final result = await _repo.deleteDraft(id);
+    if (isClosed) return false;
+    if (result case DataFailed(:final failure)) {
+      addError(failure, StackTrace.current);
+      emit(state.copyWith(failure: () => failure));
+      return false;
+    }
+    _lastDeleted = model;
+    _autosaveTimer?.cancel();
+    final photoPath = (result as DataSuccess<String?>).data;
+    if (photoPath != null) {
+      _undoPhotoTimer?.cancel();
+      _undoPhotoTimer = Timer(AppLimits.undoDuration, () {
+        _undoPhotoTimer = null;
+        unawaited(_images.delete(photoPath));
+      });
+    }
+    return true;
+  }
+
+  Future<void> undoDelete() async {
+    _undoPhotoTimer?.cancel();
+    _undoPhotoTimer = null;
+    final deleted = _lastDeleted;
+    if (deleted == null) return;
+    _lastDeleted = null;
+    final result = await _repo.restoreDraft(deleted);
+    if (result case DataFailed(:final failure)) {
+      addError(failure, StackTrace.current);
+      if (!isClosed) emit(state.copyWith(failure: () => failure));
     }
   }
 

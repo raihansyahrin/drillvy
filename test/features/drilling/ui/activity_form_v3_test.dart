@@ -93,7 +93,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     final router = GoRouter(
-      initialLocation: id == null ? '/activity/new' : '/activity/$id',
+      initialLocation: id == null ? '/activity/new' : '/activity/$id/edit',
       routes: [
         GoRoute(
           path: '/',
@@ -107,6 +107,13 @@ void main() {
           path: '/activity/:id',
           builder: (_, state) =>
               ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (_, state) =>
+                  ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
+            ),
+          ],
         ),
       ],
     );
@@ -177,7 +184,7 @@ void main() {
   });
 
   group('S6 Form header, progress math, and typography', () {
-    testWidgets('app bar shows close X, centered 17 bold title, and accent Simpan draf', (
+    testWidgets('app bar shows close X and centered 17 bold title; accent Simpan draf sits above Kirim', (
       tester,
     ) async {
       await pumpForm(tester, locale: const Locale('id'), theme: AppTheme.dark());
@@ -199,7 +206,10 @@ void main() {
       expect(titleText.style?.fontWeight, FontWeight.bold);
 
       final saveText = tester.widget<Text>(
-        find.descendant(of: appBar, matching: find.text('Simpan draf')),
+        find.descendant(
+          of: find.byType(FormActionsWidget),
+          matching: find.text('Simpan draf'),
+        ),
       );
       expect(
         saveText.style?.color ??
@@ -323,29 +333,26 @@ void main() {
           contains(const FontFeature.tabularFigures()),
         );
 
-        // Diverging bar widgets exist (3 per sensor card) with height 6 and scale 10 / 5.
-        final accelBars = find.descendant(
-          of: accelCard,
+        // Accelerometer: bubble level (CustomPaint) replaces the three bars.
+        expect(
+          find.descendant(
+            of: accelCard,
+            matching: find.byWidgetPredicate(
+              (w) => w is CustomPaint && w.painter is BubbleLevelPainter,
+            ),
+          ),
+          findsOneWidget,
+        );
+        // Gyroscope: three diverging bars, 8 dp high, scale 5.
+        final gyroBars = find.descendant(
+          of: gyroCard,
           matching: find.byType(DivergingAxisBar),
         );
-        expect(accelBars, findsNWidgets(3));
+        expect(gyroBars, findsNWidgets(3));
         for (var i = 0; i < 3; i++) {
-          expect(tester.getSize(accelBars.at(i)).height, 6);
+          expect(tester.getSize(gyroBars.at(i)).height, 8);
+          expect(tester.widget<DivergingAxisBar>(gyroBars.at(i)).scale, 5.0);
         }
-        expect(tester.widget<DivergingAxisBar>(accelBars.at(0)).scale, 10.0);
-        expect(
-          tester
-              .widget<DivergingAxisBar>(
-                find
-                    .descendant(
-                      of: gyroCard,
-                      matching: find.byType(DivergingAxisBar),
-                    )
-                    .first,
-              )
-              .scale,
-          5.0,
-        );
 
         // Semantics label on sensor card summarizes X, Y, Z.
         expect(
@@ -511,9 +518,8 @@ void main() {
           AppTokens.dark.textSecondary,
         );
 
-        await tester.tap(submitFinder);
-        await tester.pumpAndSettle();
-        expect(find.text('Wajib diisi'), findsWidgets);
+        expect(tester.widget<FilledButton>(submitFinder).onPressed, isNull);
+        expect(find.text('Wajib diisi'), findsNothing);
 
         final dir = Directory.systemTemp.createTempSync('kirim_ready_');
         addTearDown(() => dir.deleteSync(recursive: true));

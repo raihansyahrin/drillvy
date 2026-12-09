@@ -241,13 +241,15 @@ void main() {
         await tester.pumpAndSettle();
 
         final saveBtnFinder = find.descendant(
-          of: find.byType(AppBar),
+          of: find.byType(FormActionsWidget),
           matching: find.widgetWithText(AppButton, 'Simpan draf'),
         );
         final submitBtnFinder = find.descendant(
           of: find.byType(FormActionsWidget),
-          matching: find.byType(AppButton),
+          matching: find.widgetWithText(AppButton, 'Kirim'),
         );
+        await tester.ensureVisible(saveBtnFinder);
+        await tester.ensureVisible(submitBtnFinder);
         final beforeSaveRect = tester.getRect(saveBtnFinder);
         final beforeSubmitRect = tester.getRect(submitBtnFinder);
 
@@ -287,6 +289,7 @@ void main() {
         expect(find.byType(SaveStatusLabelWidget), findsOneWidget);
 
         // Manual Simpan draf SHOULD show loading on Simpan draf button.
+        await tester.ensureVisible(saveBtnFinder);
         await tester.tap(saveBtnFinder);
         await tester.pump();
         expect(tester.widget<AppButton>(saveBtnFinder).isLoading, isTrue);
@@ -378,7 +381,7 @@ void main() {
 
   group('B3 Scrolling Submit & bottom fade', () {
     testWidgets(
-      'Kirim is inside SingleChildScrollView below Status card and IgnorePointer 56 dp bottom fade hides at bottom',
+      'Kirim is inside SingleChildScrollView below Status card and IgnorePointer 112 dp bottom fade hides at bottom',
       (tester) async {
         await pumpAppShell(tester, initialLocation: '/activity/new');
         await tester.pumpAndSettle();
@@ -404,7 +407,7 @@ void main() {
               g.colors.last == AppTokens.dark.surface;
         });
         expect(bottomFade, findsOneWidget);
-        expect(tester.getSize(bottomFade).height, closeTo(56, 1));
+        expect(tester.getSize(bottomFade).height, closeTo(112, 1));
         expect(
           find.ancestor(of: bottomFade, matching: find.byType(IgnorePointer)),
           findsAtLeastNWidgets(1),
@@ -616,27 +619,25 @@ void main() {
     });
   });
 
-  group('B8 Info button in Beranda title row', () {
+  group('B8 Info button beside the list caption', () {
     testWidgets(
-      'info button sits right-aligned in Aktivitas title row above TabBar with >= 56 dp tap target',
+      'info button sits left of the Draf caption on both tabs with >= 56 dp tap target',
       (tester) async {
         final handle = tester.ensureSemantics();
         await pumpAppShell(tester, initialLocation: '/');
         drafts.add([_activity(id: 1, holeId: 'DH-1')]);
-        submitted.add(const []);
+        submitted.add([
+          _activity(id: 2, holeId: 'DH-2', status: RecordStatus.submitted),
+        ]);
         await tester.pumpAndSettle();
 
-        final titleRect = tester.getRect(find.text('Aktivitas'));
+        final captionRect = tester.getRect(find.text('Draf'));
         final infoFinder = find.bySemanticsLabel('Info');
         expect(infoFinder, findsOneWidget);
         final infoRect = tester.getRect(infoFinder);
 
-        expect((infoRect.center.dy - titleRect.center.dy).abs(), lessThanOrEqualTo(16));
-        expect(infoRect.left, greaterThan(titleRect.right));
-        expect(
-          infoRect.bottom,
-          lessThanOrEqualTo(tester.getTopLeft(find.byType(TabBar)).dy + 8),
-        );
+        expect((infoRect.center.dy - captionRect.center.dy).abs(), lessThanOrEqualTo(16));
+        expect(infoRect.right, lessThanOrEqualTo(captionRect.left + 1));
         expect(infoRect.width, greaterThanOrEqualTo(56));
         expect(infoRect.height, greaterThanOrEqualTo(56));
 
@@ -651,8 +652,16 @@ void main() {
           find.descendant(of: find.byType(TabBar), matching: find.text('Online')),
         );
         await tester.pumpAndSettle();
-        expect(infoFinder, findsNothing);
         expect(tester.getTopLeft(find.byType(TabBar)).dy, tabBarTopBefore);
+        expect(find.bySemanticsLabel('Info'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Info'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Catatan terkirim disimpan di perangkat ini dan hanya bisa dibaca. Belum ada sinkronisasi ke server.',
+          ),
+          findsOneWidget,
+        );
 
         handle.dispose();
       },
@@ -696,7 +705,7 @@ void main() {
         );
         await pumpAppShell(
           tester,
-          initialLocation: '/activity/1',
+          initialLocation: '/activity/1/edit',
           size: const Size(320, 640),
           textScale: 2.0,
         );
@@ -723,12 +732,12 @@ void main() {
 
         final saveBtn = tester.widget<AppButton>(
           find.descendant(
-            of: find.byType(AppBar),
+            of: find.byType(FormActionsWidget),
             matching: find.widgetWithText(AppButton, 'Simpan draf'),
           ),
         );
-        expect(saveBtn.visualHeight, 36);
-        expect(saveBtn.fontSize, 14);
+        expect(saveBtn.minHeight, 56);
+        expect(saveBtn.fullWidth, isTrue);
       },
     );
   });

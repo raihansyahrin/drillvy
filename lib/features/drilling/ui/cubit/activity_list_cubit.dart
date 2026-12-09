@@ -35,6 +35,7 @@ class ActivityListCubit extends Cubit<ActivityListState> {
                     ? ActivityListStatus.empty
                     : ActivityListStatus.loaded,
                 items: items,
+                visible: _applyFilter(items, state.filter),
                 failure: () => null,
               ),
             );
@@ -54,6 +55,55 @@ class ActivityListCubit extends Cubit<ActivityListState> {
         );
   }
 
+  /// Filters in memory. Filter state lives in this cubit; no repo call.
+  void setFilter(ActivityListFilter filter) {
+    emit(
+      state.copyWith(
+        filter: filter,
+        visible: _applyFilter(state.items, filter),
+      ),
+    );
+  }
+
+  static DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static List<DrillingActivityModel> _applyFilter(
+    List<DrillingActivityModel> items,
+    ActivityListFilter filter,
+  ) {
+    if (!filter.isActive) return items;
+    final today = _dayOf(DateTime.now());
+    final from = switch (filter.date) {
+      DateFilter.today => today,
+      DateFilter.last7 => today.subtract(const Duration(days: 6)),
+      DateFilter.last30 => today.subtract(const Duration(days: 29)),
+      _ => null,
+    };
+    final picked = filter.date == DateFilter.picked
+        ? _dayOf(filter.pickedDate ?? today)
+        : null;
+    final wantStatus = switch (filter.status) {
+      StatusFilter.all => null,
+      StatusFilter.complete => WorkStatus.complete,
+      StatusFilter.notComplete => WorkStatus.notComplete,
+    };
+    final result = <DrillingActivityModel>[];
+    for (final item in items) {
+      if (wantStatus != null && item.workStatus != wantStatus) continue;
+      if (filter.date != DateFilter.all) {
+        final date = item.activityDate;
+        if (date == null) continue;
+        final day = _dayOf(date);
+        if (picked != null && day != picked) continue;
+        if (from != null && (day.isBefore(from) || day.isAfter(today))) {
+          continue;
+        }
+      }
+      result.add(item);
+    }
+    return result;
+  }
+
   Future<void> delete(DrillingActivityModel item) async {
     _flushPendingPhotoDelete();
     final result = await _repo.deleteDraft(item.id);
@@ -69,6 +119,7 @@ class ActivityListCubit extends Cubit<ActivityListState> {
             ? ActivityListStatus.empty
             : ActivityListStatus.loaded,
         items: remaining,
+        visible: _applyFilter(remaining, state.filter),
         lastDeleted: () => item,
         failure: () => null,
       ),

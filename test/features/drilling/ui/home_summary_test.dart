@@ -249,7 +249,11 @@ void main() {
       expect(tester.getSize(fabFinder), const Size(60, 60));
 
       final fab = tester.widget<FloatingActionButton>(fabFinder);
-      expect(fab.shape, isA<CircleBorder>());
+      expect(fab.shape, isA<RoundedRectangleBorder>());
+      expect(
+        (fab.shape as RoundedRectangleBorder).borderRadius,
+        BorderRadius.circular(20),
+      );
       expect(fab.backgroundColor, tokens.primary);
       expect(fab.foregroundColor, tokens.onPrimary);
       expect(
@@ -298,16 +302,15 @@ void main() {
         find.descendant(of: draftCard, matching: find.text('DRAF')),
         findsNothing,
       );
-      expect(find.textContaining('DRAF ·'), findsOneWidget);
+      expect(find.text('Draf'), findsOneWidget);
 
       expect(find.text('Accel'), findsNothing);
       expect(find.text('Gyro'), findsNothing);
       expect(find.text('Foto'), findsNothing);
       expect(find.text('Photo'), findsNothing);
 
-      final deleteSize = tester.getSize(find.byType(DeleteDraftButtonWidget));
-      expect(deleteSize.width, greaterThanOrEqualTo(56));
-      expect(deleteSize.height, greaterThanOrEqualTo(56));
+      // Round 4 (A4): no delete button on the card face; delete moved to detail.
+      expect(find.byType(DeleteDraftButtonWidget), findsNothing);
 
       await tester.tap(
         find.descendant(
@@ -322,7 +325,7 @@ void main() {
         find.descendant(of: sentCard, matching: find.text('TERKIRIM')),
         findsNothing,
       );
-      expect(find.textContaining('TERKIRIM ·'), findsOneWidget);
+      expect(find.text('Terkirim'), findsOneWidget);
       expect(find.byType(DeleteDraftButtonWidget), findsNothing);
     });
 

@@ -22,6 +22,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.cardFill,
     required this.cardBorder,
     required this.fieldFill,
+    required this.fieldFillRaised,
     required this.hairline,
     required this.border,
     required this.primary,
@@ -43,6 +44,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final Color cardFill;
   final Color cardBorder;
   final Color fieldFill;
+  final Color fieldFillRaised;
   final Color hairline;
   final Color border;
   final Color primary;
@@ -64,6 +66,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     cardFill: AppColors.lightCardFill,
     cardBorder: AppColors.lightCardBorder,
     fieldFill: AppColors.lightFieldFill,
+    fieldFillRaised: AppColors.lightFieldFillRaised,
     hairline: AppColors.lightHairline,
     border: AppColors.lightBorder,
     primary: AppColors.lightPrimary,
@@ -86,6 +89,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     cardFill: AppColors.darkCardFill,
     cardBorder: AppColors.darkCardBorder,
     fieldFill: AppColors.darkFieldFill,
+    fieldFillRaised: AppColors.darkFieldFillRaised,
     hairline: AppColors.darkHairline,
     border: AppColors.darkBorder,
     primary: AppColors.darkPrimary,
@@ -109,6 +113,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     Color? cardFill,
     Color? cardBorder,
     Color? fieldFill,
+    Color? fieldFillRaised,
     Color? hairline,
     Color? border,
     Color? primary,
@@ -129,6 +134,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     cardFill: cardFill ?? this.cardFill,
     cardBorder: cardBorder ?? this.cardBorder,
     fieldFill: fieldFill ?? this.fieldFill,
+    fieldFillRaised: fieldFillRaised ?? this.fieldFillRaised,
     hairline: hairline ?? this.hairline,
     border: border ?? this.border,
     primary: primary ?? this.primary,
@@ -154,6 +160,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       cardFill: Color.lerp(cardFill, other.cardFill, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
       fieldFill: Color.lerp(fieldFill, other.fieldFill, t)!,
+      fieldFillRaised: Color.lerp(fieldFillRaised, other.fieldFillRaised, t)!,
       hairline: Color.lerp(hairline, other.hairline, t)!,
       border: Color.lerp(border, other.border, t)!,
       primary: Color.lerp(primary, other.primary, t)!,

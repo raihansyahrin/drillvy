@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'core/config/app_env.dart';
@@ -13,6 +14,8 @@ import 'app/bootstrap.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Card dates use DateFormat with 'id'; intl needs its locale data first.
+  await initializeDateFormatting('id');
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final errorLog = ErrorLogService(
     logsDir: () async =>

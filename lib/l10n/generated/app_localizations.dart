@@ -722,11 +722,29 @@ abstract class AppLocalizations {
   /// **'This photo will be removed from the draft.'**
   String get deletePhotoConfirmBody;
 
+  /// No description provided for @editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
+
   /// No description provided for @deleteAction.
   ///
   /// In en, this message translates to:
   /// **'Delete'**
   String get deleteAction;
+
+  /// No description provided for @suggestionCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from your last entry'**
+  String get suggestionCaption;
+
+  /// No description provided for @useSuggestionSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Use suggested Hole ID {holeId}'**
+  String useSuggestionSemantics(String holeId);
 
   /// No description provided for @useSuggestion.
   ///
@@ -770,23 +788,137 @@ abstract class AppLocalizations {
   /// **'Read-only · Submitted'**
   String get readOnlyChip;
 
+  /// No description provided for @draftEditedChipWithTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft · edited {dateTime}'**
+  String draftEditedChipWithTime(String dateTime);
+
+  /// No description provided for @draftChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get draftChip;
+
   /// No description provided for @scrollToBottom.
   ///
   /// In en, this message translates to:
   /// **'Scroll to bottom'**
   String get scrollToBottom;
 
+  /// No description provided for @goToMissingField.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the missing field'**
+  String get goToMissingField;
+
   /// No description provided for @listCaptionDraft.
   ///
   /// In en, this message translates to:
-  /// **'DRAFTS · {count}'**
-  String listCaptionDraft(int count);
+  /// **'Drafts'**
+  String get listCaptionDraft;
 
   /// No description provided for @listCaptionSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'SUBMITTED · {count}, read-only'**
-  String listCaptionSubmitted(int count);
+  /// **'Submitted'**
+  String get listCaptionSubmitted;
+
+  /// No description provided for @submittedInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted records are saved on this device and are read-only. There is no server sync yet.'**
+  String get submittedInfoBody;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterTitle;
+
+  /// No description provided for @filterStatusSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get filterStatusSection;
+
+  /// No description provided for @filterDateSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get filterDateSection;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get filterToday;
+
+  /// No description provided for @filterLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get filterLast7;
+
+  /// No description provided for @filterLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get filterLast30;
+
+  /// No description provided for @filterPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get filterPickDate;
+
+  /// No description provided for @filterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get filterReset;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get filterApply;
+
+  /// No description provided for @filterNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get filterNoResults;
+
+  /// No description provided for @filterResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filter'**
+  String get filterResetAction;
+
+  /// No description provided for @filterButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterButtonLabel;
+
+  /// No description provided for @sensorAverageCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of 1 s'**
+  String get sensorAverageCaption;
+
+  /// No description provided for @sensorTiltLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt {degrees}°'**
+  String sensorTiltLabel(String degrees);
 }
 
 class _AppLocalizationsDelegate

@@ -354,7 +354,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get deletePhotoConfirmBody => 'Foto ini akan dihapus dari draf.';
 
   @override
+  String get editAction => 'Ubah';
+
+  @override
   String get deleteAction => 'Hapus';
+
+  @override
+  String get suggestionCaption => 'Saran dari data terakhir';
+
+  @override
+  String useSuggestionSemantics(String holeId) {
+    return 'Gunakan saran Hole ID $holeId';
+  }
 
   @override
   String useSuggestion(String holeId) {
@@ -384,15 +395,73 @@ class AppLocalizationsId extends AppLocalizations {
   String get readOnlyChip => 'Baca-saja · Terkirim';
 
   @override
-  String get scrollToBottom => 'Gulir ke bawah';
-
-  @override
-  String listCaptionDraft(int count) {
-    return 'DRAF · $count catatan';
+  String draftEditedChipWithTime(String dateTime) {
+    return 'Draf · diubah $dateTime';
   }
 
   @override
-  String listCaptionSubmitted(int count) {
-    return 'TERKIRIM · $count catatan, baca-saja';
+  String get draftChip => 'Draf';
+
+  @override
+  String get scrollToBottom => 'Gulir ke bawah';
+
+  @override
+  String get goToMissingField => 'Ke data yang belum lengkap';
+
+  @override
+  String get listCaptionDraft => 'Draf';
+
+  @override
+  String get listCaptionSubmitted => 'Terkirim';
+
+  @override
+  String get submittedInfoBody =>
+      'Catatan terkirim disimpan di perangkat ini dan hanya bisa dibaca. Belum ada sinkronisasi ke server.';
+
+  @override
+  String get filterTitle => 'Filter';
+
+  @override
+  String get filterStatusSection => 'Status';
+
+  @override
+  String get filterDateSection => 'Tanggal';
+
+  @override
+  String get filterAll => 'Semua';
+
+  @override
+  String get filterToday => 'Hari ini';
+
+  @override
+  String get filterLast7 => '7 hari';
+
+  @override
+  String get filterLast30 => '30 hari';
+
+  @override
+  String get filterPickDate => 'Pilih tanggal';
+
+  @override
+  String get filterReset => 'Reset';
+
+  @override
+  String get filterApply => 'Terapkan';
+
+  @override
+  String get filterNoResults => 'Tidak ada hasil';
+
+  @override
+  String get filterResetAction => 'Reset filter';
+
+  @override
+  String get filterButtonLabel => 'Filter';
+
+  @override
+  String get sensorAverageCaption => 'Rata-rata 1 detik';
+
+  @override
+  String sensorTiltLabel(String degrees) {
+    return 'Kemiringan $degrees°';
   }
 }

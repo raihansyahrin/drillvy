@@ -108,51 +108,26 @@ class _WorkStatusDropdownWidgetState extends State<WorkStatusDropdownWidget> {
             value: displayLabel,
             button: !widget.readOnly,
             expanded: _sheetOpen,
-            child: Material(
-              color: tokens.fieldFill,
-              borderRadius: BorderRadius.circular(18),
-              child: InkWell(
-                onTap: widget.readOnly ? null : _openSheet,
-                borderRadius: BorderRadius.circular(18),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    border: widget.errorText != null
-                        ? Border.all(color: tokens.danger, width: 1.5)
-                        : null,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 58),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTokens.space20,
-                        vertical: AppTokens.space12,
-                      ),
-                      child: Row(
-                        children: [
-                          _StatusDot(fill: dotFill, ring: dotRing),
-                          const SizedBox(width: AppTokens.space12),
-                          Expanded(
-                            child: Text(
-                              displayLabel,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w500,
-                                color: textColor,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppTokens.space8),
-                          AppIcon(
-                            AppIcons.navArrowDown,
-                            size: AppTokens.icon20,
-                            color: tokens.textSecondary,
-                          ),
-                        ],
+            child: AppFieldTile(
+              onTap: widget.readOnly ? null : _openSheet,
+              trailingIcon: AppIcons.navArrowDown,
+              borderColor: widget.errorText != null ? tokens.danger : null,
+              borderWidth: widget.errorText != null ? 1.5 : 1,
+              child: Row(
+                children: [
+                  _StatusDot(fill: dotFill, ring: dotRing),
+                  const SizedBox(width: AppTokens.space12),
+                  Expanded(
+                    child: Text(
+                      displayLabel,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w500,
+                        color: textColor,
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -205,45 +180,11 @@ class _StatusOptionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Material(
-      color: selected ? tokens.fieldFill : Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space12,
-            ),
-            child: Row(
-              children: [
-                _StatusDot(fill: dotColor),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                      color: tokens.textPrimary,
-                    ),
-                  ),
-                ),
-                if (selected)
-                  AppIcon(
-                    AppIcons.check,
-                    size: AppTokens.icon20,
-                    color: tokens.primary,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return AppSheetRow(
+      label: label,
+      leading: _StatusDot(fill: dotColor),
+      selected: selected,
+      onTap: onTap,
     );
   }
 }

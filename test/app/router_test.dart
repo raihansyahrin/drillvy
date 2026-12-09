@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:drillvy/app/bootstrap.dart';
 import 'package:drillvy/core/config/app_env.dart';
 import 'package:drillvy/core/database/app_database.dart';
+import 'package:drillvy/core/widgets/app_skeleton.dart';
 import 'package:drillvy/core/services/error_log_service.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
@@ -212,7 +213,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
 
     expect(find.byType(ErrorLogPage), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppSkeletonScope), findsOneWidget);
     expect(logs.readAllCalls, 1);
 
     await tester.pump(const Duration(milliseconds: 100));
@@ -222,6 +224,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppSkeletonScope), findsNothing);
     expect(find.byType(SelectableText), findsOneWidget);
     expect(
       tester.widget<SelectableText>(find.byType(SelectableText)).data,

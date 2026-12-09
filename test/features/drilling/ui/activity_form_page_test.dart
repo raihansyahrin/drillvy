@@ -114,7 +114,7 @@ void main() {
     final router = GoRouter(
       initialLocation: pushed
           ? '/'
-          : (id == null ? '/activity/new' : '/activity/$id'),
+          : (id == null ? '/activity/new' : '/activity/$id/edit'),
       routes: [
         GoRoute(
           path: '/',
@@ -130,6 +130,13 @@ void main() {
           path: '/activity/:id',
           builder: (context, state) =>
               ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (context, state) =>
+                  ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
+            ),
+          ],
         ),
       ],
     );
@@ -278,7 +285,7 @@ void main() {
       }
     });
 
-    testWidgets('Save as Draft exists in the app bar as a button', (
+    testWidgets('Save as Draft is a button right above Submit, not in the app bar', (
       tester,
     ) async {
       await pumpForm(tester);
@@ -287,12 +294,16 @@ void main() {
         of: find.byType(AppBar),
         matching: buttonWithText(en.saveAsDraft),
       );
-      expect(inAppBar, findsOneWidget);
-      expect(
-        tester.getCenter(inAppBar).dx,
-        greaterThan(tester.view.physicalSize.width / 2),
+      expect(inAppBar, findsNothing);
+      final draft = find.descendant(
+        of: find.byType(FormActionsWidget),
+        matching: buttonWithText(en.saveAsDraft),
       );
-      expect(tester.getCenter(inAppBar).dy, lessThan(kToolbarHeight));
+      expect(draft, findsOneWidget);
+      expect(
+        tester.getCenter(draft).dy,
+        lessThan(tester.getCenter(buttonWithText(en.submit)).dy),
+      );
     });
 
     testWidgets('date picker does not allow dates after today', (tester) async {
@@ -395,40 +406,48 @@ void main() {
 
   group('validation', () {
     testWidgets(
-      'submit shows required under each missing field and focuses the first',
+      'submit is truly disabled and shows no required errors while data is missing',
       (tester) async {
         await pumpForm(tester);
 
-        await tester.tap(buttonWithText(en.submit));
-        await tester.pumpAndSettle();
-
-        expect(find.text(en.required), findsNWidgets(5));
-        for (final section in [
-          HoleIdFieldWidget,
-          PhotoPickerWidget,
-          WorkStatusDropdownWidget,
-        ]) {
-          expect(
-            find.descendant(
-              of: find.byType(section),
-              matching: find.text(en.required),
-            ),
-            findsOneWidget,
-            reason: '$section shows its own required error',
-          );
-        }
-        final holeInput = tester.widget<EditableText>(
+        final submit = tester.widget<FilledButton>(
           find.descendant(
-            of: find.byType(HoleIdFieldWidget),
-            matching: find.byType(EditableText),
+            of: find.byType(FormActionsWidget),
+            matching: find.byType(FilledButton),
           ),
         );
-        expect(holeInput.focusNode.hasFocus, isTrue);
+        expect(submit.onPressed, isNull);
+        expect(find.text(en.required), findsNothing);
+        expect(find.textContaining('to submit'), findsOneWidget);
         verifyNever(() => repo.submit(any()));
       },
     );
 
-    testWidgets('submit scrolls the first invalid field into view', (
+    testWidgets('tapping the missing-data caption focuses the first missing field', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      final caption = find.textContaining('to submit');
+      await tester.scrollUntilVisible(
+        caption,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(caption);
+      await tester.pumpAndSettle();
+
+      final holeInput = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byType(HoleIdFieldWidget),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(holeInput.focusNode.hasFocus, isTrue);
+      expect(find.text(en.required), findsNothing);
+    });
+
+    testWidgets('caption scrolls the first missing field into view', (
       tester,
     ) async {
       when(
@@ -436,23 +455,18 @@ void main() {
       ).thenAnswer((_) async => DataSuccess(makeActivity(withPhoto: false)));
       await pumpForm(tester, id: 7, size: const Size(400, 500));
 
+      final caption = find.textContaining('to submit');
       await tester.scrollUntilVisible(
-        buttonWithText(en.submit),
+        caption,
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(buttonWithText(en.submit));
+      await tester.tap(caption);
       await tester.pumpAndSettle();
 
       final top = tester.getTopLeft(find.byType(PhotoPickerWidget)).dy;
       expect(top, inInclusiveRange(0, 499));
-      expect(
-        find.descendant(
-          of: find.byType(PhotoPickerWidget),
-          matching: find.text(en.required),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text(en.required), findsNothing);
     });
   });
 
@@ -795,19 +809,14 @@ void main() {
         );
       }
 
-      final actionButtons = find.descendant(
-        of: find.byType(FormActionsWidget),
-        matching: find.bySubtype<ButtonStyleButton>(),
+      expect(
+        tester.getSize(buttonWithText(en.submit)).height,
+        greaterThanOrEqualTo(64),
       );
-      expect(actionButtons, findsAtLeastNWidgets(1));
-      for (final button in tester.widgetList<ButtonStyleButton>(
-        actionButtons,
-      )) {
-        expect(
-          tester.getSize(find.byWidget(button)).height,
-          greaterThanOrEqualTo(64),
-        );
-      }
+      expect(
+        tester.getSize(buttonWithText(en.saveAsDraft)).height,
+        greaterThanOrEqualTo(56),
+      );
     });
 
     testWidgets('interactive controls carry semantic labels', (tester) async {
@@ -870,7 +879,7 @@ void main() {
       await tester.pump();
       await tester.tap(
         find.descendant(
-          of: find.byType(AppBar),
+          of: find.byType(FormActionsWidget),
           matching: buttonWithText(en.saveAsDraft),
         ),
       );

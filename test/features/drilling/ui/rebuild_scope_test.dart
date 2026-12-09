@@ -12,7 +12,6 @@ import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/date_field_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
@@ -25,6 +24,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:drillvy/core/widgets/app_icon.dart';
 
 class _MockDrillingRepository extends Mock implements DrillingRepository {}
 
@@ -185,7 +185,6 @@ void main() {
         final card = ActivityCardWidget(
           activity: draft,
           onTap: () {},
-          onDelete: () {},
         );
         expect(card, isA<StatelessWidget>());
 
@@ -201,9 +200,10 @@ void main() {
         await tester.pumpAndSettle();
 
         final holeTextBefore = tester.widget<Text>(find.text('DH-1'));
-        final deleteBtnBefore = tester.widget<DeleteDraftButtonWidget>(
-          find.byType(DeleteDraftButtonWidget),
+        final chevronFinder = find.byWidgetPredicate(
+          (w) => w is AppIcon && w.icon == AppIcons.navArrowRight,
         );
+        final chevronBefore = tester.widget<AppIcon>(chevronFinder);
 
         final gesture = await tester.startGesture(
           tester.getCenter(find.byType(ActivityCardWidget)),
@@ -211,11 +211,9 @@ void main() {
         await tester.pump();
 
         final holeTextAfter = tester.widget<Text>(find.text('DH-1'));
-        final deleteBtnAfter = tester.widget<DeleteDraftButtonWidget>(
-          find.byType(DeleteDraftButtonWidget),
-        );
+        final chevronAfter = tester.widget<AppIcon>(chevronFinder);
         expect(identical(holeTextBefore, holeTextAfter), isTrue);
-        expect(identical(deleteBtnBefore, deleteBtnAfter), isTrue);
+        expect(identical(chevronBefore, chevronAfter), isTrue);
 
         await gesture.up();
         await tester.pumpAndSettle();

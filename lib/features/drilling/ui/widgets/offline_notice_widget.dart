@@ -5,7 +5,10 @@ import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
 class OfflineNoticeWidget extends StatelessWidget {
-  const OfflineNoticeWidget({super.key});
+  const OfflineNoticeWidget({this.submitted = false, super.key});
+
+  /// Online (submitted) tab uses the read-only copy; Offline uses drafts copy.
+  final bool submitted;
 
   Future<void> _showInfoSheet(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -19,7 +22,7 @@ class OfflineNoticeWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              l10n.offlineInfoBody,
+              submitted ? l10n.submittedInfoBody : l10n.offlineInfoBody,
               style: TextStyle(
                 fontSize: 15,
                 height: 1.45,

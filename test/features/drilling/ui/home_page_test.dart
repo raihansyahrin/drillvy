@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
+import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
+import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
+import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_list_widget.dart';
@@ -19,10 +22,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class _MockDrillingRepository extends Mock implements DrillingRepository {}
 
 class _MockImageService extends Mock implements ImageService {}
+
+class _MockSensorService extends Mock implements SensorService {}
 
 DrillingActivityModel _activity({
   required int id,
@@ -49,6 +55,7 @@ DrillingActivityModel _activity({
 void main() {
   late _MockDrillingRepository repo;
   late _MockImageService images;
+  late _MockSensorService sensors;
   late StreamController<List<DrillingActivityModel>> drafts;
   late StreamController<List<DrillingActivityModel>> submitted;
 
@@ -62,11 +69,16 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(draftA);
+    registerFallbackValue(SensorType.accelerometer);
+    registerFallbackValue(
+      SensorReadingModel(x: 0, y: 0, z: 0, stdDev: 0, capturedAt: DateTime(2026)),
+    );
   });
 
   setUp(() {
     repo = _MockDrillingRepository();
     images = _MockImageService();
+    sensors = _MockSensorService();
     drafts = StreamController<List<DrillingActivityModel>>.broadcast();
     submitted = StreamController<List<DrillingActivityModel>>.broadcast();
     when(
@@ -81,6 +93,18 @@ void main() {
     when(
       () => repo.restoreDraft(any()),
     ).thenAnswer((_) async => const DataSuccess<int>(1));
+    when(() => repo.getById(1)).thenAnswer((_) async => DataSuccess(draftA));
+    when(
+      () => repo.findDuplicate(
+        holeId: any(named: 'holeId'),
+        activityDate: any(named: 'activityDate'),
+        excludeId: any(named: 'excludeId'),
+      ),
+    ).thenAnswer((_) async => null);
+    when(
+      () => images.cameraStatus(),
+    ).thenAnswer((_) async => PermissionStatus.granted);
+    when(() => sensors.isUnsteady(any(), any())).thenReturn(false);
     when(() => images.delete(any())).thenAnswer((_) async {});
   });
 
@@ -89,7 +113,7 @@ void main() {
     await submitted.close();
   });
 
-  GoRouter buildRouter() => GoRouter(
+  GoRouter buildRouter({bool realDetail = false}) => GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => const HomePage()),
       GoRoute(
@@ -98,9 +122,13 @@ void main() {
       ),
       GoRoute(
         path: '/activity/:id',
-        builder: (_, state) => Scaffold(
-          body: Text('route /activity/${state.pathParameters['id']}'),
-        ),
+        builder: (_, state) => realDetail
+            ? ActivityFormPage(
+                id: int.parse(state.pathParameters['id']!),
+              )
+            : Scaffold(
+                body: Text('route /activity/${state.pathParameters['id']}'),
+              ),
       ),
       GoRoute(
         path: '/settings',
@@ -114,15 +142,17 @@ void main() {
     Locale locale = const Locale('en'),
     ThemeData? theme,
     double textScale = 1.0,
+    bool realDetail = false,
   }) async {
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider<DrillingRepository>.value(value: repo),
+          RepositoryProvider<SensorService>.value(value: sensors),
           RepositoryProvider<ImageService>.value(value: images),
         ],
         child: MaterialApp.router(
-          routerConfig: buildRouter(),
+          routerConfig: buildRouter(realDetail: realDetail),
           locale: locale,
           theme: theme ?? AppTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -140,7 +170,7 @@ void main() {
   }
 
   AppLocalizations l10n(WidgetTester tester) =>
-      AppLocalizations.of(tester.element(find.byType(HomePage)));
+      AppLocalizations.of(tester.element(find.byType(Navigator).first));
 
   Future<void> openOnlineTab(WidgetTester tester) async {
     await tester.tap(
@@ -223,27 +253,26 @@ void main() {
     expect(currentRoute(tester), 'route /activity/3');
   });
 
-  testWidgets('draft cards have a delete button at least 56 dp tall', (
+  testWidgets('draft cards have no delete button on the card face', (
     tester,
   ) async {
     await pumpHome(tester);
     drafts.add([draftA, draftB]);
     await tester.pumpAndSettle();
 
-    expect(find.byType(DeleteDraftButtonWidget), findsNWidgets(2));
-    final size = tester.getSize(find.byType(DeleteDraftButtonWidget).first);
-    expect(size.height, greaterThanOrEqualTo(56));
-    expect(size.width, greaterThanOrEqualTo(56));
+    expect(find.byType(DeleteDraftButtonWidget), findsNothing);
   });
 
   testWidgets('tapping delete shows an undo snackbar and undo restores', (
     tester,
   ) async {
-    await pumpHome(tester);
+    await pumpHome(tester, realDetail: true);
     drafts.add([draftA, draftB]);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DeleteDraftButtonWidget).first);
+    await tester.tap(find.text('DH-1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n(tester).deleteAction));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -392,20 +421,26 @@ void main() {
       );
     });
 
-    testWidgets('sits above the first card on the Offline tab only', (
-      tester,
-    ) async {
+    testWidgets('sits left of the caption on both tabs', (tester) async {
       await pumpHome(tester);
       drafts.add([draftA]);
       submitted.add([sent]);
       await tester.pumpAndSettle();
 
-      final noticeTop = tester.getTopLeft(find.byType(OfflineNoticeWidget)).dy;
-      final cardTop = tester.getTopLeft(find.byType(ActivityCardWidget)).dy;
-      expect(noticeTop, lessThan(cardTop));
+      final captionLeft = tester
+          .getTopLeft(find.text(l10n(tester).listCaptionDraft))
+          .dx;
+      expect(
+        tester.getTopLeft(find.byType(OfflineNoticeWidget)).dx,
+        lessThan(captionLeft),
+      );
 
       await openOnlineTab(tester);
-      expect(find.byType(OfflineNoticeWidget), findsNothing);
+      expect(find.byType(OfflineNoticeWidget), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(OfflineNoticeWidget)).dx,
+        lessThan(tester.getTopLeft(find.text(l10n(tester).listCaptionSubmitted)).dx),
+      );
     });
   });
 
@@ -462,7 +497,7 @@ void main() {
 
     expect(find.bySemanticsLabel(text.newActivity), findsWidgets);
     expect(find.bySemanticsLabel(text.settings), findsWidgets);
-    expect(find.bySemanticsLabel(text.deleteDraft), findsWidgets);
+    expect(find.bySemanticsLabel(text.deleteDraft), findsNothing);
     expect(find.bySemanticsLabel(RegExp(text.tabOffline)), findsWidgets);
     expect(find.bySemanticsLabel(RegExp(text.tabOnline)), findsWidgets);
     handle.dispose();
@@ -490,11 +525,13 @@ void main() {
             null,
           ),
     );
-    await pumpHome(tester);
+    await pumpHome(tester, realDetail: true);
     drafts.add([draftA, draftB]);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DeleteDraftButtonWidget).first);
+    await tester.tap(find.text('DH-1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n(tester).deleteAction));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(

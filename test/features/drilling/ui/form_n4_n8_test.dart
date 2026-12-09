@@ -11,6 +11,7 @@ import 'package:drillvy/features/drilling/data/repositories/drilling_repository.
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/date_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/discard_dialog_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/form_actions_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
@@ -292,7 +293,7 @@ void main() {
 
   group('N7 AppBar layout, gap, caption, snackbars, and semantics', () {
     testWidgets(
-      'AppBar title is left-aligned with >= 16 dp gap to Simpan draf at 360 dp 200% text',
+      'AppBar title is left-aligned and Simpan draf sits below it at 360 dp 200% text',
       (tester) async {
         final handle = tester.ensureSemantics();
         await pumpForm(
@@ -314,7 +315,7 @@ void main() {
           matching: find.text('Aktivitas baru'),
         );
         final saveDraft = find.descendant(
-          of: appBar,
+          of: find.byType(FormActionsWidget),
           matching: find.text('Simpan draf'),
         );
 
@@ -326,8 +327,8 @@ void main() {
           greaterThan(tester.getTopRight(closeBtn).dx),
         );
         expect(
-          tester.getTopLeft(saveDraft).dx - tester.getTopRight(title).dx,
-          greaterThanOrEqualTo(16),
+          tester.getTopLeft(saveDraft).dy,
+          greaterThan(tester.getBottomLeft(title).dy),
         );
 
         final titleWidget = tester.widget<Text>(title);
@@ -364,7 +365,7 @@ void main() {
 
         await tester.tap(
           find.descendant(
-            of: find.byType(AppBar),
+            of: find.byType(FormActionsWidget),
             matching: find.text('Simpan draf'),
           ),
         );

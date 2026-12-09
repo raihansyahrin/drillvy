@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/app_nav_bar.dart';
 import '../../../../core/layout/window_size_helper.dart';
 import '../../../../core/services/image_service.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/header_fade_background.dart';
@@ -21,7 +20,6 @@ import '../cubit/activity_list_cubit.dart';
 import '../cubit/activity_list_state.dart';
 import '../cubit/activity_workspace_cubit.dart';
 import '../widgets/activity_list_widget.dart';
-import '../widgets/offline_notice_widget.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.initialTab});
@@ -162,13 +160,6 @@ class _HomePageState extends State<HomePage>
                           ),
                         ),
                       ),
-                      const SizedBox(width: AppTokens.space8),
-                      ListenableBuilder(
-                        listenable: tabController,
-                        builder: (context, _) => tabController.index == 0
-                            ? const OfflineNoticeWidget()
-                            : const SizedBox.square(dimension: 56),
-                      ),
                     ],
                   ),
                 ),
@@ -279,35 +270,25 @@ class _HomePageState extends State<HomePage>
         floatingActionButton: Semantics(
           label: l10n.newActivity,
           button: true,
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.fabShadow,
-                  blurRadius: 24,
-                  offset: Offset(0, 10),
-                ),
-              ],
-            ),
-            child: SizedBox.square(
-              dimension: 60,
-              child: FloatingActionButton(
-                shape: const CircleBorder(),
-                elevation: 0,
-                highlightElevation: 0,
-                backgroundColor: tokens.primary,
-                foregroundColor: tokens.onPrimary,
-                onPressed: () {
-                  if (context.windowSize == WindowSize.expanded) {
-                    context.go('/activity/new');
-                  } else {
-                    unawaited(context.push('/activity/new'));
-                  }
-                },
-                tooltip: l10n.newActivity,
-                child: const AppIcon(AppIcons.plus, size: AppTokens.icon28),
+          child: SizedBox.square(
+            dimension: 60,
+            child: FloatingActionButton(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
               ),
+              elevation: 0,
+              highlightElevation: 0,
+              backgroundColor: tokens.primary,
+              foregroundColor: tokens.onPrimary,
+              onPressed: () {
+                if (context.windowSize == WindowSize.expanded) {
+                  context.go('/activity/new');
+                } else {
+                  unawaited(context.push('/activity/new'));
+                }
+              },
+              tooltip: l10n.newActivity,
+              child: const AppIcon(AppIcons.plus, size: AppTokens.icon28),
             ),
           ),
         ),

@@ -12,19 +12,28 @@ import 'work_status_pill_widget.dart';
 class ReadOnlyDetailBody extends StatelessWidget {
   const ReadOnlyDetailBody({
     required this.draft,
-    required this.submittedAt,
+    required this.isSubmitted,
+    required this.timestamp,
     super.key,
   });
 
   final ActivityDraftModel draft;
-  final DateTime? submittedAt;
+  final bool isSubmitted;
+  // Submit time for a submitted record, last save time for a draft.
+  final DateTime? timestamp;
 
   static final Map<String, DateFormat> _chipDateFormats = {};
   static final Map<String, DateFormat> _chipTimeFormats = {};
   static final Map<String, DateFormat> _fieldDateFormats = {};
 
-  static String _formatChipText(AppLocalizations l10n, DateTime? ts) {
-    if (ts == null) return l10n.readOnlyChip;
+  static String _formatChipText(
+    AppLocalizations l10n,
+    bool isSubmitted,
+    DateTime? ts,
+  ) {
+    if (ts == null) {
+      return isSubmitted ? l10n.readOnlyChip : l10n.draftChip;
+    }
     final d = _chipDateFormats.putIfAbsent(
       l10n.localeName,
       () => DateFormat.MMMd(l10n.localeName),
@@ -33,7 +42,10 @@ class ReadOnlyDetailBody extends StatelessWidget {
       l10n.localeName,
       () => DateFormat.Hm(l10n.localeName),
     );
-    return l10n.readOnlyChipWithTime('${d.format(ts)} ${t.format(ts)}');
+    final when = '${d.format(ts)} ${t.format(ts)}';
+    return isSubmitted
+        ? l10n.readOnlyChipWithTime(when)
+        : l10n.draftEditedChipWithTime(when);
   }
 
   static String _formatFieldDate(DateTime date, String localeName) {
@@ -72,15 +84,17 @@ class ReadOnlyDetailBody extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AppIcon(
-                      AppIcons.lock,
-                      size: AppTokens.icon16,
-                      color: tokens.textSecondary,
-                    ),
-                    const SizedBox(width: AppTokens.space8),
+                    if (isSubmitted) ...[
+                      AppIcon(
+                        AppIcons.lock,
+                        size: AppTokens.icon16,
+                        color: tokens.textSecondary,
+                      ),
+                      const SizedBox(width: AppTokens.space8),
+                    ],
                     Flexible(
                       child: Text(
-                        _formatChipText(l10n, submittedAt),
+                        _formatChipText(l10n, isSubmitted, timestamp),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,

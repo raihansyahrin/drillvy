@@ -69,6 +69,14 @@ GoRouter createAppRouter({
                 ? recoveredPhotoPath
                 : null,
           ),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (context, state) => ActivityFormPage(
+                id: int.tryParse(state.pathParameters['id'] ?? ''),
+              ),
+            ),
+          ],
         ),
       ],
     ),

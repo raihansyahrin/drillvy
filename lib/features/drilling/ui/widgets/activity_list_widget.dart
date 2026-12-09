@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,7 +14,9 @@ import '../../data/models/drilling_activity_model.dart';
 import '../cubit/activity_list_cubit.dart';
 import '../cubit/activity_list_state.dart';
 import 'activity_card_widget.dart';
+import 'activity_filter_sheet.dart';
 import 'empty_state_widget.dart';
+import 'offline_notice_widget.dart';
 
 class ActivityListWidget extends StatefulWidget {
   const ActivityListWidget({required this.status, super.key});
@@ -33,57 +34,6 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
-  }
-
-  Future<void> _onDelete(
-    BuildContext context,
-    DrillingActivityModel item,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAppDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AppDialog(
-        title: l10n.deleteDraftConfirmTitle(item.holeId),
-        message: l10n.deleteDraftConfirmBody,
-        actions: [
-          AppButton(
-            label: l10n.deleteAction,
-            variant: AppButtonVariant.destructive,
-            fullWidth: true,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-          ),
-          AppButton(
-            label: l10n.cancelAction,
-            variant: AppButtonVariant.text,
-            fullWidth: true,
-            autofocus: true,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-
-    final cubit = context.read<ActivityListCubit>();
-    final messenger = ScaffoldMessenger.of(context);
-    final tokens = context.tokens;
-    final view = View.of(context);
-    final direction = Directionality.of(context);
-    await cubit.delete(item);
-    AppSnackbar.showWithMessenger(
-      messenger,
-      tokens: tokens,
-      message: l10n.deleted,
-      actionLabel: l10n.undo,
-      onAction: () => unawaited(cubit.undoDelete()),
-    );
-    unawaited(
-      SemanticsService.sendAnnouncement(
-        view,
-        '${l10n.deleted}. ${l10n.undo}',
-        direction,
-      ),
-    );
   }
 
   Future<void> _onLoadSamples(BuildContext context) async {
@@ -161,50 +111,46 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
                   ),
                 ),
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTokens.space20,
-                    AppTokens.space16,
-                    AppTokens.space20,
-                    0,
-                  ),
-                  child: Text(
-                    widget.status == RecordStatus.draft
-                        ? l10n.listCaptionDraft(state.items.length)
-                        : l10n.listCaptionSubmitted(state.items.length),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                      color: context.tokens.textSecondary,
+                child: _ListHeader(
+                  submitted: widget.status == RecordStatus.submitted,
+                  caption: widget.status == RecordStatus.draft
+                      ? l10n.listCaptionDraft
+                      : l10n.listCaptionSubmitted,
+                  filter: state.filter,
+                ),
+              ),
+              if (state.visible.isEmpty)
+                SliverToBoxAdapter(
+                  child: _NoResults(
+                    message: l10n.filterNoResults,
+                    actionLabel: l10n.filterResetAction,
+                    onAction: () => context.read<ActivityListCubit>().setFilter(
+                      ActivityListFilter.none,
                     ),
                   ),
-                ),
-              ),
-              SliverPadding(
-                padding: EdgeInsets.only(
-                  top: AppTokens.space12,
-                  bottom: AppNavBar.bottomClearance(context),
-                ),
-                sliver: state.items.length >= 200
-                    ? SliverPrototypeExtentList.builder(
-                        prototypeItem: ActivityCardWidget(
-                          activity: state.items.first,
-                          onTap: () {},
-                          onDelete: widget.status == RecordStatus.draft
-                              ? () {}
-                              : null,
+                )
+              else
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    top: AppTokens.space12,
+                    bottom: AppNavBar.bottomClearance(context),
+                  ),
+                  sliver: state.visible.length >= 200
+                      ? SliverPrototypeExtentList.builder(
+                          prototypeItem: ActivityCardWidget(
+                            activity: state.visible.first,
+                            onTap: () {},
+                          ),
+                          itemCount: state.visible.length,
+                          itemBuilder: (context, index) =>
+                              _buildCard(context, state.visible[index]),
+                        )
+                      : SliverList.builder(
+                          itemCount: state.visible.length,
+                          itemBuilder: (context, index) =>
+                              _buildCard(context, state.visible[index]),
                         ),
-                        itemCount: state.items.length,
-                        itemBuilder: (context, index) =>
-                            _buildCard(context, state.items[index]),
-                      )
-                    : SliverList.builder(
-                        itemCount: state.items.length,
-                        itemBuilder: (context, index) =>
-                            _buildCard(context, state.items[index]),
-                      ),
-              ),
+                ),
             ],
           ),
         ),
@@ -224,9 +170,135 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
           unawaited(context.push(route));
         }
       },
-      onDelete: widget.status == RecordStatus.draft
-          ? () => unawaited(_onDelete(context, item))
-          : null,
+    );
+  }
+}
+
+class _ListHeader extends StatelessWidget {
+  const _ListHeader({
+    required this.submitted,
+    required this.caption,
+    required this.filter,
+  });
+
+  final bool submitted;
+  final String caption;
+  final ActivityListFilter filter;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppTokens.space8,
+        AppTokens.space8,
+        AppTokens.space12,
+        0,
+      ),
+      child: Row(
+        children: [
+          OfflineNoticeWidget(submitted: submitted),
+          Expanded(
+            child: Text(
+              caption,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
+                color: tokens.textSecondary,
+              ),
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: l10n.filterButtonLabel,
+            child: InkResponse(
+              radius: 28,
+              onTap: () async {
+                final cubit = context.read<ActivityListCubit>();
+                final next = await showActivityFilterSheet(context, filter);
+                if (next != null) cubit.setFilter(next);
+              },
+              child: SizedBox.square(
+                dimension: 56,
+                child: Center(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: tokens.fieldFill,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: AppIcon(
+                          AppIcons.filterList,
+                          size: AppTokens.icon20,
+                          color: tokens.textPrimary,
+                        ),
+                      ),
+                      if (filter.isActive)
+                        Positioned(
+                          top: -2,
+                          right: -2,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: tokens.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: tokens.surface,
+                                width: 2,
+                              ),
+                            ),
+                            child: const SizedBox.square(dimension: 10),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoResults extends StatelessWidget {
+  const _NoResults({
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.all(AppTokens.space24),
+      child: Column(
+        children: [
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 16, color: tokens.textSecondary),
+          ),
+          const SizedBox(height: AppTokens.space16),
+          AppButton(
+            label: actionLabel,
+            variant: AppButtonVariant.outline,
+            onPressed: onAction,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/header_fade_background.dart';
 
 /// In-app splash shown after the native one: same glow as the home header,
 /// D symbol (fade + scale) then the word "Drillvy" revealed per letter.
@@ -111,7 +110,7 @@ class _AnimatedSplashPageState extends State<AnimatedSplashPage>
         onTap: _finish,
         child: ColoredBox(
           color: Colors.black,
-          child: HeaderFadeBackground(
+          child: _FullScreenGlow(
             child: Center(
               child: AnimatedBuilder(
                 animation: _controller,
@@ -170,6 +169,44 @@ class _AnimatedSplashPageState extends State<AnimatedSplashPage>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Full-screen brand glow over black: orange from the top-left corner that
+/// fades out near the far corner, and a softer glow at the bottom-right.
+class _FullScreenGlow extends StatelessWidget {
+  const _FullScreenGlow({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.topLeft,
+              // Radius is a multiple of the shortest side: 2.0 reaches
+              // about 85% of the screen diagonal on phone sizes.
+              radius: 2.0,
+              colors: [Color(0x73FC4C02), Color(0x00FC4C02)],
+            ),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.bottomRight,
+              radius: 1.1,
+              colors: [Color(0x2EFC4C02), Color(0x00FC4C02)],
+            ),
+          ),
+        ),
+        child,
+      ],
     );
   }
 }

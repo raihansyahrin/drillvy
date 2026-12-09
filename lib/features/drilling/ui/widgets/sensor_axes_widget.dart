@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class SensorAxesWidget extends StatelessWidget {
   const SensorAxesWidget({
@@ -35,51 +38,295 @@ class SensorAxesWidget extends StatelessWidget {
             spokenUnit,
           );
 
+    final isAccel = unit == 'm/s²';
+    final caption = l10n.sensorAverageCaption;
+    final tiltText = current == null
+        ? null
+        : l10n.sensorTiltLabel(
+            NumberFormat(
+              '0.0',
+              l10n.localeName,
+            ).format(tiltDegrees(current.x, current.y, current.z)),
+          );
+
     return Semantics(
-      label: semanticLabel,
+      label: tiltText == null ? semanticLabel : '$semanticLabel, $tiltText',
       excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _AxisCell(
-                  axis: 'X',
-                  value: current?.x,
-                  scale: scale,
-                  tokens: tokens,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _AxisCell(
-                  axis: 'Y',
-                  value: current?.y,
-                  scale: scale,
-                  tokens: tokens,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _AxisCell(
-                  axis: 'Z',
-                  value: current?.z,
-                  scale: scale,
-                  tokens: tokens,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            unit,
-            style: TextStyle(fontSize: 12, color: tokens.textSecondary),
-          ),
-        ],
-      ),
+      child: isAccel
+          ? _AccelLayout(
+              current: current,
+              scale: scale,
+              unit: unit,
+              tokens: tokens,
+              caption: caption,
+              tiltText: tiltText,
+            )
+          : _GyroLayout(
+              current: current,
+              scale: scale,
+              unit: unit,
+              tokens: tokens,
+              caption: caption,
+            ),
     );
   }
+}
+
+/// Accelerometer: bubble level for tilt, then X / Y / Z rows with a bar each.
+class _AccelLayout extends StatelessWidget {
+  const _AccelLayout({
+    required this.current,
+    required this.scale,
+    required this.unit,
+    required this.tokens,
+    required this.caption,
+    required this.tiltText,
+  });
+
+  final SensorReadingModel? current;
+  final double scale;
+  final String unit;
+  final AppTokens tokens;
+  final String caption;
+  final String? tiltText;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            RepaintBoundary(
+              child: SizedBox.square(
+                dimension: 96,
+                child: CustomPaint(
+                  painter: BubbleLevelPainter(
+                    x: current?.x,
+                    y: current?.y,
+                    ringColor: tokens.hairline,
+                    tickColor: tokens.textSecondary,
+                    bubbleColor: tokens.textSecondary,
+                    levelColor: tokens.primary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppTokens.space16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _AxisCell(
+                    axis: 'X',
+                    value: current?.x,
+                    scale: scale,
+                    tokens: tokens,
+                  ),
+                  const SizedBox(height: AppTokens.space12),
+                  _AxisCell(
+                    axis: 'Y',
+                    value: current?.y,
+                    scale: scale,
+                    tokens: tokens,
+                  ),
+                  const SizedBox(height: AppTokens.space12),
+                  _AxisCell(
+                    axis: 'Z',
+                    value: current?.z,
+                    scale: scale,
+                    tokens: tokens,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(unit, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+        const SizedBox(height: 4),
+        Text(
+          caption,
+          style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+        ),
+        if (tiltText != null)
+          Text(
+            tiltText!,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: tokens.textPrimary,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Gyroscope: three centered bars with one scale line under them.
+class _GyroLayout extends StatelessWidget {
+  const _GyroLayout({
+    required this.current,
+    required this.scale,
+    required this.unit,
+    required this.tokens,
+    required this.caption,
+  });
+
+  final SensorReadingModel? current;
+  final double scale;
+  final String unit;
+  final AppTokens tokens;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final tickStyle = TextStyle(fontSize: 12, color: tokens.textSecondary);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _AxisCell(
+                axis: 'X',
+                value: current?.x,
+                scale: scale,
+                tokens: tokens,
+                barHeight: 8,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _AxisCell(
+                axis: 'Y',
+                value: current?.y,
+                scale: scale,
+                tokens: tokens,
+                barHeight: 8,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _AxisCell(
+                axis: 'Z',
+                value: current?.z,
+                scale: scale,
+                tokens: tokens,
+                barHeight: 8,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: Text(
+            '-${scale.toInt()}  0  +${scale.toInt()} $unit',
+            style: tickStyle,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          caption,
+          style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+        ),
+      ],
+    );
+  }
+}
+
+/// Maps a 2-axis reading (m/s2) to a bubble offset from the ring center.
+/// Full scale is 3 m/s2. The offset is clamped to [radius].
+Offset bubbleOffset(double x, double y, double radius) {
+  const fullScale = 3.0;
+  final dx = x / fullScale * radius;
+  final dy = -y / fullScale * radius;
+  final length = math.sqrt(dx * dx + dy * dy);
+  if (length <= radius || length == 0) return Offset(dx, dy);
+  return Offset(dx / length * radius, dy / length * radius);
+}
+
+/// Tilt from vertical in degrees, from the three axes (m/s2).
+double tiltDegrees(double x, double y, double z) {
+  final g = math.sqrt(x * x + y * y + z * z);
+  if (g == 0) return 0;
+  return math.acos((z / g).clamp(-1.0, 1.0)) * 180 / math.pi;
+}
+
+class BubbleLevelPainter extends CustomPainter {
+  const BubbleLevelPainter({
+    required this.x,
+    required this.y,
+    required this.ringColor,
+    required this.tickColor,
+    required this.bubbleColor,
+    required this.levelColor,
+  });
+
+  final double? x;
+  final double? y;
+  final Color ringColor;
+  final Color tickColor;
+  final Color bubbleColor;
+  final Color levelColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.width / 2 - 2;
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = ringColor,
+    );
+    final cross = Paint()
+      ..strokeWidth = 1
+      ..color = tickColor.withValues(alpha: 0.35);
+    canvas.drawLine(
+      center.translate(-radius, 0),
+      center.translate(radius, 0),
+      cross,
+    );
+    canvas.drawLine(
+      center.translate(0, -radius),
+      center.translate(0, radius),
+      cross,
+    );
+    canvas.drawCircle(
+      center,
+      6,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = tickColor,
+    );
+
+    final reading = x == null || y == null ? null : (x: x!, y: y!);
+    if (reading == null) return;
+    final offset = bubbleOffset(reading.x, reading.y, radius - 10);
+    final nearCenter =
+        math.sqrt(reading.x * reading.x + reading.y * reading.y) < 0.3;
+    canvas.drawCircle(
+      center + offset,
+      9,
+      Paint()..color = nearCenter ? levelColor : bubbleColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant BubbleLevelPainter oldDelegate) =>
+      x != oldDelegate.x ||
+      y != oldDelegate.y ||
+      ringColor != oldDelegate.ringColor ||
+      tickColor != oldDelegate.tickColor ||
+      bubbleColor != oldDelegate.bubbleColor ||
+      levelColor != oldDelegate.levelColor;
 }
 
 class _AxisCell extends StatelessWidget {
@@ -88,16 +335,19 @@ class _AxisCell extends StatelessWidget {
     required this.value,
     required this.scale,
     required this.tokens,
+    this.barHeight = 6,
   });
 
   final String axis;
   final double? value;
   final double scale;
   final AppTokens tokens;
+  final double barHeight;
 
   @override
   Widget build(BuildContext context) {
-    final text = value == null ? '-' : value!.toStringAsFixed(3);
+    // En dash (U+2013) marks a value not captured yet.
+    final text = value == null ? '–' : value!.toStringAsFixed(3);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -129,6 +379,7 @@ class _AxisCell extends StatelessWidget {
         DivergingAxisBar(
           value: value,
           scale: scale,
+          height: barHeight,
           trackColor: tokens.hairline,
           positiveColor: tokens.primary,
           negativeColor: tokens.textSecondary,
@@ -144,6 +395,7 @@ class DivergingAxisBar extends StatelessWidget {
     super.key,
     required this.value,
     required this.scale,
+    this.height = 6,
     required this.trackColor,
     required this.positiveColor,
     required this.negativeColor,
@@ -152,6 +404,7 @@ class DivergingAxisBar extends StatelessWidget {
 
   final double? value;
   final double scale;
+  final double height;
   final Color trackColor;
   final Color positiveColor;
   final Color negativeColor;
@@ -161,7 +414,7 @@ class DivergingAxisBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 6,
+      height: height,
       child: CustomPaint(
         painter: _DivergingBarPainter(
           value: value,

@@ -18,9 +18,7 @@ class ListDetailWidget extends StatelessWidget {
       children: [
         SizedBox(width: 360, child: list),
         const VerticalDivider(width: 1, thickness: 1),
-        Expanded(
-          child: detail ?? emptyDetail ?? const SizedBox.shrink(),
-        ),
+        Expanded(child: detail ?? emptyDetail ?? const SizedBox.shrink()),
       ],
     );
   }

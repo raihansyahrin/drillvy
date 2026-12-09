@@ -355,7 +355,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This photo will be removed from the draft.';
 
   @override
+  String get editAction => 'Edit';
+
+  @override
   String get deleteAction => 'Delete';
+
+  @override
+  String get suggestionCaption => 'Suggested from your last entry';
+
+  @override
+  String useSuggestionSemantics(String holeId) {
+    return 'Use suggested Hole ID $holeId';
+  }
 
   @override
   String useSuggestion(String holeId) {
@@ -385,15 +396,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readOnlyChip => 'Read-only · Submitted';
 
   @override
-  String get scrollToBottom => 'Scroll to bottom';
-
-  @override
-  String listCaptionDraft(int count) {
-    return 'DRAFTS · $count';
+  String draftEditedChipWithTime(String dateTime) {
+    return 'Draft · edited $dateTime';
   }
 
   @override
-  String listCaptionSubmitted(int count) {
-    return 'SUBMITTED · $count, read-only';
+  String get draftChip => 'Draft';
+
+  @override
+  String get scrollToBottom => 'Scroll to bottom';
+
+  @override
+  String get goToMissingField => 'Go to the missing field';
+
+  @override
+  String get listCaptionDraft => 'Drafts';
+
+  @override
+  String get listCaptionSubmitted => 'Submitted';
+
+  @override
+  String get submittedInfoBody =>
+      'Submitted records are saved on this device and are read-only. There is no server sync yet.';
+
+  @override
+  String get filterTitle => 'Filter';
+
+  @override
+  String get filterStatusSection => 'Status';
+
+  @override
+  String get filterDateSection => 'Date';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterToday => 'Today';
+
+  @override
+  String get filterLast7 => '7 days';
+
+  @override
+  String get filterLast30 => '30 days';
+
+  @override
+  String get filterPickDate => 'Pick date';
+
+  @override
+  String get filterReset => 'Reset';
+
+  @override
+  String get filterApply => 'Apply';
+
+  @override
+  String get filterNoResults => 'No results';
+
+  @override
+  String get filterResetAction => 'Reset filter';
+
+  @override
+  String get filterButtonLabel => 'Filter';
+
+  @override
+  String get sensorAverageCaption => 'Average of 1 s';
+
+  @override
+  String sensorTiltLabel(String degrees) {
+    return 'Tilt $degrees°';
   }
 }

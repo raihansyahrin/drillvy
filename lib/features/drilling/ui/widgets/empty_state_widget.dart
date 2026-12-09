@@ -36,10 +36,7 @@ class EmptyStateWidget extends StatelessWidget {
             Text(message, textAlign: TextAlign.center),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppTokens.space16),
-              AppButton(
-                label: actionLabel!,
-                onPressed: onAction,
-              ),
+              AppButton(label: actionLabel!, onPressed: onAction),
             ],
           ],
         ),

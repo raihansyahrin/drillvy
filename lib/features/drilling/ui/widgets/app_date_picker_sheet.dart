@@ -286,7 +286,9 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
             for (var i = 0; i < 7; i++)
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppTokens.space4,
+                  ),
                   child: Center(
                     child: Text(
                       weekdays[(firstDayOffset + i) % 7],
@@ -333,7 +335,11 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
       return const SizedBox(height: 48);
     }
 
-    final date = DateTime(_displayedMonth.year, _displayedMonth.month, dayIndex);
+    final date = DateTime(
+      _displayedMonth.year,
+      _displayedMonth.month,
+      dayIndex,
+    );
     final isDisabled = date.isBefore(_firstDate) || date.isAfter(_lastDate);
     final isSelected = DateUtils.isSameDay(date, _selectedDate);
     final isToday = DateUtils.isSameDay(date, today);
@@ -344,10 +350,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
 
     final BoxDecoration? decoration;
     if (isSelected) {
-      decoration = BoxDecoration(
-        color: tokens.primary,
-        shape: BoxShape.circle,
-      );
+      decoration = BoxDecoration(color: tokens.primary, shape: BoxShape.circle);
     } else if (isToday) {
       decoration = BoxDecoration(
         shape: BoxShape.circle,
@@ -373,9 +376,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
       enabled: !isDisabled,
       excludeSemantics: true,
       child: InkResponse(
-        onTap: isDisabled
-            ? null
-            : () => setState(() => _selectedDate = date),
+        onTap: isDisabled ? null : () => setState(() => _selectedDate = date),
         radius: 24,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -488,9 +489,7 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
   }
 
   Widget _buildYearGrid(AppTokens tokens) {
-    final years = [
-      for (var y = _lastDate.year; y >= _firstDate.year; y--) y,
-    ];
+    final years = [for (var y = _lastDate.year; y >= _firstDate.year; y--) y];
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 240),
       child: GridView.builder(

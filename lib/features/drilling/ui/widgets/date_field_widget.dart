@@ -49,9 +49,7 @@ class DateFieldWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final formatted = date == null
-        ? ''
-        : _formatDate(date!, l10n.localeName);
+    final formatted = date == null ? '' : _formatDate(date!, l10n.localeName);
 
     return AppCard(
       borderRadius: 28,
@@ -65,42 +63,17 @@ class DateFieldWidget extends StatelessWidget {
           Semantics(
             label: l10n.fieldDate,
             button: !readOnly,
-            child: Material(
-              color: tokens.fieldFill,
-              borderRadius: BorderRadius.circular(18),
-              child: InkWell(
-                onTap: readOnly ? null : () => _pickDate(context),
-                borderRadius: BorderRadius.circular(18),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 58),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTokens.space20,
-                      vertical: AppTokens.space12,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            formatted.isEmpty ? l10n.dateHint : formatted,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w500,
-                              color: formatted.isEmpty
-                                  ? tokens.textSecondary
-                                  : tokens.textPrimary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppTokens.space8),
-                        AppIcon(
-                          AppIcons.calendar,
-                          size: AppTokens.icon20,
-                          color: tokens.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
+            child: AppFieldTile(
+              onTap: readOnly ? null : () => _pickDate(context),
+              trailingIcon: AppIcons.calendar,
+              child: Text(
+                formatted.isEmpty ? l10n.dateHint : formatted,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                  color: formatted.isEmpty
+                      ? tokens.textSecondary
+                      : tokens.textPrimary,
                 ),
               ),
             ),

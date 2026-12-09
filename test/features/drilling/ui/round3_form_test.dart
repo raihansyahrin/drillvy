@@ -130,7 +130,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final target = recordId == null ? '/activity/new' : '/activity/$recordId';
+    final target = recordId == null ? '/activity/new' : '/activity/$recordId/edit';
     final router = GoRouter(
       initialLocation: pushed ? '/' : target,
       routes: [
@@ -148,6 +148,13 @@ void main() {
           path: '/activity/:id',
           builder: (_, state) =>
               ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (_, state) =>
+                  ActivityFormPage(id: int.parse(state.pathParameters['id']!)),
+            ),
+          ],
         ),
       ],
     );
@@ -454,7 +461,7 @@ void main() {
       final c = tester.getCenter(arrow());
       expect(c.dx, closeTo(small.width / 2, 1));
       expect(c.dy, greaterThan(small.height * 0.6));
-      // round 44 dp circle
+      // round 56 dp circle (B12: was 44)
       final circle = find
           .ancestor(
             of: arrow(),
@@ -466,7 +473,7 @@ void main() {
             ),
           )
           .first;
-      expect(tester.getSize(circle), const Size(44, 44));
+      expect(tester.getSize(circle), const Size(56, 56));
       handle.dispose();
     });
 
