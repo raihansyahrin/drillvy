@@ -46,18 +46,18 @@ Future<Widget> bootstrap({
   final sensorService = sensors ?? createSensorService();
   final imageService = images ?? createImageService();
   final repo = DrillingRepository(database);
-  final photosDirectory = await imageService.photosDir();
   final seeder = SampleDataSeeder(
     repo,
-    (assetName) => copySampleAsset(assetName, () async => photosDirectory),
+    (assetName) => copySampleAsset(assetName, imageService.photosDir),
   );
 
   final settingsCubit = SettingsCubit(settingsService);
-  await settingsCubit.load();
+  final lostFuture = imageService.recoverLostPhoto();
+  await Future.wait([settingsCubit.load(), lostFuture]);
+  final lost = await lostFuture;
 
   var initialLocation = '/';
   String? recoveredPhotoPath;
-  final lost = await imageService.recoverLostPhoto();
   if (lost case DataSuccess(data: final path?)) {
     recoveredPhotoPath = path;
     final target = await settingsService.pendingPhotoTarget();
