@@ -36,4 +36,44 @@ void main() {
     expect(deco().enabledBorder!.borderSide.color, isNot(tokens.primary));
     expect(deco().focusedBorder!.borderSide.color, tokens.primary);
   });
+
+  // R7-12: once the Hole ID has text, its border matches the Date and Status
+  // tiles (AppFieldTile default, draftAccent at 40% alpha, 1 dp).
+  testWidgets('empty uses the neutral border, filled uses the tile border', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(controller.dispose);
+    addTearDown(focus.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: HoleIdFieldWidget(
+            controller: controller,
+            focusNode: focus,
+            readOnly: false,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    final tokens = AppTokens.dark;
+    InputDecoration deco() =>
+        tester.widget<TextField>(find.byType(TextField)).decoration!;
+
+    expect(deco().enabledBorder!.borderSide.color, tokens.border);
+    expect(deco().enabledBorder!.borderSide.width, 1);
+
+    await tester.enterText(find.byType(TextField), 'DH-1');
+    await tester.pump();
+    expect(
+      deco().enabledBorder!.borderSide.color,
+      tokens.draftAccent.withValues(alpha: 0.4),
+    );
+    expect(deco().enabledBorder!.borderSide.width, 1);
+  });
 }

@@ -138,6 +138,7 @@ void main() {
     when(() => sensors.tilt(any())).thenReturn(const (pitchDeg: 0, rollDeg: 0));
     when(() => settings.themeMode()).thenAnswer((_) async => ThemeMode.dark);
     when(() => settings.locale()).thenAnswer((_) async => const Locale('id'));
+    when(() => settings.gridLayout()).thenAnswer((_) async => false);
   });
 
   tearDown(() async {
@@ -578,7 +579,7 @@ void main() {
 
   group('B6 Short copy and non-wrapping metadata row', () {
     testWidgets(
-      'shows 1/6 lengkap in 13 px single-line ellipsis and stacks at 200% scale on 320 dp',
+      'missing summary is 13 px and does not overflow at 200% scale on 320 dp',
       (tester) async {
         await pumpAppShell(
           tester,
@@ -588,24 +589,24 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final countFinder = find.text('1/6 lengkap');
-        expect(countFinder, findsOneWidget);
-        final countText = tester.widget<Text>(countFinder);
-        expect(countText.style?.fontSize, 13);
-        expect(countText.maxLines, 1);
-        expect(countText.overflow, TextOverflow.ellipsis);
+        // R7-8: the summary wraps (names stay readable), so no ellipsis.
+        final summaryFinder = find.byKey(
+          const ValueKey('progress-missing-line'),
+        );
+        expect(summaryFinder, findsOneWidget);
+        expect(tester.widget<Text>(summaryFinder).style?.fontSize, 13);
         expect(tester.takeException(), isNull);
       },
     );
 
-    testWidgets('shows 1/6 done in English', (tester) async {
+    testWidgets('shows the missing summary in English', (tester) async {
       await pumpAppShell(
         tester,
         initialLocation: '/activity/new',
         locale: const Locale('en'),
       );
       await tester.pumpAndSettle();
-      expect(find.text('1/6 done'), findsOneWidget);
+      expect(find.textContaining('Missing: '), findsOneWidget);
     });
   });
 

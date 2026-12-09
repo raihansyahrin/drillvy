@@ -10,26 +10,68 @@ import 'photo_picker_widget.dart';
 import 'sensor_capture_widget.dart';
 import 'work_status_pill_widget.dart';
 
+String formatSubmittedText(AppLocalizations l10n, DateTime? ts) {
+  if (ts == null) return l10n.readOnlyChip;
+  final t = DateFormat.Hm(l10n.localeName).format(ts);
+  return l10n.readOnlyChipWithTime(
+    '${AppDateFormat.date(ts, l10n.localeName)} $t',
+  );
+}
+
+/// Metadata of a submitted record, opened from the detail AppBar info button.
+Future<void> showSubmittedInfoSheet(
+  BuildContext context,
+  DateTime submittedAt,
+) {
+  final l10n = AppLocalizations.of(context);
+  final tokens = context.tokens;
+  return showAppSheet<void>(
+    context: context,
+    builder: (sheetContext) => AppBottomSheet(
+      title: l10n.infoButtonLabel,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            readOnly: true,
+            child: Row(
+              children: [
+                AppIcon(
+                  AppIcons.lock,
+                  size: AppTokens.icon16,
+                  color: tokens.textSecondary,
+                ),
+                const SizedBox(width: AppTokens.space8),
+                Expanded(
+                  child: Text(
+                    formatSubmittedText(l10n, submittedAt),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: tokens.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppTokens.space20),
+          AppButton(
+            label: l10n.understood,
+            fullWidth: true,
+            onPressed: () => Navigator.of(sheetContext).pop(),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class ReadOnlyDetailBody extends StatelessWidget {
-  const ReadOnlyDetailBody({
-    required this.draft,
-    required this.isSubmitted,
-    required this.timestamp,
-    super.key,
-  });
+  const ReadOnlyDetailBody({required this.draft, super.key});
 
   final ActivityDraftModel draft;
-  final bool isSubmitted;
-  // Submit time for a submitted record, last save time for a draft.
-  final DateTime? timestamp;
-
-  static String _formatChipText(AppLocalizations l10n, DateTime? ts) {
-    if (ts == null) return l10n.readOnlyChip;
-    final t = DateFormat.Hm(l10n.localeName).format(ts);
-    return l10n.readOnlyChipWithTime(
-      '${AppDateFormat.date(ts, l10n.localeName)} $t',
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,47 +84,6 @@ class ReadOnlyDetailBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isSubmitted)
-          Semantics(
-            readOnly: true,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tokens.fieldFill,
-                  borderRadius: BorderRadius.circular(AppTokens.radius16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.space12,
-                    vertical: AppTokens.space8,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppIcon(
-                        AppIcons.lock,
-                        size: AppTokens.icon16,
-                        color: tokens.textSecondary,
-                      ),
-                      const SizedBox(width: AppTokens.space8),
-                      Flexible(
-                        child: Text(
-                          _formatChipText(l10n, timestamp),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: tokens.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        if (isSubmitted) const SizedBox(height: AppTokens.space12),
         AppCard(
           borderRadius: AppTokens.radius28,
           showShadow: false,

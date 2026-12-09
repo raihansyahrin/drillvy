@@ -8,7 +8,6 @@ import 'package:drillvy/features/drilling/data/models/drilling_activity_model.da
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
-import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -112,20 +111,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('height <= 80 dp at 360 dp, one text row, no extra line', (
+  // Progress header removed (R7-8): the missing-card summary sits above Save.
+  testWidgets('no progress header: no segments and no header background', (
     tester,
   ) async {
     await pump(tester, _activity(), size: const Size(360, 640));
-    final bg = find.byKey(const ValueKey('progress-header-bg'));
-    expect(tester.getSize(bg).height, lessThanOrEqualTo(80));
-    // Row 1 holds the missing text: it sits above the segments, one line.
-    final line = tester.getRect(
-      find.byKey(const ValueKey('progress-missing-line')),
-    );
-    final seg = tester.getRect(find.byKey(const ValueKey('progress-photo')));
-    expect(line.bottom, lessThanOrEqualTo(seg.top + 4));
-    expect(find.textContaining('Tersimpan'), findsOneWidget);
+    expect(find.byKey(const ValueKey('progress-header-bg')), findsNothing);
+    expect(find.byKey(const ValueKey('progress-photo')), findsNothing);
   });
+
+  testWidgets(
+    'missing summary sits directly above Save draft, at most two lines',
+    (tester) async {
+      await pump(tester, _activity(), size: const Size(360, 640));
+      final summary = tester.getRect(
+        find.byKey(const ValueKey('progress-missing-line')),
+      );
+      final save = tester.getRect(find.text('Simpan draf'));
+      expect(summary.bottom, lessThanOrEqualTo(save.top));
+      expect(save.top - summary.bottom, lessThan(40));
+      expect(summary.height, lessThan(40));
+    },
+  );
 
   testWidgets('saved label sits at the right edge (within 20 dp of padding)', (
     tester,
@@ -136,160 +143,15 @@ void main() {
     expect(saved.right, lessThanOrEqualTo(360 - 20));
   });
 
-  testWidgets('background is transparent at offset 0, tint (no '
-      'blur) once content scrolls under it', (tester) async {
+  testWidgets('the form has no blur layer', (tester) async {
     await pump(tester, _activity(), size: const Size(360, 400));
-    double glass() => tester
-        .widget<AnimatedOpacity>(
-          find.byKey(const ValueKey('progress-header-bg')),
-        )
-        .opacity;
-    expect(glass(), 0);
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -200),
-    );
-    await tester.pumpAndSettle();
-    // Item 31: scrolling down hides the header, scrolling up shows it.
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 60));
-    await tester.pumpAndSettle();
-    expect(glass(), 1);
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey('progress-header-bg')),
+        of: find.byType(ActivityFormPage),
         matching: find.byType(BackdropFilter),
       ),
       findsNothing,
     );
-  });
-
-  testWidgets('item 34: header tint stays translucent and has no blur layer', (
-    tester,
-  ) async {
-    await pump(tester, _activity(), size: const Size(360, 400));
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -200),
-    );
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 60));
-    await tester.pumpAndSettle();
-    final boxes = tester.widgetList<DecoratedBox>(
-      find.descendant(
-        of: find.byKey(const ValueKey('progress-header-bg')),
-        matching: find.byType(DecoratedBox),
-      ),
-    );
-    expect(boxes, isNotEmpty);
-    for (final b in boxes) {
-      final c = (b.decoration as BoxDecoration).color;
-      if (c != null) expect(c.a, lessThanOrEqualTo(0.85));
-    }
-  });
-
-  testWidgets('segments keep a 48 dp hit area', (tester) async {
-    await pump(tester, _activity(), size: const Size(360, 640));
-    expect(
-      tester.getSize(find.byKey(const ValueKey('progress-photo'))).height,
-      greaterThanOrEqualTo(48),
-    );
-  });
-
-  // Item 31: hide on scroll down / idle, show on scroll up.
-  bool headerShown(WidgetTester tester) =>
-      tester.widget<AnimatedSlide>(find.byType(AnimatedSlide)).offset ==
-      Offset.zero;
-
-  testWidgets('item 31: header hides on scroll down, stays hidden idle, '
-      'shows on scroll up, hides 1.5 s later, shows at the top', (
-    tester,
-  ) async {
-    await pump(tester, _activity(), size: const Size(360, 400));
-    final scroll = find.byType(SingleChildScrollView);
-    expect(headerShown(tester), isTrue);
-
-    await tester.drag(scroll, const Offset(0, -300));
-    await tester.pumpAndSettle();
-    expect(headerShown(tester), isFalse);
-    await tester.pump(const Duration(seconds: 2));
-    expect(headerShown(tester), isFalse);
-    expect(
-      tester
-          .widget<IgnorePointer>(
-            find
-                .ancestor(
-                  of: find.byType(AnimatedSlide),
-                  matching: find.byType(IgnorePointer),
-                )
-                .first,
-          )
-          .ignoring,
-      isTrue,
-    );
-
-    await tester.drag(scroll, const Offset(0, 100));
-    await tester.pumpAndSettle();
-    expect(headerShown(tester), isTrue);
-    await tester.pump(const Duration(milliseconds: 1600));
-    await tester.pumpAndSettle();
-    expect(headerShown(tester), isFalse);
-
-    await tester.drag(scroll, const Offset(0, 2000));
-    await tester.pumpAndSettle();
-    expect(headerShown(tester), isTrue);
-  });
-
-  testWidgets('item 31: content does not move when the header hides', (
-    tester,
-  ) async {
-    await pump(tester, _activity(), size: const Size(360, 400));
-    final before = tester.getTopLeft(find.byType(PhotoPickerWidget)).dy;
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -100),
-    );
-    await tester.pumpAndSettle();
-    expect(headerShown(tester), isFalse);
-    expect(
-      tester.getTopLeft(find.byType(PhotoPickerWidget)).dy,
-      closeTo(
-        before -
-            tester
-                .state<ScrollableState>(find.byType(Scrollable).first)
-                .position
-                .pixels,
-        0.5,
-      ),
-    );
-  });
-
-  testWidgets('item 31: disableAnimations flips the state without frames', (
-    tester,
-  ) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await pump(tester, _activity(), size: const Size(360, 400));
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -300),
-    );
-    await tester.pump();
-    expect(headerShown(tester), isFalse);
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 100));
-    await tester.pump();
-    expect(headerShown(tester), isTrue);
-  });
-
-  testWidgets('item 31: tapping a segment scrolls and shows the header', (
-    tester,
-  ) async {
-    await pump(tester, _activity(), size: const Size(360, 400));
-    await tester.tap(find.byKey(const ValueKey('progress-workStatus')));
-    await tester.pumpAndSettle();
-    expect(headerShown(tester), isTrue);
-    await tester.pump(const Duration(milliseconds: 1600));
-    await tester.pumpAndSettle();
-    expect(headerShown(tester), isFalse);
   });
 
   testWidgets('item 34: bottom fade hides on scroll down and idle, shows on '

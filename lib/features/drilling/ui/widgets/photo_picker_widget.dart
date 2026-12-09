@@ -390,70 +390,73 @@ class _PhotoPreviewBoxState extends State<_PhotoPreviewBox> {
             : 320.0;
         final cacheWidth = (boxWidth * dpr).round().clamp(1, 2048);
 
-        return ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 320),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppTokens.radius20),
-            child: Stack(
-              children: [
-                GestureDetector(
-                  onTap: widget.onTap,
-                  child: AspectRatio(
-                    aspectRatio: _aspectRatio,
-                    child: ColoredBox(
-                      color: tokens.fieldFill,
-                      child: file.existsSync()
-                          ? Image.file(
-                              file,
-                              fit: BoxFit.cover,
-                              cacheWidth: cacheWidth,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Center(
-                                    child: AppIcon(
-                                      AppIcons.mediaImageXmark,
-                                      size: AppTokens.icon48,
-                                      color: tokens.textSecondary,
+        // Centered in the card: a portrait photo is narrower than the card.
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 320),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppTokens.radius20),
+              child: Stack(
+                children: [
+                  GestureDetector(
+                    onTap: widget.onTap,
+                    child: AspectRatio(
+                      aspectRatio: _aspectRatio,
+                      child: ColoredBox(
+                        color: tokens.fieldFill,
+                        child: file.existsSync()
+                            ? Image.file(
+                                file,
+                                fit: BoxFit.cover,
+                                cacheWidth: cacheWidth,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Center(
+                                      child: AppIcon(
+                                        AppIcons.mediaImageXmark,
+                                        size: AppTokens.icon48,
+                                        color: tokens.textSecondary,
+                                      ),
                                     ),
-                                  ),
-                            )
-                          : Center(
-                              child: AppIcon(
-                                AppIcons.mediaImageXmark,
-                                size: AppTokens.icon48,
-                                color: tokens.textSecondary,
+                              )
+                            : Center(
+                                child: AppIcon(
+                                  AppIcons.mediaImageXmark,
+                                  size: AppTokens.icon48,
+                                  color: tokens.textSecondary,
+                                ),
                               ),
-                            ),
+                      ),
                     ),
                   ),
-                ),
-                if (widget.canRemove)
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: Semantics(
-                      label: l10n.removePhotoLabel,
-                      button: true,
-                      excludeSemantics: true,
-                      child: InkResponse(
-                        onTap: widget.onRemoveTap,
-                        radius: AppTokens.radius28,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minWidth: 56,
-                            minHeight: 56,
-                          ),
-                          child: Center(
-                            child: SizedBox.square(
-                              dimension: 32,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.65),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const AppIcon(
-                                  AppIcons.xmark,
-                                  size: AppTokens.icon16,
-                                  color: Colors.white,
+                  if (widget.canRemove)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Semantics(
+                        label: l10n.removePhotoLabel,
+                        button: true,
+                        excludeSemantics: true,
+                        child: InkResponse(
+                          onTap: widget.onRemoveTap,
+                          radius: AppTokens.radius28,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: 56,
+                              minHeight: 56,
+                            ),
+                            child: Center(
+                              child: SizedBox.square(
+                                dimension: 32,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.65),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const AppIcon(
+                                    AppIcons.xmark,
+                                    size: AppTokens.icon16,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
                             ),
@@ -461,8 +464,8 @@ class _PhotoPreviewBoxState extends State<_PhotoPreviewBox> {
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         );

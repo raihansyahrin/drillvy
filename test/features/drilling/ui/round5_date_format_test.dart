@@ -65,8 +65,6 @@ void main() {
           ),
           ReadOnlyDetailBody(
             draft: ActivityDraftModel(holeId: 'DH-1', activityDate: date),
-            isSubmitted: false,
-            timestamp: now,
           ),
         ],
       ),

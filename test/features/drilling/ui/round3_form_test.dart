@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drillvy/core/constants/app_limits.dart';
+import 'package:drillvy/core/utils/app_date_format.dart';
 import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
@@ -358,24 +359,33 @@ void main() {
       );
     });
 
-    testWidgets('shows the Baca-saja chip with lock and no old message', (
-      tester,
-    ) async {
+    testWidgets('no card in the body; info button in the app bar opens the '
+        'submitted date sheet', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpForm(tester, recordId: 7);
 
-      final chip = find.textContaining(en.readOnlyChip);
-      expect(chip, findsOneWidget);
+      expect(find.textContaining(en.readOnlyChip), findsNothing);
       expect(find.text(en.readOnlySubmitted), findsNothing);
+      expect(inAppBar(appIcon(AppIcons.infoCircle)), findsOneWidget);
+
+      await tester.tap(inAppBar(appIcon(AppIcons.infoCircle)));
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(AppBottomSheet);
+      expect(sheet, findsOneWidget);
       expect(
-        find.ancestor(of: chip, matching: find.byType(Row)).evaluate().isNotEmpty,
-        isTrue,
+        find.descendant(
+          of: sheet,
+          matching: find.textContaining(en.readOnlyChip),
+        ),
+        findsOneWidget,
       );
-      expect(appIcon(AppIcons.lock), findsOneWidget);
-      // chip sits under the app bar, above the first field
       expect(
-        tester.getTopLeft(chip).dy,
-        lessThan(tester.getTopLeft(find.text('DH-001')).dy),
+        find.descendant(
+          of: sheet,
+          matching: find.textContaining(AppDateFormat.date(now, 'en')),
+        ),
+        findsOneWidget,
       );
       handle.dispose();
     });

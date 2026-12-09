@@ -115,4 +115,59 @@ void main() {
       findsWidgets,
     );
   });
+
+  // R7-10: with the keyboard open, the bottom fade and scroll-down arrow sit
+  // above it, so both are removed until the keyboard closes.
+  testWidgets(
+    'bottom fade and scroll-down arrow hide while the keyboard is open',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<DrillingRepository>.value(value: repo),
+            RepositoryProvider<SensorService>.value(
+              value: _MockSensorService(),
+            ),
+            RepositoryProvider<ImageService>.value(value: _MockImageService()),
+            RepositoryProvider<SettingsService>.value(
+              value: _MockSettingsService(),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: GoRouter(
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => const ActivityFormPage(id: null),
+                ),
+              ],
+            ),
+            theme: AppTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final en = lookupAppLocalizations(const Locale('en'));
+      final arrow = find.bySemanticsLabel(en.scrollToBottom);
+      expect(fadeFinder(), findsOneWidget);
+      expect(arrow, findsOneWidget);
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      tester.binding.platformDispatcher.onMetricsChanged?.call();
+      await tester.pumpAndSettle();
+      expect(fadeFinder(), findsNothing);
+      expect(arrow, findsNothing);
+
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(fadeFinder(), findsOneWidget);
+      expect(arrow, findsOneWidget);
+    },
+  );
 }

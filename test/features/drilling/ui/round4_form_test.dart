@@ -223,7 +223,7 @@ void main() {
     expect(saveTop, lessThan(submitTop));
   });
 
-  testWidgets('saved time is right-aligned on the progress row', (
+  testWidgets('saved time is right-aligned above the Save buttons', (
     tester,
   ) async {
     await pumpForm(tester, id: 7);
@@ -238,7 +238,7 @@ void main() {
     expect(text.textAlign, anyOf(TextAlign.right, TextAlign.end));
     expect(
       tester.getCenter(saved).dx,
-      greaterThan(tester.getCenter(find.textContaining('lengkap')).dx),
+      greaterThan(tester.getSize(find.byType(Scaffold)).width / 2),
     );
   });
 

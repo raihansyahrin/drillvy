@@ -34,6 +34,8 @@ class HoleIdFieldWidget extends StatelessWidget {
     final idle = outline(tokens.border, 1);
     final focused = outline(tokens.primary, 2);
     final error = outline(tokens.danger, 2);
+    // Filled: same border as the Date and Status tiles (AppFieldTile default).
+    final filled = outline(tokens.draftAccent.withValues(alpha: 0.4), 1);
 
     return AppCard(
       borderRadius: AppTokens.radius28,
@@ -44,55 +46,62 @@ class HoleIdFieldWidget extends StatelessWidget {
         children: [
           AppSectionLabel(l10n.fieldHoleId),
           const SizedBox(height: AppTokens.space8),
-          TextField(
-            controller: controller,
-            focusNode: focusNode,
-            readOnly: readOnly,
-            maxLength: AppLimits.maxHoleIdLength,
-            cursorColor: tokens.primary,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: tokens.textPrimary,
-              height: 1.2,
-            ),
-            decoration: InputDecoration(
-              filled: false,
-              hintText: suggestedHoleId ?? l10n.holeIdHint,
-              hintStyle: TextStyle(
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) => TextField(
+              controller: controller,
+              focusNode: focusNode,
+              readOnly: readOnly,
+              maxLength: AppLimits.maxHoleIdLength,
+              cursorColor: tokens.primary,
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: tokens.textSecondary.withValues(alpha: 0.45),
+                color: tokens.textPrimary,
+                height: 1.2,
               ),
-              errorText: errorText,
-              errorStyle: TextStyle(fontSize: 14, color: tokens.danger),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.space16,
-                vertical: AppTokens.space12,
+              decoration: InputDecoration(
+                filled: false,
+                hintText: suggestedHoleId ?? l10n.holeIdHint,
+                hintStyle: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: tokens.textSecondary.withValues(alpha: 0.45),
+                ),
+                errorText: errorText,
+                errorStyle: TextStyle(fontSize: 14, color: tokens.danger),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.space16,
+                  vertical: AppTokens.space12,
+                ),
+                border: idle,
+                enabledBorder: value.text.trim().isEmpty ? idle : filled,
+                focusedBorder: focused,
+                errorBorder: error,
+                focusedErrorBorder: error,
               ),
-              border: idle,
-              enabledBorder: idle,
-              focusedBorder: focused,
-              errorBorder: error,
-              focusedErrorBorder: error,
+              buildCounter:
+                  (
+                    context, {
+                    required currentLength,
+                    required isFocused,
+                    required maxLength,
+                  }) {
+                    if (maxLength == null || currentLength < maxLength - 10) {
+                      return null;
+                    }
+                    return Text(
+                      '$currentLength/$maxLength',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: tokens.textSecondary,
+                      ),
+                    );
+                  },
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
+              onChanged: onChanged,
             ),
-            buildCounter:
-                (
-                  context, {
-                  required currentLength,
-                  required isFocused,
-                  required maxLength,
-                }) {
-                  if (maxLength == null || currentLength < maxLength - 10) {
-                    return null;
-                  }
-                  return Text(
-                    '$currentLength/$maxLength',
-                    style: TextStyle(fontSize: 12, color: tokens.textSecondary),
-                  );
-                },
-            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-            onChanged: onChanged,
           ),
           if (!readOnly && suggestedHoleId != null)
             ValueListenableBuilder<TextEditingValue>(

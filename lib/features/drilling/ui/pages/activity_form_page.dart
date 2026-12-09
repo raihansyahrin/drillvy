@@ -27,8 +27,8 @@ import 'package:drillvy/features/drilling/ui/widgets/duplicate_notice_widget.dar
 import 'package:drillvy/features/drilling/ui/widgets/form_actions_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/read_only_detail_body.dart';
 import 'package:drillvy/features/drilling/ui/widgets/save_status_label_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/read_only_detail_body.dart';
 import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/work_status_dropdown_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
@@ -58,10 +58,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   late final TextEditingController _holeIdController;
   late final FocusNode _holeIdFocus;
   late final ScrollController _scrollController;
-  // Progress header: shown at offset 0 and on scroll up, hidden on scroll down
-  // and 1.5 s after an upward scroll stops.
+  // Scroll chrome (bottom fade and scroll-down arrow): shown at offset 0 and
+  // on scroll up, hidden on scroll down and 1.5 s after an upward scroll stops.
   final ValueNotifier<bool> _headerShown = ValueNotifier<bool>(true);
-  double _headerHeight = 0;
   double _lastOffset = 0;
   double _upTravel = 0;
   bool _programmaticScroll = false;
@@ -115,6 +114,25 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       ActivityField.photo,
     if (draft.workStatus == null) ActivityField.workStatus,
   };
+
+  // Names of the unfilled cards, comma separated; empty when all are filled.
+  static String _missingNames(AppLocalizations l10n, ActivityDraftModel draft) {
+    final missing = _missingFields(draft);
+    return [
+      for (final field in ActivityField.values)
+        if (missing.contains(field)) _fieldName(l10n, field),
+    ].join(', ');
+  }
+
+  static String _fieldName(AppLocalizations l10n, ActivityField field) =>
+      switch (field) {
+        ActivityField.activityDate => l10n.fieldDate,
+        ActivityField.holeId => l10n.fieldHoleId,
+        ActivityField.accelerometer => l10n.accelerometer,
+        ActivityField.gyroscope => l10n.gyroscope,
+        ActivityField.photo => l10n.photoLabel,
+        ActivityField.workStatus => l10n.fieldStatus,
+      };
 
   @override
   void initState() {
@@ -250,10 +268,6 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       unawaited(_cubit.close());
     }
     super.dispose();
-  }
-
-  void _setHeaderHeight(double h) {
-    if (mounted && h != _headerHeight) setState(() => _headerHeight = h);
   }
 
   void _showHeaderTemporarily() {
@@ -583,12 +597,12 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
           l10n.localeName,
         ).format(current.lastSavedAt ?? DateTime.now());
         _announce(l10n.savedOnDevice(time));
-        AppSnackbar.show(context, message: l10n.draftSavedSnackbar);
+        AppSnackbar.showConfirmation(context, message: l10n.draftSavedSnackbar);
         _workspaceCubit?.clearSelection();
         context.go('/?tab=offline');
       } else if (current.outcome == FormOutcome.submitted) {
         unawaited(HapticFeedback.mediumImpact());
-        AppSnackbar.show(context, message: l10n.submittedSnackbar);
+        AppSnackbar.showConfirmation(context, message: l10n.submittedSnackbar);
         _workspaceCubit?.clearSelection();
         context.go('/?tab=online');
       }
@@ -601,6 +615,8 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     final tokens = context.tokens;
     final sensors = context.read<SensorService>();
     final showLeadingClose = context.windowSize != WindowSize.expanded;
+    // R7-10: the bottom fade and scroll-down arrow sit above the keyboard.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     final scaffold = Scaffold(
       extendBody: true,
@@ -714,6 +730,25 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
               );
             },
           ),
+          BlocSelector<ActivityFormCubit, ActivityFormState, DateTime?>(
+            selector: (state) => state.readOnly ? state.submittedAt : null,
+            builder: (context, submittedAt) {
+              if (submittedAt == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(right: AppTokens.space12),
+                child: AppIconButton(
+                  tooltip: l10n.infoButtonLabel,
+                  icon: AppIcon(
+                    AppIcons.infoCircle,
+                    size: AppTokens.icon24,
+                    color: tokens.textPrimary,
+                  ),
+                  boxColor: tokens.fieldFill,
+                  onPressed: () => showSubmittedInfoSheet(context, submittedAt),
+                ),
+              );
+            },
+          ),
         ],
       ),
       body: HeaderFadeBackground(
@@ -779,7 +814,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                 controller: _scrollController,
                                 padding: EdgeInsets.fromLTRB(
                                   AppTokens.space20,
-                                  AppTokens.space8 + _headerHeight,
+                                  AppTokens.space8,
                                   AppTokens.space20,
                                   AppTokens.space24 +
                                       MediaQuery.paddingOf(context).bottom,
@@ -792,26 +827,11 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                         return BlocSelector<
                                           ActivityFormCubit,
                                           ActivityFormState,
-                                          ({
-                                            ActivityDraftModel draft,
-                                            DateTime? submittedAt,
-                                            DateTime? lastSavedAt,
-                                          })
+                                          ActivityDraftModel
                                         >(
-                                          selector: (state) => (
-                                            draft: state.draft,
-                                            submittedAt: state.submittedAt,
-                                            lastSavedAt: state.lastSavedAt,
-                                          ),
-                                          builder: (context, data) =>
-                                              ReadOnlyDetailBody(
-                                                draft: data.draft,
-                                                isSubmitted:
-                                                    data.submittedAt != null,
-                                                timestamp:
-                                                    data.submittedAt ??
-                                                    data.lastSavedAt,
-                                              ),
+                                          selector: (state) => state.draft,
+                                          builder: (context, draft) =>
+                                              ReadOnlyDetailBody(draft: draft),
                                         );
                                       }
                                       return Column(
@@ -1118,12 +1138,17 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                               bool readOnly,
                                               bool isSaving,
                                               int filled,
+                                              String missing,
                                             })
                                           >(
                                             selector: (state) => (
                                               readOnly: state.readOnly,
                                               isSaving: state.isSaving,
                                               filled: _filledFieldCount(
+                                                state.draft,
+                                              ),
+                                              missing: _missingNames(
+                                                l10n,
                                                 state.draft,
                                               ),
                                             ),
@@ -1136,12 +1161,102 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                                 padding: const EdgeInsets.only(
                                                   top: AppTokens.space16,
                                                 ),
-                                                child: FormActionsWidget(
-                                                  isSaving: actions.isSaving,
-                                                  remainingCount:
-                                                      6 - actions.filled,
-                                                  onSubmit: _onSubmit,
-                                                  onSaveDraft: _onSaveDraft,
+                                                child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment
+                                                          .stretch,
+                                                  children: [
+                                                    // Saved time on its own line, the missing summary right above Save.
+                                                    Align(
+                                                      alignment:
+                                                          AlignmentDirectional
+                                                              .centerEnd,
+                                                      widthFactor: 1,
+                                                      child:
+                                                          BlocSelector<
+                                                            ActivityFormCubit,
+                                                            ActivityFormState,
+                                                            DateTime?
+                                                          >(
+                                                            selector: (state) =>
+                                                                state
+                                                                    .lastSavedAt,
+                                                            builder:
+                                                                (
+                                                                  context,
+                                                                  lastSavedAt,
+                                                                ) => SaveStatusLabelWidget(
+                                                                  lastSavedAt:
+                                                                      lastSavedAt,
+                                                                ),
+                                                          ),
+                                                    ),
+                                                    if (actions
+                                                        .missing
+                                                        .isNotEmpty)
+                                                      Semantics(
+                                                        button: true,
+                                                        label: l10n
+                                                            .goToMissingField,
+                                                        excludeSemantics: true,
+                                                        child: InkWell(
+                                                          // Tap jumps to the first unfilled card.
+                                                          onTap: () {
+                                                            final first = ActivityField
+                                                                .values
+                                                                .where(
+                                                                  _missingFields(
+                                                                    _cubit
+                                                                        .state
+                                                                        .draft,
+                                                                  ).contains,
+                                                                )
+                                                                .firstOrNull;
+                                                            if (first != null) {
+                                                              _jumpToField(
+                                                                first,
+                                                              );
+                                                            }
+                                                          },
+                                                          child: Padding(
+                                                            padding:
+                                                                const EdgeInsets.only(
+                                                                  top: AppTokens
+                                                                      .space8,
+                                                                ),
+                                                            child: Text(
+                                                              l10n.progressMissing(
+                                                                actions.missing,
+                                                              ),
+                                                              key: const ValueKey(
+                                                                'progress-missing-line',
+                                                              ),
+                                                              style: TextStyle(
+                                                                fontSize: 13,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w500,
+                                                                color: tokens
+                                                                    .textSecondary,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    const SizedBox(
+                                                      height: AppTokens.space8,
+                                                    ),
+                                                    FormActionsWidget(
+                                                      isSaving:
+                                                          actions.isSaving,
+                                                      remainingCount:
+                                                          6 - actions.filled,
+                                                      onSubmit: _onSubmit,
+                                                      onSaveDraft: _onSaveDraft,
+                                                    ),
+                                                  ],
                                                 ),
                                               );
                                             },
@@ -1155,91 +1270,98 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                             ),
                           ),
                         ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: 160,
-                          child: IgnorePointer(
-                            child: ValueListenableBuilder<bool>(
-                              valueListenable: _showBottomFade,
-                              builder: (context, visible, _) {
-                                if (!visible) return const SizedBox.shrink();
-                                return _ScrollChrome(
-                                  shown: _headerShown,
-                                  child: RepaintBoundary(
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [
-                                            tokens.surface.withValues(alpha: 0),
-                                            Color.alphaBlend(
-                                              tokens.primary.withValues(
-                                                alpha: 0.18,
+                        if (!keyboardOpen) ...[
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            height: 160,
+                            child: IgnorePointer(
+                              child: ValueListenableBuilder<bool>(
+                                valueListenable: _showBottomFade,
+                                builder: (context, visible, _) {
+                                  if (!visible) return const SizedBox.shrink();
+                                  return _ScrollChrome(
+                                    shown: _headerShown,
+                                    child: RepaintBoundary(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              tokens.surface.withValues(
+                                                alpha: 0,
                                               ),
-                                              tokens.surface,
-                                            ),
-                                          ],
+                                              Color.alphaBlend(
+                                                tokens.primary.withValues(
+                                                  alpha: 0.18,
+                                                ),
+                                                tokens.surface,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
                           ),
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 24,
-                          child: _ScrollDownHitGate(
-                            canHit: () =>
-                                _scrollDownActive && _headerShown.value,
-                            child: ValueListenableBuilder<bool>(
-                              valueListenable: _showScrollDown,
-                              builder: (context, visible, _) {
-                                if (!visible) return const SizedBox.shrink();
-                                return _ScrollChrome(
-                                  shown: _headerShown,
-                                  child: Center(
-                                    child: Semantics(
-                                      button: true,
-                                      label: l10n.scrollToBottom,
-                                      excludeSemantics: true,
-                                      child: GestureDetector(
-                                        behavior: HitTestBehavior.opaque,
-                                        onTap: _scrollToBottom,
-                                        child: SizedBox.square(
-                                          dimension: 56,
-                                          child: Center(
-                                            child: DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                color: tokens.fieldFill,
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: tokens.hairline,
-                                                ),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: Colors.black
-                                                        .withValues(
-                                                          alpha: 0.18,
-                                                        ),
-                                                    blurRadius: 12,
-                                                    offset: const Offset(0, 4),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 24,
+                            child: _ScrollDownHitGate(
+                              canHit: () =>
+                                  _scrollDownActive && _headerShown.value,
+                              child: ValueListenableBuilder<bool>(
+                                valueListenable: _showScrollDown,
+                                builder: (context, visible, _) {
+                                  if (!visible) return const SizedBox.shrink();
+                                  return _ScrollChrome(
+                                    shown: _headerShown,
+                                    child: Center(
+                                      child: Semantics(
+                                        button: true,
+                                        label: l10n.scrollToBottom,
+                                        excludeSemantics: true,
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: _scrollToBottom,
+                                          child: SizedBox.square(
+                                            dimension: 56,
+                                            child: Center(
+                                              child: DecoratedBox(
+                                                decoration: BoxDecoration(
+                                                  color: tokens.fieldFill,
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                    color: tokens.hairline,
                                                   ),
-                                                ],
-                                              ),
-                                              child: SizedBox.square(
-                                                dimension: 56,
-                                                child: Center(
-                                                  child: AppIcon(
-                                                    AppIcons.arrowDown,
-                                                    size: AppTokens.icon20,
-                                                    color: tokens.textPrimary,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.black
+                                                          .withValues(
+                                                            alpha: 0.18,
+                                                          ),
+                                                      blurRadius: 12,
+                                                      offset: const Offset(
+                                                        0,
+                                                        4,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: SizedBox.square(
+                                                  dimension: 56,
+                                                  child: Center(
+                                                    child: AppIcon(
+                                                      AppIcons.arrowDown,
+                                                      size: AppTokens.icon20,
+                                                      color: tokens.textPrimary,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -1248,69 +1370,14 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                         ),
                                       ),
                                     ),
-                                  ),
-                                );
-                              },
+                                  );
+                                },
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
-                  ),
-                  // Sticky progress header (create/edit only). Floats over the
-                  // content: it hides on scroll down and shows on scroll up.
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child:
-                        BlocSelector<
-                          ActivityFormCubit,
-                          ActivityFormState,
-                          bool
-                        >(
-                          selector: (state) => state.readOnly,
-                          builder: (context, readOnly) => _ReportHeight(
-                            onHeight: _setHeaderHeight,
-                            child: readOnly
-                                ? const SizedBox.shrink()
-                                : ClipRect(
-                                    child: ValueListenableBuilder<bool>(
-                                      valueListenable: _headerShown,
-                                      builder: (context, shown, child) {
-                                        final d =
-                                            MediaQuery.disableAnimationsOf(
-                                              context,
-                                            )
-                                            ? Duration.zero
-                                            : const Duration(milliseconds: 180);
-                                        return IgnorePointer(
-                                          ignoring: !shown,
-                                          child: ExcludeSemantics(
-                                            excluding: !shown,
-                                            child: AnimatedSlide(
-                                              offset: Offset(0, shown ? 0 : -1),
-                                              duration: d,
-                                              curve: Curves.easeOut,
-                                              child: AnimatedOpacity(
-                                                opacity: shown ? 1 : 0,
-                                                duration: d,
-                                                curve: Curves.easeOut,
-                                                child: child,
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      child: _FormProgressHeader(
-                                        missingSelector: _missingFields,
-                                        onJump: _jumpToField,
-                                        scroll: _scrollController,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                        ),
                   ),
                 ],
               ),
@@ -1410,208 +1477,6 @@ class _RenderScrollDownHitGate extends RenderProxyBox {
       canHit() && super.hitTest(result, position: position);
 }
 
-class _FormProgressHeader extends StatelessWidget {
-  const _FormProgressHeader({
-    required this.missingSelector,
-    required this.onJump,
-    required this.scroll,
-  });
-
-  final Set<ActivityField> Function(ActivityDraftModel draft) missingSelector;
-  final ValueChanged<ActivityField> onJump;
-  final ScrollController scroll;
-
-  static String _name(AppLocalizations l10n, ActivityField field) =>
-      switch (field) {
-        ActivityField.activityDate => l10n.fieldDate,
-        ActivityField.holeId => l10n.fieldHoleId,
-        ActivityField.accelerometer => l10n.accelerometer,
-        ActivityField.gyroscope => l10n.gyroscope,
-        ActivityField.photo => l10n.photoLabel,
-        ActivityField.workStatus => l10n.fieldStatus,
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final stackLabels = MediaQuery.textScalerOf(context).scale(13) >= 20;
-
-    final countWidget =
-        BlocSelector<ActivityFormCubit, ActivityFormState, Set<ActivityField>>(
-          selector: (state) => missingSelector(state.draft),
-          builder: (context, missing) => Text(
-            l10n.fieldsCompleteCount(
-              ActivityField.values.length - missing.length,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13, color: tokens.textSecondary),
-          ),
-        );
-    // Saved time sits at the right edge of the card rail.
-    final savedWidget = Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: BlocSelector<ActivityFormCubit, ActivityFormState, DateTime?>(
-        selector: (state) => state.lastSavedAt,
-        builder: (context, lastSavedAt) =>
-            SaveStatusLabelWidget(lastSavedAt: lastSavedAt),
-      ),
-    );
-
-    final instant = MediaQuery.disableAnimationsOf(context);
-    return Stack(
-      children: [
-        // Transparent at offset 0 (the page gradient shows through), a tint
-        // once cards scroll under the header. No blur: BackdropFilter took the
-        // form scroll p99 from 24 ms to 57 ms on the Galaxy A50 (T2).
-        Positioned.fill(
-          child: ListenableBuilder(
-            listenable: scroll,
-            builder: (context, _) => AnimatedOpacity(
-              key: const ValueKey('progress-header-bg'),
-              opacity: scroll.hasClients && scroll.offset > 0 ? 1 : 0,
-              duration: instant
-                  ? Duration.zero
-                  : const Duration(milliseconds: 120),
-              child: ClipRect(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: tokens.surface.withValues(alpha: 0.85),
-                    border: Border(bottom: BorderSide(color: tokens.hairline)),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppTokens.space20,
-            AppTokens.space4,
-            AppTokens.space20,
-            0,
-          ),
-          child:
-              BlocSelector<
-                ActivityFormCubit,
-                ActivityFormState,
-                Set<ActivityField>
-              >(
-                selector: (state) => missingSelector(state.draft),
-                builder: (context, missing) {
-                  final names = [
-                    for (final f in ActivityField.values)
-                      if (missing.contains(f)) _name(l10n, f),
-                  ];
-                  final firstMissing = ActivityField.values
-                      .where(missing.contains)
-                      .firstOrNull;
-                  final missingWidget = Semantics(
-                    button: firstMissing != null,
-                    label: firstMissing == null ? null : l10n.goToMissingField,
-                    excludeSemantics: firstMissing != null,
-                    child: InkWell(
-                      onTap: firstMissing == null
-                          ? null
-                          : () => onJump(firstMissing),
-                      child: Text(
-                        firstMissing == null
-                            ? l10n.progressAllFilled
-                            : l10n.progressMissing(names.join(', ')),
-                        key: const ValueKey('progress-missing-line'),
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                    ),
-                  );
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Row 1: count left, missing text middle, saved right.
-                      if (stackLabels) ...[
-                        Row(
-                          children: [
-                            Flexible(child: countWidget),
-                            const SizedBox(width: 8),
-                            Expanded(child: savedWidget),
-                          ],
-                        ),
-                        missingWidget,
-                      ] else
-                        Row(
-                          children: [
-                            countWidget,
-                            const SizedBox(width: 8),
-                            Expanded(child: missingWidget),
-                            const SizedBox(width: 8),
-                            Flexible(child: savedWidget),
-                          ],
-                        ),
-                      // Segment i = card i. Hollow = missing. Each has a 48 dp
-                      // hit area that jumps to its card.
-                      Row(
-                        children: [
-                          for (final field in ActivityField.values) ...[
-                            if (field != ActivityField.values.first)
-                              const SizedBox(width: 5),
-                            Expanded(
-                              child: Semantics(
-                                button: true,
-                                label: missing.contains(field)
-                                    ? l10n.progressSegmentMissing(
-                                        _name(l10n, field),
-                                      )
-                                    : l10n.progressSegmentFilled(
-                                        _name(l10n, field),
-                                      ),
-                                excludeSemantics: true,
-                                child: InkResponse(
-                                  key: ValueKey('progress-${field.name}'),
-                                  onTap: () => onJump(field),
-                                  child: SizedBox(
-                                    height: 48,
-                                    child: Center(
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: missing.contains(field)
-                                              ? tokens.hairline
-                                              : tokens.primary,
-                                          // Radius 2-3 dp: tiny bar/indicator corner, no token.
-                                          borderRadius: BorderRadius.circular(
-                                            3,
-                                          ),
-                                        ),
-                                        child: const SizedBox(
-                                          height: 5,
-                                          width: double.infinity,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Fades [child] in/out by [shown] (180 ms, none with disableAnimations) and
 /// ignores taps while hidden.
 class _ScrollChrome extends StatelessWidget {
@@ -1636,38 +1501,6 @@ class _ScrollChrome extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Reports its child's height after layout (one frame later).
-class _ReportHeight extends SingleChildRenderObjectWidget {
-  const _ReportHeight({required this.onHeight, super.child});
-
-  final ValueChanged<double> onHeight;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderReportHeight(onHeight);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderReportHeight renderObject,
-  ) => renderObject.onHeight = onHeight;
-}
-
-class _RenderReportHeight extends RenderProxyBox {
-  _RenderReportHeight(this.onHeight);
-
-  ValueChanged<double> onHeight;
-  double? _last;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    if (size.height == _last) return;
-    final h = _last = size.height;
-    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(h));
-  }
 }
 
 class _FormPopScope extends StatelessWidget {

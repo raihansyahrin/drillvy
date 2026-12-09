@@ -3,13 +3,12 @@ import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
-import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
-import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,8 +16,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
-// Round 5 item 20: segment i = card i, hollow = missing, tappable, a
-// "Belum: ..." line, sticky under the AppBar, no "Lengkapi N data lagi".
+// Round 5 item 20, adapted by R7-8: the progress segments are gone. A
+// "Belum: ..." summary sits above Save draft / Submit, lists the unfilled
+// cards and is hidden when all are filled. No "Lengkapi N data lagi".
 
 class _MockRepo extends Mock implements DrillingRepository {}
 
@@ -57,7 +57,6 @@ DrillingActivityModel _activity({String holeId = 'DH-1', bool full = false}) {
 void main() {
   late _MockRepo repo;
   final sensors = _MockSensors();
-  final tokens = AppTokens.dark;
 
   setUpAll(() {
     registerFallbackValue(ActivityDraftModel.empty);
@@ -115,42 +114,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Color segmentColor(WidgetTester tester, String name) {
-    final box = find.descendant(
-      of: find.byKey(ValueKey('progress-$name')),
-      matching: find.byType(DecoratedBox),
-    );
-    final deco = tester.widget<DecoratedBox>(box.first).decoration;
-    return (deco as BoxDecoration).color!;
-  }
-
-  const order = [
-    'activityDate',
-    'holeId',
-    'accelerometer',
-    'gyroscope',
-    'photo',
-    'workStatus',
-  ];
-
-  testWidgets('date + Hole ID filled: segments 1-2 orange, 3-6 hollow', (
-    tester,
-  ) async {
-    await pump(tester, _activity());
-    final colors = [for (final n in order) segmentColor(tester, n)];
-    expect(colors.sublist(0, 2), everyElement(tokens.primary));
-    expect(colors.sublist(2), everyElement(tokens.hairline));
-  });
-
-  testWidgets('only Hole ID empty: only segment 2 is hollow', (tester) async {
-    await pump(tester, _activity(holeId: '', full: true));
-    final hollow = [
-      for (final n in order)
-        if (segmentColor(tester, n) == tokens.hairline) n,
-    ];
-    expect(hollow, ['holeId']);
-  });
-
   testWidgets('the missing line lists the missing cards in card order', (
     tester,
   ) async {
@@ -161,9 +124,10 @@ void main() {
     );
   });
 
-  testWidgets('everything filled shows "Semua terisi"', (tester) async {
+  testWidgets('everything filled hides the summary', (tester) async {
     await pump(tester, _activity(full: true));
-    expect(find.text('Semua terisi'), findsOneWidget);
+    expect(find.byKey(const ValueKey('progress-missing-line')), findsNothing);
+    expect(find.text('Semua terisi'), findsNothing);
   });
 
   testWidgets('no "Lengkapi ... data lagi" caption exists', (tester) async {
@@ -171,28 +135,18 @@ void main() {
     expect(find.textContaining('Lengkapi'), findsNothing);
   });
 
-  testWidgets('tapping segment 5 brings the photo card on screen', (
+  testWidgets('tapping the summary brings the first missing card on screen', (
     tester,
   ) async {
     await pump(tester, _activity());
-    await tester.tap(find.byKey(const ValueKey('progress-photo')));
+    await tester.tap(find.byKey(const ValueKey('progress-missing-line')));
     await tester.pumpAndSettle();
-    final rect = tester.getRect(find.byType(PhotoPickerWidget));
+    final rect = tester.getRect(find.byType(SensorCaptureWidget).first);
     expect(rect.top, greaterThanOrEqualTo(0));
     expect(rect.top, lessThan(600));
   });
 
-  testWidgets('segments are at least 48 dp high', (tester) async {
-    await pump(tester, _activity());
-    for (final n in order) {
-      expect(
-        tester.getSize(find.byKey(ValueKey('progress-$n'))).height,
-        greaterThanOrEqualTo(48),
-      );
-    }
-  });
-
-  testWidgets('the header hides (slides off) after scrolling down 500 px', (
+  testWidgets('the summary scrolls with the content (no sticky header)', (
     tester,
   ) async {
     await pump(tester, _activity());

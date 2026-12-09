@@ -21,13 +21,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: ReadOnlyDetailBody(
-              draft: draft,
-              isSubmitted: false,
-              timestamp: null,
-            ),
-          ),
+          body: SingleChildScrollView(child: ReadOnlyDetailBody(draft: draft)),
         ),
       ),
     );

@@ -425,7 +425,7 @@ void main() {
       (tester) async {
         await pumpForm(tester);
 
-        // Round 5 item 20: the sticky progress line replaces the caption.
+        // R7-8: the summary above Save replaces the sticky progress bar.
         final caption = find.byKey(const ValueKey('progress-missing-line'));
         await tester.tap(caption);
         await tester.pumpAndSettle();
@@ -449,8 +449,10 @@ void main() {
       ).thenAnswer((_) async => DataSuccess(makeActivity(withPhoto: false)));
       await pumpForm(tester, id: 7, size: const Size(400, 500));
 
-      // Round 5 item 20: the sticky progress line replaces the caption.
+      // R7-8: the summary sits above Save at the bottom of the form.
       final caption = find.byKey(const ValueKey('progress-missing-line'));
+      await tester.ensureVisible(caption);
+      await tester.pumpAndSettle();
       await tester.tap(caption);
       await tester.pumpAndSettle();
 
@@ -765,7 +767,7 @@ void main() {
     ) async {
       await pumpForm(tester, id: 7);
 
-      expect(find.textContaining(en.readOnlyChip), findsOneWidget);
+      expect(find.textContaining(en.readOnlyChip), findsNothing);
       expect(find.byType(TextField), findsNothing);
       expect(find.text('DH-001'), findsOneWidget);
       expect(find.textContaining('9.800'), findsOneWidget);

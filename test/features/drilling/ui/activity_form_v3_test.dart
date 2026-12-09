@@ -236,11 +236,16 @@ void main() {
       },
     );
 
-    testWidgets('shows 1/6 by default, 4/6, and 6/6 progress math', (
+    // R7-8: the progress bar is gone; the summary above Save names the
+    // unfilled cards and disappears when all six are filled.
+    testWidgets('names the unfilled cards and hides when all 6 are filled', (
       tester,
     ) async {
       await pumpForm(tester, locale: const Locale('id'));
-      expect(find.text('1/6 lengkap'), findsOneWidget);
+      expect(
+        find.text('Belum: ID Lubang, Akselerometer, Giroskop, Foto, Status'),
+        findsOneWidget,
+      );
 
       when(() => repo.getById(7)).thenAnswer(
         (_) async => DataSuccess(
@@ -253,7 +258,7 @@ void main() {
         ),
       );
       await pumpForm(tester, id: 7, locale: const Locale('id'));
-      expect(find.text('4/6 lengkap'), findsOneWidget);
+      expect(find.text('Belum: Giroskop, Foto'), findsOneWidget);
 
       when(() => repo.getById(8)).thenAnswer(
         (_) async => DataSuccess(
@@ -269,7 +274,7 @@ void main() {
         ),
       );
       await pumpForm(tester, id: 8, locale: const Locale('id'));
-      expect(find.text('6/6 lengkap'), findsOneWidget);
+      expect(find.byKey(const ValueKey('progress-missing-line')), findsNothing);
     });
   });
 
@@ -348,7 +353,7 @@ void main() {
           find.descendant(
             of: accelCard,
             matching: find.byWidgetPredicate(
-              (w) => w is CustomPaint && w.painter is BubbleLevelPainter,
+              (w) => w is CustomPaint && w.painter is IsometricAxesPainter,
             ),
           ),
           findsOneWidget,
