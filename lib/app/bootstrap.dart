@@ -28,6 +28,7 @@ Future<Widget> bootstrap({
   ImageService? images,
   ErrorLogService? errorLog,
   AppEnv? env,
+  bool showSplash = false,
 }) async {
   final appEnv = env ?? AppEnv.fromEnvironment();
   final log =
@@ -95,7 +96,7 @@ Future<Widget> bootstrap({
           create: (_) => ActivityFormCubit(repo, sensorService, imageService),
         ),
       ],
-      child: DrillingApp(router: router, env: appEnv),
+      child: DrillingApp(router: router, env: appEnv, showSplash: showSplash),
     ),
   );
 }

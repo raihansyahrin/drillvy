@@ -46,5 +46,5 @@ Future<void> main() async {
     unawaited(recordSafely(error, stack, 'platform'));
     return true;
   };
-  runApp(await bootstrap(errorLog: errorLog));
+  runApp(await bootstrap(errorLog: errorLog, showSplash: true));
 }
