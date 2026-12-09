@@ -184,8 +184,9 @@ void main() {
     final submitted = await tester.runAsync(
       () => repo.watchByStatus(RecordStatus.submitted).first,
     );
-    expect(drafts, hasLength(3));
-    expect(submitted, hasLength(3));
+    // Sample set: 17 records spread over a year, 8 of them submitted.
+    expect(drafts, hasLength(9));
+    expect(submitted, hasLength(8));
   });
 
   testWidgets('show guide again resets the coachmark flags', (tester) async {

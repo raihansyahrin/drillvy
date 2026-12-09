@@ -550,4 +550,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSectionDeveloper => 'Pengembang';
+
+  @override
+  String get groupToday => 'Hari ini';
+
+  @override
+  String get groupYesterday => 'Kemarin';
+
+  @override
+  String get groupLast7 => '7 hari terakhir';
+
+  @override
+  String get groupLast30 => '30 hari terakhir';
 }

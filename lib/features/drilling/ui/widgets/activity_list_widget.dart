@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/app_nav_bar.dart';
 import '../../../../core/config/app_env.dart';
@@ -14,7 +15,9 @@ import '../../../settings/data/sample_data_seeder.dart';
 import '../../data/models/drilling_activity_model.dart';
 import '../cubit/activity_list_cubit.dart';
 import '../cubit/activity_list_state.dart';
+import '../cubit/date_groups.dart';
 import 'activity_card_widget.dart';
+import 'activity_date_header.dart';
 import 'activity_filter_sheet.dart';
 import 'activity_grid_card_widget.dart';
 import 'empty_state_widget.dart';
@@ -167,51 +170,21 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
                             .setFilter(ActivityListFilter.none),
                       ),
                     )
-                  else if (widget.gridView)
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        top: AppTokens.space12,
-                        bottom: AppNavBar.bottomClearance(context),
-                        right: rightReserve,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: _buildGrid(
-                          context,
-                          state.visible,
-                          columns: wide ? 3 : 2,
-                        ),
-                      ),
-                    )
-                  else if (wide)
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        top: AppTokens.space12,
-                        bottom: AppNavBar.bottomClearance(context),
-                        right: rightReserve,
-                      ),
-                      sliver: _buildRowsSliver(context, state.visible),
-                    )
                   else
                     SliverPadding(
                       padding: EdgeInsets.only(
                         top: AppTokens.space12,
                         bottom: AppNavBar.bottomClearance(context),
+                        right: rightReserve,
                       ),
-                      sliver: state.visible.length >= 200
-                          ? SliverPrototypeExtentList.builder(
-                              prototypeItem: ActivityCardWidget(
-                                activity: state.visible.first,
-                                onTap: () {},
-                              ),
-                              itemCount: state.visible.length,
-                              itemBuilder: (context, index) =>
-                                  _buildCard(context, state.visible[index]),
-                            )
-                          : SliverList.builder(
-                              itemCount: state.visible.length,
-                              itemBuilder: (context, index) =>
-                                  _buildCard(context, state.visible[index]),
-                            ),
+                      sliver: SliverMainAxisGroup(
+                        slivers: _groupedSlivers(
+                          context,
+                          state.visible,
+                          wide: wide,
+                          sort: state.filter.sort,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -220,6 +193,76 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
         );
       },
     );
+  }
+
+  // Newest and oldest sorts get a pinned date header per group. Other sorts
+  // keep one plain list. Grouping is O(n) per build; items stay lazy.
+  List<Widget> _groupedSlivers(
+    BuildContext context,
+    List<DrillingActivityModel> visible, {
+    required bool wide,
+    required ListSort sort,
+  }) {
+    if (sort != ListSort.newest && sort != ListSort.oldest) {
+      return [_itemsSliver(context, visible, wide: wide)];
+    }
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final groups = groupByDate(
+      visible,
+      DateTime.now(),
+      newestFirst: sort == ListSort.newest,
+    );
+    return [
+      for (final group in groups)
+        SliverMainAxisGroup(
+          key: ValueKey('${group.kind.name}-${group.month}'),
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: ActivityDateHeaderDelegate(
+                _groupLabel(group, l10n, locale),
+              ),
+            ),
+            _itemsSliver(context, group.items, wide: wide),
+          ],
+        ),
+    ];
+  }
+
+  String _groupLabel(DateGroup group, AppLocalizations l10n, String locale) =>
+      switch (group.kind) {
+        DateGroupKind.today => l10n.groupToday,
+        DateGroupKind.yesterday => l10n.groupYesterday,
+        DateGroupKind.last7 => l10n.groupLast7,
+        DateGroupKind.last30 => l10n.groupLast30,
+        DateGroupKind.month => DateFormat.yMMMM(locale).format(group.month!),
+      };
+
+  Widget _itemsSliver(
+    BuildContext context,
+    List<DrillingActivityModel> items, {
+    required bool wide,
+  }) {
+    if (widget.gridView) {
+      return SliverToBoxAdapter(
+        child: _buildGrid(context, items, columns: wide ? 3 : 2),
+      );
+    }
+    if (wide) return _buildRowsSliver(context, items);
+    return items.length >= 200
+        ? SliverPrototypeExtentList.builder(
+            prototypeItem: ActivityCardWidget(
+              activity: items.first,
+              onTap: () {},
+            ),
+            itemCount: items.length,
+            itemBuilder: (context, index) => _buildCard(context, items[index]),
+          )
+        : SliverList.builder(
+            itemCount: items.length,
+            itemBuilder: (context, index) => _buildCard(context, items[index]),
+          );
   }
 
   void _openActivity(BuildContext context, DrillingActivityModel item) {

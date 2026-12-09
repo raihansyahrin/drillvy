@@ -1069,6 +1069,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Developer'**
   String get settingsSectionDeveloper;
+
+  /// No description provided for @groupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get groupToday;
+
+  /// No description provided for @groupYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get groupYesterday;
+
+  /// No description provided for @groupLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get groupLast7;
+
+  /// No description provided for @groupLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get groupLast30;
 }
 
 class _AppLocalizationsDelegate

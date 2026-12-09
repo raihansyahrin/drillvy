@@ -250,5 +250,9 @@
   "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
   "settingsSectionAppearance": "Tampilan",
   "settingsSectionHelp": "Bantuan",
-  "settingsSectionDeveloper": "Pengembang"
+  "settingsSectionDeveloper": "Pengembang",
+  "groupToday": "Hari ini",
+  "groupYesterday": "Kemarin",
+  "groupLast7": "7 hari terakhir",
+  "groupLast30": "30 hari terakhir"
 }

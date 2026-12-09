@@ -551,4 +551,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionDeveloper => 'Developer';
+
+  @override
+  String get groupToday => 'Today';
+
+  @override
+  String get groupYesterday => 'Yesterday';
+
+  @override
+  String get groupLast7 => 'Last 7 days';
+
+  @override
+  String get groupLast30 => 'Last 30 days';
 }

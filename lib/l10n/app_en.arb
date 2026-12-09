@@ -250,5 +250,9 @@
   "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
   "settingsSectionAppearance": "Appearance",
   "settingsSectionHelp": "Help",
-  "settingsSectionDeveloper": "Developer"
+  "settingsSectionDeveloper": "Developer",
+  "groupToday": "Today",
+  "groupYesterday": "Yesterday",
+  "groupLast7": "Last 7 days",
+  "groupLast30": "Last 30 days"
 }
