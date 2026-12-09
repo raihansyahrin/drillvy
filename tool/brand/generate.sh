@@ -95,14 +95,14 @@ done
 SPLASH_LOGO="$ROOT/assets/brand/logo.png"
 render_svg "$SRC_DIR/logo-mark.svg" "$SPLASH_LOGO" 1152 1152 1 0.735632
 
-# 4b. Full-screen splash background (1290x2796 opaque black + top-left orange glow fading by ~45% height)
+# 4b. Full-screen splash background (1290x2796 opaque black, top-left glow to ~85% of the diagonal, bottom-right glow)
 SPLASH_BG="$ROOT/assets/brand/splash-bg.png"
 SPLASH_BG_HTML="$TMP_DIR/splash-bg.html"
 cat > "$SPLASH_BG_HTML" <<'EOF'
 <!doctype html>
 <html>
 <head><meta charset="utf-8"></head>
-<body style="margin:0;padding:0;width:1290px;height:2796px;overflow:hidden;background-color:#000000;background-image:radial-gradient(ellipse 95% 45% at 0% 0%, rgba(252,76,2,0.24) 0%, rgba(252,76,2,0.06) 50%, rgba(252,76,2,0) 100%),linear-gradient(to bottom, rgba(252,76,2,0.08) 0%, rgba(252,76,2,0) 32%);">
+<body style="margin:0;padding:0;width:1290px;height:2796px;overflow:hidden;background-color:#000000;background-image:radial-gradient(circle 2617px at 0 0, rgba(252,76,2,0.45) 0%, rgba(252,76,2,0) 100%),radial-gradient(circle 1400px at 100% 100%, rgba(252,76,2,0.18) 0%, rgba(252,76,2,0) 100%);">
 </body>
 </html>
 EOF
