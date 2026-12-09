@@ -208,7 +208,14 @@
   "filterNoResults": "Tidak ada hasil",
   "filterResetAction": "Reset filter",
   "filterButtonLabel": "Filter",
-  "sensorAverageCaption": "Rata-rata 1 detik",
+  "sensorAverageCaption": "Rata-rata 1 detik terakhir",
+  "sensorAxesCaption": "Arah gravitasi terhadap sumbu X, Y, Z",
+  "sensorGyroCaption": "Bar menunjukkan kecepatan putar dari -{scale} sampai +{scale} rad/s",
+  "@sensorGyroCaption": {
+    "placeholders": {
+      "scale": { "type": "String" }
+    }
+  },
   "sensorTiltLabel": "Kemiringan {degrees}°",
   "@sensorTiltLabel": {
     "placeholders": {
@@ -224,8 +231,8 @@
   "emptyDate": "Belum ada tanggal",
   "emptyHoleId": "Belum ada ID lubang",
   "filterSortSection": "Urutkan",
-  "sortCompleteFirst": "Selesai",
-  "sortNotCompleteFirst": "Belum selesai",
+  "sortCompleteFirst": "Status: Selesai",
+  "sortNotCompleteFirst": "Status: Belum selesai",
   "sortNewest": "Terbaru",
   "sortOldest": "Terlama",
   "sortHoleIdAsc": "Hole ID A-Z",

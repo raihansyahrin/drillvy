@@ -98,10 +98,10 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _SectionLabel(text: l10n.filterStatusSection, tokens: tokens),
-          const SizedBox(height: AppTokens.space8),
+          const SizedBox(height: AppTokens.space4),
           Wrap(
             spacing: AppTokens.space8,
-            runSpacing: AppTokens.space8,
+            runSpacing: AppTokens.space4,
             children: [
               _FilterChip(
                 label: l10n.filterAll,
@@ -120,12 +120,12 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
               ),
             ],
           ),
-          const SizedBox(height: AppTokens.space12),
-          _SectionLabel(text: l10n.filterDateSection, tokens: tokens),
           const SizedBox(height: AppTokens.space8),
+          _SectionLabel(text: l10n.filterDateSection, tokens: tokens),
+          const SizedBox(height: AppTokens.space4),
           Wrap(
             spacing: AppTokens.space8,
-            runSpacing: AppTokens.space8,
+            runSpacing: AppTokens.space4,
             children: [
               _FilterChip(
                 label: l10n.filterAll,
@@ -154,12 +154,12 @@ class _ActivityFilterSheetState extends State<_ActivityFilterSheet> {
               ),
             ],
           ),
-          const SizedBox(height: AppTokens.space12),
-          _SectionLabel(text: l10n.filterSortSection, tokens: tokens),
           const SizedBox(height: AppTokens.space8),
+          _SectionLabel(text: l10n.filterSortSection, tokens: tokens),
+          const SizedBox(height: AppTokens.space4),
           Wrap(
             spacing: AppTokens.space8,
-            runSpacing: AppTokens.space8,
+            runSpacing: AppTokens.space4,
             children: [
               _FilterChip(
                 label: l10n.sortNewest,
@@ -248,7 +248,7 @@ class _FilterChip extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.space16,
+                horizontal: AppTokens.space12,
                 vertical: AppTokens.space8,
               ),
               child: Row(

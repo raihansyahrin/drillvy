@@ -454,7 +454,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterButtonLabel => 'Filter';
 
   @override
-  String get sensorAverageCaption => 'Average of 1 s';
+  String get sensorAverageCaption => 'Average of the last 1 second';
+
+  @override
+  String get sensorAxesCaption => 'Gravity direction against the X, Y, Z axes';
+
+  @override
+  String sensorGyroCaption(String scale) {
+    return 'Bars show rotation speed from -$scale to +$scale rad/s';
+  }
 
   @override
   String sensorTiltLabel(String degrees) {
@@ -488,10 +496,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterSortSection => 'Sort';
 
   @override
-  String get sortCompleteFirst => 'Complete first';
+  String get sortCompleteFirst => 'Status: Complete';
 
   @override
-  String get sortNotCompleteFirst => 'Incomplete first';
+  String get sortNotCompleteFirst => 'Status: Incomplete';
 
   @override
   String get sortNewest => 'Newest';

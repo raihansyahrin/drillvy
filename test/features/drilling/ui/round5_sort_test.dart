@@ -158,10 +158,10 @@ void main() {
       expect(find.text('Newest'), findsOneWidget);
       expect(find.text('Oldest'), findsOneWidget);
       expect(find.text('Hole ID A-Z'), findsOneWidget);
-      expect(find.text('Complete first'), findsOneWidget);
-      expect(find.text('Incomplete first'), findsOneWidget);
+      expect(find.text('Status: Complete'), findsOneWidget);
+      expect(find.text('Status: Incomplete'), findsOneWidget);
 
-      await tester.tap(find.text('Complete first'));
+      await tester.tap(find.text('Status: Complete'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
@@ -202,8 +202,8 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Incomplete first'));
-      await tester.tap(find.text('Incomplete first'));
+      await tester.ensureVisible(find.text('Status: Incomplete'));
+      await tester.tap(find.text('Status: Incomplete'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();

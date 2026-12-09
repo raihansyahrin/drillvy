@@ -905,8 +905,20 @@ abstract class AppLocalizations {
   /// No description provided for @sensorAverageCaption.
   ///
   /// In en, this message translates to:
-  /// **'Average of 1 s'**
+  /// **'Average of the last 1 second'**
   String get sensorAverageCaption;
+
+  /// No description provided for @sensorAxesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Gravity direction against the X, Y, Z axes'**
+  String get sensorAxesCaption;
+
+  /// No description provided for @sensorGyroCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars show rotation speed from -{scale} to +{scale} rad/s'**
+  String sensorGyroCaption(String scale);
 
   /// No description provided for @sensorTiltLabel.
   ///
@@ -965,13 +977,13 @@ abstract class AppLocalizations {
   /// No description provided for @sortCompleteFirst.
   ///
   /// In en, this message translates to:
-  /// **'Complete first'**
+  /// **'Status: Complete'**
   String get sortCompleteFirst;
 
   /// No description provided for @sortNotCompleteFirst.
   ///
   /// In en, this message translates to:
-  /// **'Incomplete first'**
+  /// **'Status: Incomplete'**
   String get sortNotCompleteFirst;
 
   /// No description provided for @sortNewest.

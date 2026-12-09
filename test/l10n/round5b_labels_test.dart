@@ -12,10 +12,10 @@ void main() {
   test('status and sort labels per language', () {
     expect(en.statusNotComplete, 'Incomplete');
     expect(id.statusNotComplete, 'Belum Selesai');
-    expect(en.sortCompleteFirst, 'Complete first');
-    expect(en.sortNotCompleteFirst, 'Incomplete first');
-    expect(id.sortCompleteFirst, 'Selesai');
-    expect(id.sortNotCompleteFirst, 'Belum selesai');
+    expect(en.sortCompleteFirst, 'Status: Complete');
+    expect(en.sortNotCompleteFirst, 'Status: Incomplete');
+    expect(id.sortCompleteFirst, 'Status: Selesai');
+    expect(id.sortNotCompleteFirst, 'Status: Belum selesai');
   });
 
   test('guard: no Indonesian " dulu" in the English file', () {
