@@ -92,6 +92,21 @@ class ActivityFormState extends Equatable {
     submittedAt: submittedAt == null ? this.submittedAt : submittedAt(),
   );
 
+  // Fields still empty for a submit, in card order (the same order as the UI).
+  Set<ActivityField> get missingFields =>
+      ActivityValidatorHelper.forSubmit(draft);
+
+  ActivityField? get firstMissingField =>
+      ActivityField.values.where(missingFields.contains).firstOrNull;
+
+  ActivityField? get firstInvalidField =>
+      ActivityField.values.where(invalid.contains).firstOrNull;
+
+  bool get hasHoleId => draft.holeId.trim().isNotEmpty;
+
+  // Unsaved edits on an open form: closing must ask before it discards them.
+  bool get needsDiscardConfirm => !readOnly && isDirty;
+
   @override
   List<Object?> get props => [
     status,

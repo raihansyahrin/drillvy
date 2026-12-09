@@ -94,30 +94,11 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     }
   }
 
-  static int _filledFieldCount(ActivityDraftModel draft) {
-    var count = 0;
-    if (draft.activityDate != null) count++;
-    if (draft.holeId.trim().isNotEmpty) count++;
-    if (draft.accelerometer != null) count++;
-    if (draft.gyroscope != null) count++;
-    if (draft.photoPath != null && draft.photoPath!.isNotEmpty) count++;
-    if (draft.workStatus != null) count++;
-    return count;
-  }
-
-  static Set<ActivityField> _missingFields(ActivityDraftModel draft) => {
-    if (draft.activityDate == null) ActivityField.activityDate,
-    if (draft.holeId.trim().isEmpty) ActivityField.holeId,
-    if (draft.accelerometer == null) ActivityField.accelerometer,
-    if (draft.gyroscope == null) ActivityField.gyroscope,
-    if (draft.photoPath == null || draft.photoPath!.isEmpty)
-      ActivityField.photo,
-    if (draft.workStatus == null) ActivityField.workStatus,
-  };
-
   // Names of the unfilled cards, comma separated; empty when all are filled.
-  static String _missingNames(AppLocalizations l10n, ActivityDraftModel draft) {
-    final missing = _missingFields(draft);
+  static String _missingNames(
+    AppLocalizations l10n,
+    Set<ActivityField> missing,
+  ) {
     return [
       for (final field in ActivityField.values)
         if (missing.contains(field)) _fieldName(l10n, field),
@@ -388,14 +369,13 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
 
   Future<void> _handleClosePressed(ActivityFormState state) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    if (!state.readOnly && state.isDirty) {
-      final hasHoleId = state.draft.holeId.trim().isNotEmpty;
+    if (state.needsDiscardConfirm) {
       final action = await showAppDialog<DiscardAction>(
         context: context,
-        builder: (_) => DiscardDialogWidget(hasHoleId: hasHoleId),
+        builder: (_) => DiscardDialogWidget(hasHoleId: state.hasHoleId),
       );
       if (!mounted) return;
-      if (action == DiscardAction.saveDraft && hasHoleId) {
+      if (action == DiscardAction.saveDraft && state.hasHoleId) {
         _onSaveDraft();
       } else if (action == DiscardAction.discard) {
         _closeRoute();
@@ -474,17 +454,6 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
         FailureCode.photoPermissionDenied => l10n.photoPermissionDenied,
         _ => l10n.errorGeneric,
       };
-
-  static const _fieldOrder = ActivityField.values;
-
-  void _focusFirstInvalid(Set<ActivityField> invalid) {
-    for (final field in _fieldOrder) {
-      if (invalid.contains(field)) {
-        _jumpToField(field);
-        return;
-      }
-    }
-  }
 
   /// Scrolls the card of [field] into view and focuses it when it is a text field.
   void _jumpToField(ActivityField field) {
@@ -583,7 +552,8 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     }
 
     if (current.invalid.isNotEmpty && current.invalid != previous.invalid) {
-      _focusFirstInvalid(current.invalid);
+      final first = current.firstInvalidField;
+      if (first != null) _jumpToField(first);
     }
 
     if (current.duplicate != null && current.duplicate != previous.duplicate) {
@@ -1137,19 +1107,18 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                             ({
                                               bool readOnly,
                                               bool isSaving,
-                                              int filled,
+                                              int remaining,
                                               String missing,
                                             })
                                           >(
                                             selector: (state) => (
                                               readOnly: state.readOnly,
                                               isSaving: state.isSaving,
-                                              filled: _filledFieldCount(
-                                                state.draft,
-                                              ),
+                                              remaining:
+                                                  state.missingFields.length,
                                               missing: _missingNames(
                                                 l10n,
-                                                state.draft,
+                                                state.missingFields,
                                               ),
                                             ),
                                             builder: (context, actions) {
@@ -1204,16 +1173,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                                         child: InkWell(
                                                           // Tap jumps to the first unfilled card.
                                                           onTap: () {
-                                                            final first = ActivityField
-                                                                .values
-                                                                .where(
-                                                                  _missingFields(
-                                                                    _cubit
-                                                                        .state
-                                                                        .draft,
-                                                                  ).contains,
-                                                                )
-                                                                .firstOrNull;
+                                                            final first = _cubit
+                                                                .state
+                                                                .firstMissingField;
                                                             if (first != null) {
                                                               _jumpToField(
                                                                 first,
@@ -1252,7 +1214,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
                                                       isSaving:
                                                           actions.isSaving,
                                                       remainingCount:
-                                                          6 - actions.filled,
+                                                          actions.remaining,
                                                       onSubmit: _onSubmit,
                                                       onSaveDraft: _onSaveDraft,
                                                     ),
@@ -1517,7 +1479,7 @@ class _FormPopScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocSelector<ActivityFormCubit, ActivityFormState, bool>(
-      selector: (state) => state.readOnly || !state.isDirty,
+      selector: (state) => !state.needsDiscardConfirm,
       builder: (context, canPop) => PopScope(
         canPop: canPop,
         onPopInvokedWithResult: (didPop, result) {
