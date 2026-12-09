@@ -380,12 +380,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordDetailTitle => 'Record detail';
 
   @override
-  String readOnlyChipWithTime(String dateTime) {
-    return 'Read-only · Submitted $dateTime';
+  String submittedAtLine(String dateTime) {
+    return 'Submitted $dateTime';
   }
-
-  @override
-  String get readOnlyChip => 'Read-only · Submitted';
 
   @override
   String draftEditedChipWithTime(String dateTime) {
@@ -551,6 +548,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionDeveloper => 'Developer';
+
+  @override
+  String get removeSamples => 'Remove all sample data';
+
+  @override
+  String get removeSamplesConfirmTitle => 'Remove sample data?';
+
+  @override
+  String get removeSamplesConfirmBody =>
+      'Sample records will be deleted. Records you added yourself stay.';
+
+  @override
+  String get removeSamplesDone => 'Sample data removed';
 
   @override
   String get groupToday => 'Today';

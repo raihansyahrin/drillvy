@@ -175,13 +175,12 @@
   "viewAction": "Lihat",
   "editDraftTitle": "Ubah draf",
   "recordDetailTitle": "Detail catatan",
-  "readOnlyChipWithTime": "Baca-saja · Terkirim {dateTime}",
-  "@readOnlyChipWithTime": {
+  "submittedAtLine": "Terkirim {dateTime}",
+  "@submittedAtLine": {
     "placeholders": {
       "dateTime": { "type": "String" }
     }
   },
-  "readOnlyChip": "Baca-saja · Terkirim",
   "draftEditedChipWithTime": "Draf · diubah {dateTime}",
   "@draftEditedChipWithTime": {
     "placeholders": {
@@ -251,6 +250,10 @@
   "settingsSectionAppearance": "Tampilan",
   "settingsSectionHelp": "Bantuan",
   "settingsSectionDeveloper": "Pengembang",
+  "removeSamples": "Hapus semua data contoh",
+  "removeSamplesConfirmTitle": "Hapus data contoh?",
+  "removeSamplesConfirmBody": "Data contoh akan dihapus. Data yang kamu buat sendiri tetap ada.",
+  "removeSamplesDone": "Data contoh dihapus",
   "groupToday": "Hari ini",
   "groupYesterday": "Kemarin",
   "groupLast7": "7 hari terakhir",

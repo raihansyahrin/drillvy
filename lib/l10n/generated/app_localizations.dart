@@ -764,17 +764,11 @@ abstract class AppLocalizations {
   /// **'Record detail'**
   String get recordDetailTitle;
 
-  /// No description provided for @readOnlyChipWithTime.
+  /// No description provided for @submittedAtLine.
   ///
   /// In en, this message translates to:
-  /// **'Read-only · Submitted {dateTime}'**
-  String readOnlyChipWithTime(String dateTime);
-
-  /// No description provided for @readOnlyChip.
-  ///
-  /// In en, this message translates to:
-  /// **'Read-only · Submitted'**
-  String get readOnlyChip;
+  /// **'Submitted {dateTime}'**
+  String submittedAtLine(String dateTime);
 
   /// No description provided for @draftEditedChipWithTime.
   ///
@@ -1069,6 +1063,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Developer'**
   String get settingsSectionDeveloper;
+
+  /// No description provided for @removeSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all sample data'**
+  String get removeSamples;
+
+  /// No description provided for @removeSamplesConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sample data?'**
+  String get removeSamplesConfirmTitle;
+
+  /// No description provided for @removeSamplesConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample records will be deleted. Records you added yourself stay.'**
+  String get removeSamplesConfirmBody;
+
+  /// No description provided for @removeSamplesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data removed'**
+  String get removeSamplesDone;
 
   /// No description provided for @groupToday.
   ///

@@ -653,7 +653,7 @@ void main() {
 
   group('B8 Info button beside the list caption', () {
     testWidgets(
-      'info button sits left of the Draf caption on both tabs with >= 56 dp tap target',
+      'info button sits left of the Draf caption on both tabs with >= 48 dp tap target',
       (tester) async {
         final handle = tester.ensureSemantics();
         await pumpAppShell(tester, initialLocation: '/');
@@ -678,8 +678,8 @@ void main() {
         expect(infoIconRect.right, lessThanOrEqualTo(captionRect.left + 1));
         expect(infoRect.left, lessThanOrEqualTo(captionRect.left));
         expect(infoRect.right, greaterThanOrEqualTo(captionRect.right));
-        expect(infoRect.width, greaterThanOrEqualTo(56));
-        expect(infoRect.height, greaterThanOrEqualTo(56));
+        expect(infoRect.width, greaterThanOrEqualTo(48));
+        expect(infoRect.height, greaterThanOrEqualTo(48));
 
         await tester.tap(infoFinder);
         await tester.pumpAndSettle();

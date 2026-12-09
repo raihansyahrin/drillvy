@@ -379,12 +379,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get recordDetailTitle => 'Detail catatan';
 
   @override
-  String readOnlyChipWithTime(String dateTime) {
-    return 'Baca-saja · Terkirim $dateTime';
+  String submittedAtLine(String dateTime) {
+    return 'Terkirim $dateTime';
   }
-
-  @override
-  String get readOnlyChip => 'Baca-saja · Terkirim';
 
   @override
   String draftEditedChipWithTime(String dateTime) {
@@ -550,6 +547,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSectionDeveloper => 'Pengembang';
+
+  @override
+  String get removeSamples => 'Hapus semua data contoh';
+
+  @override
+  String get removeSamplesConfirmTitle => 'Hapus data contoh?';
+
+  @override
+  String get removeSamplesConfirmBody =>
+      'Data contoh akan dihapus. Data yang kamu buat sendiri tetap ada.';
+
+  @override
+  String get removeSamplesDone => 'Data contoh dihapus';
 
   @override
   String get groupToday => 'Hari ini';

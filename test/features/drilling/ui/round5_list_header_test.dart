@@ -130,7 +130,7 @@ void main() {
 
     // Item 29: equal hit-area height, equal outer distances, same vertical centre.
     expect(infoRect.height, filterRect.height);
-    expect(infoRect.height, closeTo(56, 1));
+    expect(infoRect.height, closeTo(48, 1));
     expect(infoRect.left, closeTo(360 - filterRect.right, 1));
     expect(infoRect.center.dy, closeTo(filterRect.center.dy, 1));
 

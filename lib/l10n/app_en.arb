@@ -175,13 +175,12 @@
   "viewAction": "View",
   "editDraftTitle": "Edit draft",
   "recordDetailTitle": "Record detail",
-  "readOnlyChipWithTime": "Read-only · Submitted {dateTime}",
-  "@readOnlyChipWithTime": {
+  "submittedAtLine": "Submitted {dateTime}",
+  "@submittedAtLine": {
     "placeholders": {
       "dateTime": { "type": "String" }
     }
   },
-  "readOnlyChip": "Read-only · Submitted",
   "draftEditedChipWithTime": "Draft · edited {dateTime}",
   "@draftEditedChipWithTime": {
     "placeholders": {
@@ -251,6 +250,10 @@
   "settingsSectionAppearance": "Appearance",
   "settingsSectionHelp": "Help",
   "settingsSectionDeveloper": "Developer",
+  "removeSamples": "Remove all sample data",
+  "removeSamplesConfirmTitle": "Remove sample data?",
+  "removeSamplesConfirmBody": "Sample records will be deleted. Records you added yourself stay.",
+  "removeSamplesDone": "Sample data removed",
   "groupToday": "Today",
   "groupYesterday": "Yesterday",
   "groupLast7": "Last 7 days",

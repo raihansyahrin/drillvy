@@ -149,8 +149,8 @@ void main() {
         );
         expect(tapTarget, findsOneWidget);
         final tapSize = tester.getSize(tapTarget);
-        expect(tapSize.width, greaterThanOrEqualTo(56));
-        expect(tapSize.height, greaterThanOrEqualTo(56));
+        expect(tapSize.width, greaterThanOrEqualTo(48));
+        expect(tapSize.height, greaterThanOrEqualTo(48));
 
         final circleFinder = find.descendant(
           of: notice,

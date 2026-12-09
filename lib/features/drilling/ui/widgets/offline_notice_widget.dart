@@ -56,11 +56,11 @@ class OfflineNoticeWidget extends StatelessWidget {
         onTap: () => _showInfoSheet(context),
         radius: AppTokens.radius28,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Center(
             widthFactor: 1,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppTokens.space8),
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
               child: Container(
                 height: 40,
                 padding: const EdgeInsets.symmetric(
