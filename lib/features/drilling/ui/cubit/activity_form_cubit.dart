@@ -33,6 +33,9 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
   DrillingActivityModel? _lastDeleted;
   bool _autosaving = false;
   bool _checkDuplicateNoticeOnAutosave = false;
+  bool _discarded = false;
+  // Autosaves run one after another, so discard can wait for the last one.
+  Future<void> _autosaveRun = Future.value();
   final Set<String> _pendingPhotoDeletions = {};
 
   static String? suggestNextHoleId(String? latest) {
@@ -52,6 +55,7 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
   Future<void> load(int? id, {bool detail = false}) async {
     _autosaveTimer?.cancel();
     _pendingPhotoDeletions.clear();
+    _discarded = false;
     _checkDuplicateNoticeOnAutosave = id == null;
     if (id == null) {
       final now = _clock();
@@ -84,15 +88,17 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
     if (isClosed) return;
     switch (result) {
       case DataSuccess(:final data):
+        final readOnly = detail || data.recordStatus == RecordStatus.submitted;
         emit(
           ActivityFormState(
             status: ActivityFormStatus.loaded,
             draft: data.toDraft(),
-            readOnly: detail || data.recordStatus == RecordStatus.submitted,
+            readOnly: readOnly,
             lastSavedAt: data.updatedAt,
             submittedAt: data.recordStatus == RecordStatus.submitted
                 ? (data.submittedAt ?? data.updatedAt)
                 : null,
+            loadedDraft: readOnly ? null : data.toDraft(),
           ),
         );
       case DataFailed(:final failure):
@@ -247,7 +253,10 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
         isDirty: true,
       ),
     );
-    await _images.delete(previous);
+    // ponytail: the loaded photo stays on disk so discard can restore it; the orphan sweep removes it later.
+    if (previous != state.loadedDraft?.photoPath) {
+      await _images.delete(previous);
+    }
     if (!isClosed) {
       _scheduleAutosave();
     }
@@ -289,8 +298,17 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
     await _persistAutosave();
   }
 
-  Future<void> _persistAutosave() async {
-    if (isClosed || state.readOnly || state.isSaving || _autosaving) return;
+  Future<void> _persistAutosave() =>
+      _autosaveRun = _autosaveRun.then((_) => _writeAutosave());
+
+  Future<void> _writeAutosave() async {
+    if (isClosed ||
+        _discarded ||
+        state.readOnly ||
+        state.isSaving ||
+        _autosaving) {
+      return;
+    }
     if (ActivityValidatorHelper.forDraft(state.draft).isNotEmpty) return;
 
     _autosaving = true;
@@ -311,7 +329,11 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
 
       switch (result) {
         case DataSuccess(:final data):
-          await _deleteReplacedPhotos(keepPath: state.draft.photoPath);
+          // Keep the loaded photo file so a discard can restore it.
+          await _deleteReplacedPhotos(
+            keepPath: state.draft.photoPath,
+            keepLoaded: true,
+          );
           if (isClosed) return;
           emit(
             state.copyWith(
@@ -411,13 +433,33 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
     emit(state.copyWith(duplicate: () => null));
   }
 
-  Future<void> _deleteReplacedPhotos({String? keepPath}) async {
+  Future<void> _deleteReplacedPhotos({
+    String? keepPath,
+    bool keepLoaded = false,
+  }) async {
+    final loadedPhoto = keepLoaded ? state.loadedDraft?.photoPath : null;
     final toDelete = _pendingPhotoDeletions
-        .where((path) => path != keepPath)
+        .where((path) => path != keepPath && path != loadedPhoto)
         .toList();
     _pendingPhotoDeletions.clear();
     for (final path in toDelete) {
       await _images.delete(path);
+    }
+  }
+
+  // Drops this session's edits: restores the loaded draft, or deletes a new row.
+  Future<void> discardChanges() async {
+    _discarded = true;
+    _autosaveTimer?.cancel();
+    await _autosaveRun;
+    final loaded = state.loadedDraft;
+    if (loaded != null) {
+      final result = await _repo.saveDraft(loaded);
+      if (result case DataFailed(:final failure)) {
+        addError(failure, StackTrace.current);
+      }
+    } else if (state.draft.id != null) {
+      await deleteDraft();
     }
   }
 

@@ -378,7 +378,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       if (action == DiscardAction.saveDraft && state.hasHoleId) {
         _onSaveDraft();
       } else if (action == DiscardAction.discard) {
-        _closeRoute();
+        // Restore the database before the route closes, so the detail reloads the original.
+        await _cubit.discardChanges();
+        if (mounted) _closeRoute();
       }
       return;
     }

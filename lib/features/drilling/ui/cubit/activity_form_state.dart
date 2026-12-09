@@ -36,6 +36,7 @@ class ActivityFormState extends Equatable {
     this.isDirty = false,
     this.suggestedHoleId,
     this.submittedAt,
+    this.loadedDraft,
   });
 
   final ActivityFormStatus status;
@@ -53,6 +54,8 @@ class ActivityFormState extends Equatable {
   final bool isDirty;
   final String? suggestedHoleId;
   final DateTime? submittedAt;
+  // The editable draft as loaded from the database; discard restores it.
+  final ActivityDraftModel? loadedDraft;
 
   ActivityFormState copyWith({
     ActivityFormStatus? status,
@@ -90,6 +93,7 @@ class ActivityFormState extends Equatable {
         ? this.suggestedHoleId
         : suggestedHoleId(),
     submittedAt: submittedAt == null ? this.submittedAt : submittedAt(),
+    loadedDraft: loadedDraft,
   );
 
   // Fields still empty for a submit, in card order (the same order as the UI).
@@ -104,8 +108,13 @@ class ActivityFormState extends Equatable {
 
   bool get hasHoleId => draft.holeId.trim().isNotEmpty;
 
-  // Unsaved edits on an open form: closing must ask before it discards them.
-  bool get needsDiscardConfirm => !readOnly && isDirty;
+  // Unsaved or autosaved edits on an open form: closing must ask first.
+  bool get needsDiscardConfirm {
+    if (readOnly) return false;
+    if (isDirty) return true;
+    final loaded = loadedDraft;
+    return loaded != null ? loaded != draft : draft.id != null;
+  }
 
   @override
   List<Object?> get props => [
@@ -124,5 +133,6 @@ class ActivityFormState extends Equatable {
     isDirty,
     suggestedHoleId,
     submittedAt,
+    loadedDraft,
   ];
 }
