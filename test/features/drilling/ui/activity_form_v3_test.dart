@@ -280,7 +280,7 @@ void main() {
 
   group('S6 Form fields, diverging bars, photo card, and sticky Kirim', () {
     testWidgets(
-      'Hole ID uses 32 bold input and hides counter until near limit',
+      'Hole ID uses 20 bold input and hides counter until near limit',
       (tester) async {
         await pumpForm(tester, locale: const Locale('id'));
 
@@ -290,7 +290,7 @@ void main() {
             matching: find.byType(TextField),
           ),
         );
-        expect(field.style?.fontSize, 24);
+        expect(field.style?.fontSize, 20);
         expect(field.style?.fontWeight, FontWeight.bold);
         expect(find.text('0/50'), findsNothing);
       },
