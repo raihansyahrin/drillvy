@@ -216,10 +216,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activitiesTitle => 'Activities';
 
   @override
-  String get badgeDraft => 'DRAFT';
+  String get badgeDraft => 'Draft';
 
   @override
-  String get badgeSubmitted => 'SUBMITTED';
+  String get badgeSubmitted => 'Submitted';
 
   @override
   String fieldsCompleteCount(int count) {
@@ -360,5 +360,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String useSuggestion(String holeId) {
     return 'Use $holeId';
+  }
+
+  @override
+  String duplicateInlineWarning(String holeId, String date) {
+    return '$holeId on $date already exists.';
+  }
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String get editDraftTitle => 'Edit draft';
+
+  @override
+  String get recordDetailTitle => 'Record detail';
+
+  @override
+  String readOnlyChipWithTime(String dateTime) {
+    return 'Read-only · Submitted $dateTime';
+  }
+
+  @override
+  String get readOnlyChip => 'Read-only · Submitted';
+
+  @override
+  String get scrollToBottom => 'Scroll to bottom';
+
+  @override
+  String listCaptionDraft(int count) {
+    return 'DRAFTS · $count';
+  }
+
+  @override
+  String listCaptionSubmitted(int count) {
+    return 'SUBMITTED · $count, read-only';
   }
 }

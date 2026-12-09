@@ -108,8 +108,27 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
 
     return BlocBuilder<ActivityListCubit, ActivityListState>(
       builder: (context, state) => switch (state.status) {
-        ActivityListStatus.initial || ActivityListStatus.loading =>
-          AppSkeletonList(bottomPadding: AppNavBar.bottomClearance(context)),
+        ActivityListStatus.initial || ActivityListStatus.loading => Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppTokens.space20,
+                AppTokens.space16,
+                AppTokens.space20,
+                0,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppSkeleton(width: 140, height: 12, borderRadius: 6),
+              ),
+            ),
+            Expanded(
+              child: AppSkeletonList(
+                bottomPadding: AppNavBar.bottomClearance(context),
+              ),
+            ),
+          ],
+        ),
         ActivityListStatus.empty => EmptyStateWidget(
           message: widget.status == RecordStatus.draft
               ? l10n.emptyOffline
@@ -141,6 +160,27 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
                     context,
                   ),
                 ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.space20,
+                    AppTokens.space16,
+                    AppTokens.space20,
+                    0,
+                  ),
+                  child: Text(
+                    widget.status == RecordStatus.draft
+                        ? l10n.listCaptionDraft(state.items.length)
+                        : l10n.listCaptionSubmitted(state.items.length),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                      color: context.tokens.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
               SliverPadding(
                 padding: EdgeInsets.only(
                   top: AppTokens.space12,

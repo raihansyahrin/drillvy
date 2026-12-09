@@ -665,7 +665,7 @@ void main() {
         );
         final openExisting = find.descendant(
           of: notice,
-          matching: find.text(en.openExisting),
+          matching: find.text(en.viewAction),
         );
         expect(openExisting, findsOneWidget);
 
@@ -756,10 +756,8 @@ void main() {
     ) async {
       await pumpForm(tester, id: 7);
 
-      expect(find.text(en.readOnlySubmitted), findsOneWidget);
-      final input = tester.widget<TextField>(holeIdInput());
-      expect(input.readOnly, isTrue);
-      expect(input.enabled ?? true, isTrue);
+      expect(find.textContaining(en.readOnlyChip), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
       expect(find.text('DH-001'), findsOneWidget);
       expect(find.textContaining('9.800'), findsOneWidget);
     });

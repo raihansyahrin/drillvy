@@ -15,48 +15,67 @@ class DuplicateNoticeWidget extends StatelessWidget {
   final DrillingActivityModel duplicate;
   final VoidCallback onOpenExisting;
 
+  static final Map<String, DateFormat> _dateFormats = {};
+
+  static String _formatDate(DateTime date, String localeName) {
+    final formatter = _dateFormats.putIfAbsent(
+      localeName,
+      () => DateFormat.MMMd(localeName),
+    );
+    return formatter.format(date);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = Theme.of(context).extension<AppTokens>()!;
+    final tokens = context.tokens;
     final dateText = duplicate.activityDate == null
         ? ''
-        : DateFormat.yMMMd(l10n.localeName).format(duplicate.activityDate!);
+        : _formatDate(duplicate.activityDate!, l10n.localeName);
 
     return Semantics(
       liveRegion: true,
-      child: AppCard(
-        padding: const EdgeInsets.all(AppTokens.space12),
-        borderRadius: 16,
-        borderColor: tokens.warning,
-        showShadow: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppIcon(
-                  AppIcons.infoCircle,
-                  size: AppTokens.icon20,
-                  color: tokens.warning,
-                ),
-                const SizedBox(width: AppTokens.space8),
-                Expanded(
-                  child: Text(
-                    l10n.duplicateBody(duplicate.holeId, dateText),
-                    style: TextStyle(fontSize: 14, color: tokens.textPrimary),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.warning.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(
+            left: AppTokens.space12,
+            right: AppTokens.space4,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              AppIcon(
+                AppIcons.warningTriangle,
+                size: AppTokens.icon16,
+                color: tokens.warning,
+              ),
+              const SizedBox(width: AppTokens.space8),
+              Expanded(
+                child: Text(
+                  l10n.duplicateInlineWarning(duplicate.holeId, dateText),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: tokens.textPrimary,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppTokens.space8),
-            AppButton(
-              label: l10n.openExisting,
-              variant: AppButtonVariant.text,
-              onPressed: onOpenExisting,
-            ),
-          ],
+              ),
+              const SizedBox(width: AppTokens.space4),
+              AppButton(
+                label: l10n.viewAction,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.compact,
+                fontSize: 13,
+                onPressed: onOpenExisting,
+              ),
+            ],
+          ),
         ),
       ),
     );

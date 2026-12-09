@@ -26,12 +26,13 @@ import 'package:drillvy/features/drilling/ui/widgets/duplicate_notice_widget.dar
 import 'package:drillvy/features/drilling/ui/widgets/form_actions_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/read_only_detail_body.dart';
 import 'package:drillvy/features/drilling/ui/widgets/save_status_label_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/work_status_dropdown_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -57,6 +58,14 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   late final FocusNode _holeIdFocus;
   late final ScrollController _scrollController;
   late final ValueNotifier<bool> _showBottomFade;
+  late final ValueNotifier<bool> _showScrollDown;
+  final GlobalKey _submitKey = GlobalKey();
+  double? _submitTop;
+  // Read live at hit-test time, so a tap right after a scroll never hits a
+  // hidden or stale arrow.
+  bool _scrollDownActive = false;
+  double _submitHeight = 0;
+  double _pixelsAtMeasure = 0;
   late final AppLifecycleListener _lifecycleListener;
   bool _bottomFadeScheduled = false;
   final Map<ActivityField, GlobalKey> _fieldKeys = {
@@ -107,6 +116,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     );
     _holeIdFocus = FocusNode();
     _showBottomFade = ValueNotifier<bool>(false);
+    _showScrollDown = ValueNotifier<bool>(false);
     _scrollController = ScrollController()..addListener(_updateBottomFade);
     _lifecycleListener = AppLifecycleListener(
       onPause: () => unawaited(_cubit.flushAutosave()),
@@ -159,6 +169,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       ..removeListener(_updateBottomFade)
       ..dispose();
     _showBottomFade.dispose();
+    _showScrollDown.dispose();
     _holeIdFocus.dispose();
     _holeIdController.dispose();
     if (_ownsCubit) {
@@ -175,6 +186,54 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     if (_showBottomFade.value != shouldShow) {
       _showBottomFade.value = shouldShow;
     }
+    // The arrow must never cover the Submit button it would hide.
+    final showArrow = shouldShow && !_submitInArrowZone();
+    _scrollDownActive = showArrow;
+    if (_showScrollDown.value != showArrow) {
+      _showScrollDown.value = showArrow;
+    }
+  }
+
+  // Measured after layout; scrolling only moves it, so the current position
+  // is derived from the pixels at measurement. Keeps the check in sync with
+  // the scroll listener, without waiting a frame.
+  void _measureSubmit() {
+    final box = _submitKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) {
+      _submitTop = null;
+      return;
+    }
+    _submitTop = box.localToGlobal(Offset.zero).dy;
+    _submitHeight = box.size.height;
+    _pixelsAtMeasure = _scrollController.hasClients
+        ? _scrollController.position.pixels
+        : 0;
+  }
+
+  bool _submitInArrowZone() {
+    final top0 = _submitTop;
+    if (top0 == null || !_scrollController.hasClients) return false;
+    final top = top0 - (_scrollController.position.pixels - _pixelsAtMeasure);
+    final bottom = top + _submitHeight;
+    final viewportHeight = MediaQuery.sizeOf(context).height;
+    // Arrow occupies the bottom 64 dp (8 dp inset + 56 dp tap area).
+    return top < viewportHeight && bottom > viewportHeight - 64;
+  }
+
+  void _scrollToBottom() {
+    if (!_scrollController.hasClients) return;
+    final max = _scrollController.position.maxScrollExtent;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _scrollController.jumpTo(max);
+    } else {
+      unawaited(
+        _scrollController.animateTo(
+          max,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        ),
+      );
+    }
   }
 
   void _scheduleBottomFadeUpdate() {
@@ -182,6 +241,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     _bottomFadeScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _bottomFadeScheduled = false;
+      _measureSubmit();
       _updateBottomFade();
     });
   }
@@ -450,15 +510,26 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
         titleSpacing: 0,
         leadingWidth: showLeadingClose ? 56 : null,
         leading: showLeadingClose
-            ? IconButton(
-                style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
-                icon: AppIcon(
-                  AppIcons.xmark,
-                  size: AppTokens.icon24,
-                  color: tokens.textPrimary,
-                ),
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: () => unawaited(_handleClosePressed(_cubit.state)),
+            ? BlocSelector<ActivityFormCubit, ActivityFormState, bool>(
+                selector: (state) => state.readOnly,
+                builder: (context, readOnly) {
+                  final isCreate = widget.id == null && !readOnly;
+                  return IconButton(
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(56, 56),
+                    ),
+                    icon: AppIcon(
+                      isCreate ? AppIcons.xmark : AppIcons.navArrowLeft,
+                      size: AppTokens.icon24,
+                      color: tokens.textPrimary,
+                    ),
+                    tooltip: isCreate
+                        ? MaterialLocalizations.of(context).closeButtonTooltip
+                        : MaterialLocalizations.of(context).backButtonTooltip,
+                    onPressed: () =>
+                        unawaited(_handleClosePressed(_cubit.state)),
+                  );
+                },
               )
             : null,
         title: Padding(
@@ -466,14 +537,21 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
             left: showLeadingClose ? AppTokens.space4 : AppTokens.space20,
             right: AppTokens.space16,
           ),
-          child: Text(
-            l10n.newActivity,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: tokens.textPrimary,
+          child: BlocSelector<ActivityFormCubit, ActivityFormState, bool>(
+            selector: (state) => state.readOnly,
+            builder: (context, readOnly) => Text(
+              readOnly
+                  ? l10n.recordDetailTitle
+                  : (widget.id == null
+                        ? l10n.newActivity
+                        : l10n.editDraftTitle),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: tokens.textPrimary,
+              ),
             ),
           ),
         ),
@@ -516,447 +594,511 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
         child: SafeArea(
           top: true,
           bottom: false,
-          child:
-              BlocSelector<
-                ActivityFormCubit,
-                ActivityFormState,
-                ActivityFormStatus
-              >(
-                selector: (state) => state.status,
-                builder: (context, status) => switch (status) {
-                  ActivityFormStatus.initial || ActivityFormStatus.loading =>
-                    const Center(child: CircularProgressIndicator()),
-                  ActivityFormStatus.empty => Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
+          child: BlocSelector<ActivityFormCubit, ActivityFormState, ActivityFormStatus>(
+            selector: (state) => state.status,
+            builder: (context, status) => switch (status) {
+              ActivityFormStatus.initial || ActivityFormStatus.loading =>
+                const Center(child: CircularProgressIndicator()),
+              ActivityFormStatus.empty => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    l10n.errorGeneric,
+                    style: TextStyle(color: tokens.textPrimary),
+                  ),
+                ),
+              ),
+              ActivityFormStatus.error => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
                         l10n.errorGeneric,
                         style: TextStyle(color: tokens.textPrimary),
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                      AppButton(
+                        label: l10n.retry,
+                        onPressed: () => unawaited(_cubit.load(widget.id)),
+                      ),
+                    ],
                   ),
-                  ActivityFormStatus.error => Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.errorGeneric,
-                            style: TextStyle(color: tokens.textPrimary),
+                ),
+              ),
+              ActivityFormStatus.loaded => Stack(
+                children: [
+                  GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                    child: NotificationListener<ScrollMetricsNotification>(
+                      onNotification: (_) {
+                        _scheduleBottomFadeUpdate();
+                        return false;
+                      },
+                      child: Scrollbar(
+                        controller: _scrollController,
+                        thumbVisibility: true,
+                        thickness: 4,
+                        radius: const Radius.circular(2),
+                        child: SingleChildScrollView(
+                          controller: _scrollController,
+                          padding: EdgeInsets.fromLTRB(
+                            AppTokens.space20,
+                            AppTokens.space8,
+                            AppTokens.space20,
+                            AppTokens.space24 +
+                                MediaQuery.paddingOf(context).bottom,
                           ),
-                          const SizedBox(height: 16),
-                          AppButton(
-                            label: l10n.retry,
-                            onPressed: () => unawaited(_cubit.load(widget.id)),
+                          child: ConstrainedBodyWidget(
+                            child:
+                                BlocSelector<
+                                  ActivityFormCubit,
+                                  ActivityFormState,
+                                  bool
+                                >(
+                                  selector: (state) => state.readOnly,
+                                  builder: (context, readOnly) {
+                                    if (readOnly) {
+                                      return BlocSelector<
+                                        ActivityFormCubit,
+                                        ActivityFormState,
+                                        ({
+                                          ActivityDraftModel draft,
+                                          DateTime? submittedAt,
+                                        })
+                                      >(
+                                        selector: (state) => (
+                                          draft: state.draft,
+                                          submittedAt: state.submittedAt,
+                                        ),
+                                        builder: (context, data) =>
+                                            ReadOnlyDetailBody(
+                                              draft: data.draft,
+                                              submittedAt: data.submittedAt,
+                                            ),
+                                      );
+                                    }
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _FormProgressHeader(
+                                          filledSelector: _filledFieldCount,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        BlocBuilder<
+                                          ActivityFormCubit,
+                                          ActivityFormState
+                                        >(
+                                          buildWhen: (prev, curr) =>
+                                              prev.draft.activityDate !=
+                                                  curr.draft.activityDate ||
+                                              prev.readOnly != curr.readOnly ||
+                                              prev.invalid.contains(
+                                                    ActivityField.activityDate,
+                                                  ) !=
+                                                  curr.invalid.contains(
+                                                    ActivityField.activityDate,
+                                                  ),
+                                          builder: (context, state) =>
+                                              DateFieldWidget(
+                                                key:
+                                                    _fieldKeys[ActivityField
+                                                        .activityDate],
+                                                date: state.draft.activityDate,
+                                                readOnly: state.readOnly,
+                                                errorText:
+                                                    state.invalid.contains(
+                                                      ActivityField
+                                                          .activityDate,
+                                                    )
+                                                    ? l10n.required
+                                                    : null,
+                                                onChanged: _cubit.setDate,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        BlocBuilder<
+                                          ActivityFormCubit,
+                                          ActivityFormState
+                                        >(
+                                          buildWhen: (prev, curr) =>
+                                              prev.readOnly != curr.readOnly ||
+                                              prev.suggestedHoleId !=
+                                                  curr.suggestedHoleId ||
+                                              prev.invalid.contains(
+                                                    ActivityField.holeId,
+                                                  ) !=
+                                                  curr.invalid.contains(
+                                                    ActivityField.holeId,
+                                                  ),
+                                          builder: (context, state) =>
+                                              HoleIdFieldWidget(
+                                                key:
+                                                    _fieldKeys[ActivityField
+                                                        .holeId],
+                                                controller: _holeIdController,
+                                                focusNode: _holeIdFocus,
+                                                suggestedHoleId:
+                                                    state.suggestedHoleId,
+                                                readOnly: state.readOnly,
+                                                errorText:
+                                                    state.invalid.contains(
+                                                      ActivityField.holeId,
+                                                    )
+                                                    ? l10n.required
+                                                    : null,
+                                                onChanged: _cubit.setHoleId,
+                                              ),
+                                        ),
+                                        BlocSelector<
+                                          ActivityFormCubit,
+                                          ActivityFormState,
+                                          DrillingActivityModel?
+                                        >(
+                                          selector: (state) =>
+                                              state.duplicateNotice,
+                                          builder: (context, duplicateNotice) {
+                                            if (duplicateNotice == null) {
+                                              return const SizedBox.shrink();
+                                            }
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 8,
+                                              ),
+                                              child: DuplicateNoticeWidget(
+                                                duplicate: duplicateNotice,
+                                                onOpenExisting: () => context.go(
+                                                  '/activity/${duplicateNotice.id}',
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        const SizedBox(height: 12),
+                                        BlocBuilder<
+                                          ActivityFormCubit,
+                                          ActivityFormState
+                                        >(
+                                          buildWhen: (prev, curr) =>
+                                              prev.draft.accelerometer !=
+                                                  curr.draft.accelerometer ||
+                                              prev.capturing.contains(
+                                                    SensorType.accelerometer,
+                                                  ) !=
+                                                  curr.capturing.contains(
+                                                    SensorType.accelerometer,
+                                                  ) ||
+                                              prev.readOnly != curr.readOnly ||
+                                              prev.invalid.contains(
+                                                    ActivityField.accelerometer,
+                                                  ) !=
+                                                  curr.invalid.contains(
+                                                    ActivityField.accelerometer,
+                                                  ),
+                                          builder: (context, state) {
+                                            final accel =
+                                                state.draft.accelerometer;
+                                            return SensorCaptureWidget(
+                                              key:
+                                                  _fieldKeys[ActivityField
+                                                      .accelerometer],
+                                              title: l10n.accelerometer,
+                                              unit: 'm/s²',
+                                              scale: 10.0,
+                                              reading: accel,
+                                              isCapturing: state.capturing
+                                                  .contains(
+                                                    SensorType.accelerometer,
+                                                  ),
+                                              isUnsteady:
+                                                  accel != null &&
+                                                  sensors.isUnsteady(
+                                                    SensorType.accelerometer,
+                                                    accel,
+                                                  ),
+                                              readOnly: state.readOnly,
+                                              errorText:
+                                                  state.invalid.contains(
+                                                    ActivityField.accelerometer,
+                                                  )
+                                                  ? l10n.required
+                                                  : null,
+                                              onCapture: () => unawaited(
+                                                _cubit.capture(
+                                                  SensorType.accelerometer,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        const SizedBox(height: 12),
+                                        BlocBuilder<
+                                          ActivityFormCubit,
+                                          ActivityFormState
+                                        >(
+                                          buildWhen: (prev, curr) =>
+                                              prev.draft.gyroscope !=
+                                                  curr.draft.gyroscope ||
+                                              prev.capturing.contains(
+                                                    SensorType.gyroscope,
+                                                  ) !=
+                                                  curr.capturing.contains(
+                                                    SensorType.gyroscope,
+                                                  ) ||
+                                              prev.readOnly != curr.readOnly ||
+                                              prev.invalid.contains(
+                                                    ActivityField.gyroscope,
+                                                  ) !=
+                                                  curr.invalid.contains(
+                                                    ActivityField.gyroscope,
+                                                  ),
+                                          builder: (context, state) {
+                                            final gyro = state.draft.gyroscope;
+                                            return SensorCaptureWidget(
+                                              key:
+                                                  _fieldKeys[ActivityField
+                                                      .gyroscope],
+                                              title: l10n.gyroscope,
+                                              unit: 'rad/s',
+                                              scale: 5.0,
+                                              reading: gyro,
+                                              isCapturing: state.capturing
+                                                  .contains(
+                                                    SensorType.gyroscope,
+                                                  ),
+                                              isUnsteady:
+                                                  gyro != null &&
+                                                  sensors.isUnsteady(
+                                                    SensorType.gyroscope,
+                                                    gyro,
+                                                  ),
+                                              readOnly: state.readOnly,
+                                              errorText:
+                                                  state.invalid.contains(
+                                                    ActivityField.gyroscope,
+                                                  )
+                                                  ? l10n.required
+                                                  : null,
+                                              onCapture: () => unawaited(
+                                                _cubit.capture(
+                                                  SensorType.gyroscope,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        const SizedBox(height: 12),
+                                        BlocBuilder<
+                                          ActivityFormCubit,
+                                          ActivityFormState
+                                        >(
+                                          buildWhen: (prev, curr) =>
+                                              prev.draft.photoPath !=
+                                                  curr.draft.photoPath ||
+                                              prev.pickingPhoto !=
+                                                  curr.pickingPhoto ||
+                                              prev.readOnly != curr.readOnly ||
+                                              prev.invalid.contains(
+                                                    ActivityField.photo,
+                                                  ) !=
+                                                  curr.invalid.contains(
+                                                    ActivityField.photo,
+                                                  ),
+                                          builder: (context, state) =>
+                                              PhotoPickerWidget(
+                                                key:
+                                                    _fieldKeys[ActivityField
+                                                        .photo],
+                                                photoPath:
+                                                    state.draft.photoPath,
+                                                pickingPhoto:
+                                                    state.pickingPhoto,
+                                                readOnly: state.readOnly,
+                                                errorText:
+                                                    state.invalid.contains(
+                                                      ActivityField.photo,
+                                                    )
+                                                    ? l10n.required
+                                                    : null,
+                                                onPickSource: (source) =>
+                                                    unawaited(
+                                                      _pickPhoto(
+                                                        source,
+                                                        state.draft.id,
+                                                      ),
+                                                    ),
+                                                onRemove: () => unawaited(
+                                                  _cubit.removePhoto(),
+                                                ),
+                                              ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        BlocBuilder<
+                                          ActivityFormCubit,
+                                          ActivityFormState
+                                        >(
+                                          buildWhen: (prev, curr) =>
+                                              prev.draft.workStatus !=
+                                                  curr.draft.workStatus ||
+                                              prev.readOnly != curr.readOnly ||
+                                              prev.invalid.contains(
+                                                    ActivityField.workStatus,
+                                                  ) !=
+                                                  curr.invalid.contains(
+                                                    ActivityField.workStatus,
+                                                  ),
+                                          builder: (context, state) =>
+                                              WorkStatusDropdownWidget(
+                                                key:
+                                                    _fieldKeys[ActivityField
+                                                        .workStatus],
+                                                value: state.draft.workStatus,
+                                                readOnly: state.readOnly,
+                                                errorText:
+                                                    state.invalid.contains(
+                                                      ActivityField.workStatus,
+                                                    )
+                                                    ? l10n.required
+                                                    : null,
+                                                onChanged: _cubit.setWorkStatus,
+                                              ),
+                                        ),
+                                        BlocSelector<
+                                          ActivityFormCubit,
+                                          ActivityFormState,
+                                          ({
+                                            bool readOnly,
+                                            bool isSaving,
+                                            int filled,
+                                          })
+                                        >(
+                                          selector: (state) => (
+                                            readOnly: state.readOnly,
+                                            isSaving: state.isSaving,
+                                            filled: _filledFieldCount(
+                                              state.draft,
+                                            ),
+                                          ),
+                                          builder: (context, actions) {
+                                            if (actions.readOnly) {
+                                              return const SizedBox.shrink();
+                                            }
+                                            return Padding(
+                                              key: _submitKey,
+                                              padding: const EdgeInsets.only(
+                                                top: AppTokens.space16,
+                                              ),
+                                              child: FormActionsWidget(
+                                                isSaving: actions.isSaving,
+                                                remainingCount:
+                                                    6 - actions.filled,
+                                                onSubmit: _onSubmit,
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                  ActivityFormStatus.loaded => Stack(
-                    children: [
-                      GestureDetector(
-                        behavior: HitTestBehavior.translucent,
-                        onTap: () =>
-                            FocusManager.instance.primaryFocus?.unfocus(),
-                        child: NotificationListener<ScrollMetricsNotification>(
-                          onNotification: (_) {
-                            _scheduleBottomFadeUpdate();
-                            return false;
-                          },
-                          child: Scrollbar(
-                            controller: _scrollController,
-                            thumbVisibility: true,
-                            thickness: 4,
-                            radius: const Radius.circular(2),
-                            child: SingleChildScrollView(
-                              controller: _scrollController,
-                              padding: EdgeInsets.fromLTRB(
-                                AppTokens.space20,
-                                AppTokens.space8,
-                                AppTokens.space20,
-                                AppTokens.space24 +
-                                    MediaQuery.paddingOf(context).bottom,
-                              ),
-                              child: ConstrainedBodyWidget(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    _FormProgressHeader(
-                                      filledSelector: _filledFieldCount,
-                                    ),
-                                    const SizedBox(height: 16),
-                                    BlocSelector<
-                                      ActivityFormCubit,
-                                      ActivityFormState,
-                                      bool
-                                    >(
-                                      selector: (state) => state.readOnly,
-                                      builder: (context, readOnly) {
-                                        if (!readOnly) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: AppTokens.space12,
-                                          ),
-                                          child: AppCard(
-                                            borderRadius: 20,
-                                            padding: const EdgeInsets.all(
-                                              AppTokens.space16,
-                                            ),
-                                            showShadow: false,
-                                            child: Text(
-                                              l10n.readOnlySubmitted,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: tokens.textPrimary,
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    BlocBuilder<
-                                      ActivityFormCubit,
-                                      ActivityFormState
-                                    >(
-                                      buildWhen: (prev, curr) =>
-                                          prev.draft.activityDate !=
-                                              curr.draft.activityDate ||
-                                          prev.readOnly != curr.readOnly ||
-                                          prev.invalid.contains(
-                                                ActivityField.activityDate,
-                                              ) !=
-                                              curr.invalid.contains(
-                                                ActivityField.activityDate,
-                                              ),
-                                      builder: (context, state) =>
-                                          DateFieldWidget(
-                                            key:
-                                                _fieldKeys[ActivityField
-                                                    .activityDate],
-                                            date: state.draft.activityDate,
-                                            readOnly: state.readOnly,
-                                            errorText:
-                                                state.invalid.contains(
-                                                  ActivityField.activityDate,
-                                                )
-                                                ? l10n.required
-                                                : null,
-                                            onChanged: _cubit.setDate,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    BlocBuilder<
-                                      ActivityFormCubit,
-                                      ActivityFormState
-                                    >(
-                                      buildWhen: (prev, curr) =>
-                                          prev.readOnly != curr.readOnly ||
-                                          prev.suggestedHoleId !=
-                                              curr.suggestedHoleId ||
-                                          prev.invalid.contains(
-                                                ActivityField.holeId,
-                                              ) !=
-                                              curr.invalid.contains(
-                                                ActivityField.holeId,
-                                              ),
-                                      builder: (context, state) =>
-                                          HoleIdFieldWidget(
-                                            key:
-                                                _fieldKeys[ActivityField
-                                                    .holeId],
-                                            controller: _holeIdController,
-                                            focusNode: _holeIdFocus,
-                                            suggestedHoleId:
-                                                state.suggestedHoleId,
-                                            readOnly: state.readOnly,
-                                            errorText:
-                                                state.invalid.contains(
-                                                  ActivityField.holeId,
-                                                )
-                                                ? l10n.required
-                                                : null,
-                                            onChanged: _cubit.setHoleId,
-                                          ),
-                                    ),
-                                    BlocSelector<
-                                      ActivityFormCubit,
-                                      ActivityFormState,
-                                      DrillingActivityModel?
-                                    >(
-                                      selector: (state) =>
-                                          state.duplicateNotice,
-                                      builder: (context, duplicateNotice) {
-                                        if (duplicateNotice == null) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 8,
-                                          ),
-                                          child: DuplicateNoticeWidget(
-                                            duplicate: duplicateNotice,
-                                            onOpenExisting: () => context.go(
-                                              '/activity/${duplicateNotice.id}',
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(height: 12),
-                                    BlocBuilder<
-                                      ActivityFormCubit,
-                                      ActivityFormState
-                                    >(
-                                      buildWhen: (prev, curr) =>
-                                          prev.draft.accelerometer !=
-                                              curr.draft.accelerometer ||
-                                          prev.capturing.contains(
-                                                SensorType.accelerometer,
-                                              ) !=
-                                              curr.capturing.contains(
-                                                SensorType.accelerometer,
-                                              ) ||
-                                          prev.readOnly != curr.readOnly ||
-                                          prev.invalid.contains(
-                                                ActivityField.accelerometer,
-                                              ) !=
-                                              curr.invalid.contains(
-                                                ActivityField.accelerometer,
-                                              ),
-                                      builder: (context, state) {
-                                        final accel = state.draft.accelerometer;
-                                        return SensorCaptureWidget(
-                                          key:
-                                              _fieldKeys[ActivityField
-                                                  .accelerometer],
-                                          title: l10n.accelerometer,
-                                          unit: 'm/s²',
-                                          scale: 10.0,
-                                          reading: accel,
-                                          isCapturing: state.capturing.contains(
-                                            SensorType.accelerometer,
-                                          ),
-                                          isUnsteady:
-                                              accel != null &&
-                                              sensors.isUnsteady(
-                                                SensorType.accelerometer,
-                                                accel,
-                                              ),
-                                          readOnly: state.readOnly,
-                                          errorText:
-                                              state.invalid.contains(
-                                                ActivityField.accelerometer,
-                                              )
-                                              ? l10n.required
-                                              : null,
-                                          onCapture: () => unawaited(
-                                            _cubit.capture(
-                                              SensorType.accelerometer,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(height: 12),
-                                    BlocBuilder<
-                                      ActivityFormCubit,
-                                      ActivityFormState
-                                    >(
-                                      buildWhen: (prev, curr) =>
-                                          prev.draft.gyroscope !=
-                                              curr.draft.gyroscope ||
-                                          prev.capturing.contains(
-                                                SensorType.gyroscope,
-                                              ) !=
-                                              curr.capturing.contains(
-                                                SensorType.gyroscope,
-                                              ) ||
-                                          prev.readOnly != curr.readOnly ||
-                                          prev.invalid.contains(
-                                                ActivityField.gyroscope,
-                                              ) !=
-                                              curr.invalid.contains(
-                                                ActivityField.gyroscope,
-                                              ),
-                                      builder: (context, state) {
-                                        final gyro = state.draft.gyroscope;
-                                        return SensorCaptureWidget(
-                                          key:
-                                              _fieldKeys[ActivityField
-                                                  .gyroscope],
-                                          title: l10n.gyroscope,
-                                          unit: 'rad/s',
-                                          scale: 5.0,
-                                          reading: gyro,
-                                          isCapturing: state.capturing.contains(
-                                            SensorType.gyroscope,
-                                          ),
-                                          isUnsteady:
-                                              gyro != null &&
-                                              sensors.isUnsteady(
-                                                SensorType.gyroscope,
-                                                gyro,
-                                              ),
-                                          readOnly: state.readOnly,
-                                          errorText:
-                                              state.invalid.contains(
-                                                ActivityField.gyroscope,
-                                              )
-                                              ? l10n.required
-                                              : null,
-                                          onCapture: () => unawaited(
-                                            _cubit.capture(
-                                              SensorType.gyroscope,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(height: 12),
-                                    BlocBuilder<
-                                      ActivityFormCubit,
-                                      ActivityFormState
-                                    >(
-                                      buildWhen: (prev, curr) =>
-                                          prev.draft.photoPath !=
-                                              curr.draft.photoPath ||
-                                          prev.pickingPhoto !=
-                                              curr.pickingPhoto ||
-                                          prev.readOnly != curr.readOnly ||
-                                          prev.invalid.contains(
-                                                ActivityField.photo,
-                                              ) !=
-                                              curr.invalid.contains(
-                                                ActivityField.photo,
-                                              ),
-                                      builder: (context, state) =>
-                                          PhotoPickerWidget(
-                                            key:
-                                                _fieldKeys[ActivityField.photo],
-                                            photoPath: state.draft.photoPath,
-                                            pickingPhoto: state.pickingPhoto,
-                                            readOnly: state.readOnly,
-                                            errorText:
-                                                state.invalid.contains(
-                                                  ActivityField.photo,
-                                                )
-                                                ? l10n.required
-                                                : null,
-                                            onPickSource: (source) => unawaited(
-                                              _pickPhoto(
-                                                source,
-                                                state.draft.id,
-                                              ),
-                                            ),
-                                            onRemove: () =>
-                                                unawaited(_cubit.removePhoto()),
-                                          ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    BlocBuilder<
-                                      ActivityFormCubit,
-                                      ActivityFormState
-                                    >(
-                                      buildWhen: (prev, curr) =>
-                                          prev.draft.workStatus !=
-                                              curr.draft.workStatus ||
-                                          prev.readOnly != curr.readOnly ||
-                                          prev.invalid.contains(
-                                                ActivityField.workStatus,
-                                              ) !=
-                                              curr.invalid.contains(
-                                                ActivityField.workStatus,
-                                              ),
-                                      builder: (context, state) =>
-                                          WorkStatusDropdownWidget(
-                                            key:
-                                                _fieldKeys[ActivityField
-                                                    .workStatus],
-                                            value: state.draft.workStatus,
-                                            readOnly: state.readOnly,
-                                            errorText:
-                                                state.invalid.contains(
-                                                  ActivityField.workStatus,
-                                                )
-                                                ? l10n.required
-                                                : null,
-                                            onChanged: _cubit.setWorkStatus,
-                                          ),
-                                    ),
-                                    BlocSelector<
-                                      ActivityFormCubit,
-                                      ActivityFormState,
-                                      ({
-                                        bool readOnly,
-                                        bool isSaving,
-                                        int filled,
-                                      })
-                                    >(
-                                      selector: (state) => (
-                                        readOnly: state.readOnly,
-                                        isSaving: state.isSaving,
-                                        filled: _filledFieldCount(state.draft),
-                                      ),
-                                      builder: (context, actions) {
-                                        if (actions.readOnly) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: AppTokens.space16,
-                                          ),
-                                          child: FormActionsWidget(
-                                            isSaving: actions.isSaving,
-                                            remainingCount: 6 - actions.filled,
-                                            onSubmit: _onSubmit,
-                                          ),
-                                        );
-                                      },
-                                    ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 56,
+                    child: IgnorePointer(
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _showBottomFade,
+                        builder: (context, visible, _) {
+                          if (!visible) return const SizedBox.shrink();
+                          return RepaintBoundary(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    tokens.surface.withValues(alpha: 0),
+                                    tokens.surface,
                                   ],
                                 ),
                               ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: 56,
-                        child: IgnorePointer(
-                          child: ValueListenableBuilder<bool>(
-                            valueListenable: _showBottomFade,
-                            builder: (context, visible, _) {
-                              if (!visible) return const SizedBox.shrink();
-                              return RepaintBoundary(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        tokens.surface.withValues(alpha: 0),
-                                        tokens.surface,
-                                      ],
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: AppTokens.space8,
+                    child: _ScrollDownHitGate(
+                      canHit: () => _scrollDownActive,
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _showScrollDown,
+                        builder: (context, visible, _) {
+                          if (!visible) return const SizedBox.shrink();
+                          return Center(
+                            child: Semantics(
+                              button: true,
+                              label: l10n.scrollToBottom,
+                              excludeSemantics: true,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: _scrollToBottom,
+                                child: SizedBox.square(
+                                  dimension: 56,
+                                  child: Center(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: tokens.fieldFill,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: tokens.hairline,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: 0.18,
+                                            ),
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                      ),
+                                      child: SizedBox.square(
+                                        dimension: 44,
+                                        child: Center(
+                                          child: AppIcon(
+                                            AppIcons.arrowDown,
+                                            size: AppTokens.icon20,
+                                            color: tokens.textPrimary,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              );
-                            },
-                          ),
-                        ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                    ],
+                    ),
                   ),
-                },
+                ],
               ),
+            },
+          ),
         ),
       ),
     );
@@ -979,6 +1121,32 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       ),
     );
   }
+}
+
+class _ScrollDownHitGate extends SingleChildRenderObjectWidget {
+  const _ScrollDownHitGate({required this.canHit, required super.child});
+
+  final bool Function() canHit;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderScrollDownHitGate(canHit);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderScrollDownHitGate renderObject,
+  ) => renderObject.canHit = canHit;
+}
+
+class _RenderScrollDownHitGate extends RenderProxyBox {
+  _RenderScrollDownHitGate(this.canHit);
+
+  bool Function() canHit;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      canHit() && super.hitTest(result, position: position);
 }
 
 class _FormProgressHeader extends StatelessWidget {

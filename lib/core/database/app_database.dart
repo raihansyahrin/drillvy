@@ -33,7 +33,11 @@ class DrillingActivities extends Table {
 
 class SensorReadings extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get activityId => integer().references(DrillingActivities, #id, onDelete: KeyAction.cascade)();
+  IntColumn get activityId => integer().references(
+    DrillingActivities,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
   TextColumn get sensor => text()();
   RealColumn get x => real()();
   RealColumn get y => real()();
@@ -42,7 +46,9 @@ class SensorReadings extends Table {
   IntColumn get capturedAt => integer()();
 
   @override
-  List<Set<Column>> get uniqueKeys => [{activityId, sensor}];
+  List<Set<Column>> get uniqueKeys => [
+    {activityId, sensor},
+  ];
 
   @override
   List<String> get customConstraints => [

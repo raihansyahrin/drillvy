@@ -479,13 +479,13 @@ abstract class AppLocalizations {
   /// No description provided for @badgeDraft.
   ///
   /// In en, this message translates to:
-  /// **'DRAFT'**
+  /// **'Draft'**
   String get badgeDraft;
 
   /// No description provided for @badgeSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'SUBMITTED'**
+  /// **'Submitted'**
   String get badgeSubmitted;
 
   /// No description provided for @fieldsCompleteCount.
@@ -733,6 +733,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use {holeId}'**
   String useSuggestion(String holeId);
+
+  /// No description provided for @duplicateInlineWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{holeId} on {date} already exists.'**
+  String duplicateInlineWarning(String holeId, String date);
+
+  /// No description provided for @viewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
+
+  /// No description provided for @editDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit draft'**
+  String get editDraftTitle;
+
+  /// No description provided for @recordDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record detail'**
+  String get recordDetailTitle;
+
+  /// No description provided for @readOnlyChipWithTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only · Submitted {dateTime}'**
+  String readOnlyChipWithTime(String dateTime);
+
+  /// No description provided for @readOnlyChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only · Submitted'**
+  String get readOnlyChip;
+
+  /// No description provided for @scrollToBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to bottom'**
+  String get scrollToBottom;
+
+  /// No description provided for @listCaptionDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFTS · {count}'**
+  String listCaptionDraft(int count);
+
+  /// No description provided for @listCaptionSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBMITTED · {count}, read-only'**
+  String listCaptionSubmitted(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -293,12 +293,12 @@ void main() {
       expect(holeText.style?.fontWeight, FontWeight.bold);
       expect(holeText.style?.color, AppTokens.dark.textPrimary);
 
-      final draftStatus = tester.widget<Text>(
+      // D4: the Draf/Terkirim label moved out of the card to the list caption.
+      expect(
         find.descendant(of: draftCard, matching: find.text('DRAF')),
+        findsNothing,
       );
-      expect(draftStatus.style?.fontSize, 12);
-      expect(draftStatus.style?.fontWeight, FontWeight.bold);
-      expect(draftStatus.style?.color, AppTokens.dark.draftAccent);
+      expect(find.textContaining('DRAF ·'), findsOneWidget);
 
       expect(find.text('Accel'), findsNothing);
       expect(find.text('Gyro'), findsNothing);
@@ -318,10 +318,11 @@ void main() {
       await tester.pumpAndSettle();
 
       final sentCard = find.byType(ActivityCardWidget).first;
-      final sentStatus = tester.widget<Text>(
+      expect(
         find.descendant(of: sentCard, matching: find.text('TERKIRIM')),
+        findsNothing,
       );
-      expect(sentStatus.style?.color, AppTokens.dark.submittedAccent);
+      expect(find.textContaining('TERKIRIM ·'), findsOneWidget);
       expect(find.byType(DeleteDraftButtonWidget), findsNothing);
     });
 

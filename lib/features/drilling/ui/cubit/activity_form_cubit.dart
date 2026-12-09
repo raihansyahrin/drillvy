@@ -30,6 +30,7 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
   final DateTime Function() _clock;
   Timer? _autosaveTimer;
   bool _autosaving = false;
+  bool _checkDuplicateNoticeOnAutosave = false;
   final Set<String> _pendingPhotoDeletions = {};
 
   static String? suggestNextHoleId(String? latest) {
@@ -49,6 +50,7 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
   Future<void> load(int? id) async {
     _autosaveTimer?.cancel();
     _pendingPhotoDeletions.clear();
+    _checkDuplicateNoticeOnAutosave = id == null;
     if (id == null) {
       final now = _clock();
       emit(
@@ -86,6 +88,9 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
             draft: data.toDraft(),
             readOnly: data.recordStatus == RecordStatus.submitted,
             lastSavedAt: data.updatedAt,
+            submittedAt: data.recordStatus == RecordStatus.submitted
+                ? (data.submittedAt ?? data.updatedAt)
+                : null,
           ),
         );
       case DataFailed(:final failure):
@@ -107,11 +112,16 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
     final now = _clock();
     final today = DateTime(now.year, now.month, now.day);
     if (picked.isAfter(today)) return;
+    final dateChanged = picked != state.draft.activityDate;
+    if (dateChanged) {
+      _checkDuplicateNoticeOnAutosave = true;
+    }
 
     emit(
       state.copyWith(
         draft: state.draft.copyWith(activityDate: () => picked),
         invalid: {...state.invalid}..remove(ActivityField.activityDate),
+        duplicateNotice: dateChanged ? () => null : null,
         outcome: FormOutcome.none,
         failure: () => null,
         duplicate: () => null,
@@ -123,7 +133,11 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
 
   void setHoleId(String value) {
     if (state.readOnly) return;
-    final clearNotice = value.trim().isEmpty;
+    final holeIdChanged = value != state.draft.holeId;
+    if (holeIdChanged) {
+      _checkDuplicateNoticeOnAutosave = true;
+    }
+    final clearNotice = value.trim().isEmpty || holeIdChanged;
     emit(
       state.copyWith(
         draft: state.draft.copyWith(holeId: value),
@@ -281,7 +295,7 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
     try {
       DrillingActivityModel? notice;
       final date = state.draft.activityDate;
-      if (date != null) {
+      if (_checkDuplicateNoticeOnAutosave && date != null) {
         notice = await _repo.findDuplicate(
           holeId: state.draft.holeId,
           activityDate: date,
@@ -372,12 +386,14 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
       case DataSuccess(:final data):
         await _deleteReplacedPhotos(keepPath: state.draft.photoPath);
         if (isClosed) return;
+        final now = _clock();
         emit(
           state.copyWith(
             isSaving: false,
             readOnly: submit ? true : state.readOnly,
             draft: state.draft.copyWith(id: () => data),
-            lastSavedAt: () => _clock(),
+            lastSavedAt: () => now,
+            submittedAt: () => submit ? now : state.submittedAt,
             outcome: submit ? FormOutcome.submitted : FormOutcome.savedDraft,
             isDirty: false,
             failure: () => null,

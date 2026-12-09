@@ -88,8 +88,8 @@
   "errorLogs": "Error logs",
   "noErrorLogs": "No errors recorded",
   "activitiesTitle": "Activities",
-  "badgeDraft": "DRAFT",
-  "badgeSubmitted": "SUBMITTED",
+  "badgeDraft": "Draft",
+  "badgeSubmitted": "Submitted",
   "fieldsCompleteCount": "{count}/6 done",
   "@fieldsCompleteCount": {
     "placeholders": {
@@ -163,5 +163,27 @@
     "placeholders": {
       "holeId": { "type": "String" }
     }
-  }
+  },
+  "duplicateInlineWarning": "{holeId} on {date} already exists.",
+  "@duplicateInlineWarning": {
+    "placeholders": {
+      "holeId": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "viewAction": "View",
+  "editDraftTitle": "Edit draft",
+  "recordDetailTitle": "Record detail",
+  "readOnlyChipWithTime": "Read-only · Submitted {dateTime}",
+  "@readOnlyChipWithTime": {
+    "placeholders": {
+      "dateTime": { "type": "String" }
+    }
+  },
+  "readOnlyChip": "Read-only · Submitted",
+  "scrollToBottom": "Scroll to bottom",
+  "listCaptionDraft": "DRAFTS · {count}",
+  "@listCaptionDraft": {"placeholders": {"count": {"type": "int"}}},
+  "listCaptionSubmitted": "SUBMITTED · {count}, read-only",
+  "@listCaptionSubmitted": {"placeholders": {"count": {"type": "int"}}}
 }

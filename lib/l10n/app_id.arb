@@ -88,8 +88,8 @@
   "errorLogs": "Catatan kesalahan",
   "noErrorLogs": "Belum ada kesalahan",
   "activitiesTitle": "Aktivitas",
-  "badgeDraft": "DRAF",
-  "badgeSubmitted": "TERKIRIM",
+  "badgeDraft": "Draf",
+  "badgeSubmitted": "Terkirim",
   "fieldsCompleteCount": "{count}/6 lengkap",
   "@fieldsCompleteCount": {
     "placeholders": {
@@ -163,5 +163,27 @@
     "placeholders": {
       "holeId": { "type": "String" }
     }
-  }
+  },
+  "duplicateInlineWarning": "Sudah ada {holeId} pada {date}.",
+  "@duplicateInlineWarning": {
+    "placeholders": {
+      "holeId": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "viewAction": "Lihat",
+  "editDraftTitle": "Ubah draf",
+  "recordDetailTitle": "Detail catatan",
+  "readOnlyChipWithTime": "Baca-saja · Terkirim {dateTime}",
+  "@readOnlyChipWithTime": {
+    "placeholders": {
+      "dateTime": { "type": "String" }
+    }
+  },
+  "readOnlyChip": "Baca-saja · Terkirim",
+  "scrollToBottom": "Gulir ke bawah",
+  "listCaptionDraft": "DRAF · {count} catatan",
+  "@listCaptionDraft": {"placeholders": {"count": {"type": "int"}}},
+  "listCaptionSubmitted": "TERKIRIM · {count} catatan, baca-saja",
+  "@listCaptionSubmitted": {"placeholders": {"count": {"type": "int"}}}
 }

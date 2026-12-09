@@ -35,6 +35,7 @@ class ActivityFormState extends Equatable {
     this.outcome = FormOutcome.none,
     this.isDirty = false,
     this.suggestedHoleId,
+    this.submittedAt,
   });
 
   final ActivityFormStatus status;
@@ -51,6 +52,7 @@ class ActivityFormState extends Equatable {
   final FormOutcome outcome;
   final bool isDirty;
   final String? suggestedHoleId;
+  final DateTime? submittedAt;
 
   ActivityFormState copyWith({
     ActivityFormStatus? status,
@@ -67,6 +69,7 @@ class ActivityFormState extends Equatable {
     FormOutcome? outcome,
     bool? isDirty,
     ValueGetter<String?>? suggestedHoleId,
+    ValueGetter<DateTime?>? submittedAt,
   }) => ActivityFormState(
     status: status ?? this.status,
     draft: draft ?? this.draft,
@@ -86,6 +89,7 @@ class ActivityFormState extends Equatable {
     suggestedHoleId: suggestedHoleId == null
         ? this.suggestedHoleId
         : suggestedHoleId(),
+    submittedAt: submittedAt == null ? this.submittedAt : submittedAt(),
   );
 
   @override
@@ -104,5 +108,6 @@ class ActivityFormState extends Equatable {
     outcome,
     isDirty,
     suggestedHoleId,
+    submittedAt,
   ];
 }

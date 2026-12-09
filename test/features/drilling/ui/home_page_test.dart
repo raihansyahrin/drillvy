@@ -429,8 +429,12 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: card, matching: find.byType(AppIcon)),
-        findsWidgets,
+        find.descendant(of: card, matching: find.text(text.badgeDraft)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text(text.badgeSubmitted)),
+        findsNothing,
       );
     }
 
@@ -444,8 +448,8 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: card, matching: find.byType(AppIcon)),
-      findsWidgets,
+      find.descendant(of: card, matching: find.text(text.badgeSubmitted)),
+      findsNothing,
     );
   });
 

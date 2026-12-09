@@ -18,6 +18,8 @@ enum AppIcons {
   navArrowDown,
   navArrowRight,
   navArrowLeft,
+  arrowDown,
+  lock,
   infoCircle,
   activity,
   warningTriangle,
@@ -61,17 +63,14 @@ class AppIcon extends StatelessWidget {
         height: size,
         color: effectiveColor,
       ),
-      AppIcons.trash => selected
-          ? iconoir.TrashSolid(
-              width: size,
-              height: size,
-              color: effectiveColor,
-            )
-          : iconoir.Trash(
-              width: size,
-              height: size,
-              color: effectiveColor,
-            ),
+      AppIcons.trash =>
+        selected
+            ? iconoir.TrashSolid(
+                width: size,
+                height: size,
+                color: effectiveColor,
+              )
+            : iconoir.Trash(width: size, height: size, color: effectiveColor),
       AppIcons.check => iconoir.Check(
         width: size,
         height: size,
@@ -92,17 +91,14 @@ class AppIcon extends StatelessWidget {
         height: size,
         color: effectiveColor,
       ),
-      AppIcons.camera => selected
-          ? iconoir.CameraSolid(
-              width: size,
-              height: size,
-              color: effectiveColor,
-            )
-          : iconoir.Camera(
-              width: size,
-              height: size,
-              color: effectiveColor,
-            ),
+      AppIcons.camera =>
+        selected
+            ? iconoir.CameraSolid(
+                width: size,
+                height: size,
+                color: effectiveColor,
+              )
+            : iconoir.Camera(width: size, height: size, color: effectiveColor),
       AppIcons.mediaImage => iconoir.MediaImage(
         width: size,
         height: size,
@@ -128,17 +124,28 @@ class AppIcon extends StatelessWidget {
         height: size,
         color: effectiveColor,
       ),
-      AppIcons.infoCircle => selected
-          ? iconoir.InfoCircleSolid(
-              width: size,
-              height: size,
-              color: effectiveColor,
-            )
-          : iconoir.InfoCircle(
-              width: size,
-              height: size,
-              color: effectiveColor,
-            ),
+      AppIcons.arrowDown => iconoir.ArrowDown(
+        width: size,
+        height: size,
+        color: effectiveColor,
+      ),
+      AppIcons.lock => iconoir.Lock(
+        width: size,
+        height: size,
+        color: effectiveColor,
+      ),
+      AppIcons.infoCircle =>
+        selected
+            ? iconoir.InfoCircleSolid(
+                width: size,
+                height: size,
+                color: effectiveColor,
+              )
+            : iconoir.InfoCircle(
+                width: size,
+                height: size,
+                color: effectiveColor,
+              ),
       AppIcons.activity => iconoir.Activity(
         width: size,
         height: size,
