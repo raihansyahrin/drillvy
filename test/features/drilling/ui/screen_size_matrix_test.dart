@@ -1,4 +1,3 @@
-import 'package:drillvy/core/config/app_env.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
@@ -240,13 +239,7 @@ Future<void> _pumpScreen(
       ),
       GoRoute(
         path: '/settings',
-        builder: (_, _) => SettingsPage(
-          env: const AppEnv(
-            name: 'dev',
-            appNameSuffix: '',
-            showDebugTools: true,
-          ),
-        ),
+        builder: (_, _) => SettingsPage(),
       ),
     ],
   );

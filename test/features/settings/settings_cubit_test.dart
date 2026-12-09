@@ -21,7 +21,6 @@ void main() {
     when(() => service.locale()).thenAnswer((_) async => null);
     when(() => service.setThemeMode(any())).thenAnswer((_) async {});
     when(() => service.setLocale(any())).thenAnswer((_) async {});
-    when(() => service.resetCoachmarks()).thenAnswer((_) async {});
   });
 
   blocTest<SettingsCubit, SettingsState>(
@@ -68,12 +67,4 @@ void main() {
     },
   );
 
-  test('replayCoachmarks resets the coachmark flags', () async {
-    final cubit = SettingsCubit(service);
-
-    await cubit.replayCoachmarks();
-
-    verify(() => service.resetCoachmarks()).called(1);
-    await cubit.close();
-  });
 }

@@ -155,9 +155,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dark => 'Dark';
 
   @override
-  String get replayGuide => 'Show guide again';
-
-  @override
   String get coachTabs =>
       'Switch between Offline drafts and Online submitted activities.';
 
@@ -205,9 +202,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
-
-  @override
-  String get noErrorLogs => 'No errors recorded';
 
   @override
   String get activitiesTitle => 'Activities';
@@ -530,9 +524,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showAsList => 'Show as list';
 
   @override
-  String get errorLogs => 'Error logs';
-
-  @override
   String get settingsTagline => 'Offline drilling activity logger';
 
   @override
@@ -542,9 +533,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionAppearance => 'Appearance';
-
-  @override
-  String get settingsSectionHelp => 'Help';
 
   @override
   String get settingsSectionDeveloper => 'Developer';

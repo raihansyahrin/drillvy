@@ -39,13 +39,6 @@ class SettingsService {
   Future<void> markCoachmarkSeen(String key) =>
       _prefs.setBool('$_coachmarkPrefix$key', true);
 
-  Future<void> resetCoachmarks() async {
-    final keys = await _prefs.getKeys();
-    await _prefs.clear(
-      allowList: keys.where((key) => key.startsWith(_coachmarkPrefix)).toSet(),
-    );
-  }
-
   Future<bool> languageChosen() async =>
       await _prefs.getBool(_languageChosenKey) ?? false;
 

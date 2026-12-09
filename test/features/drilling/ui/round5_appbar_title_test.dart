@@ -10,7 +10,6 @@ import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/camera_permission_sheet.dart';
 import 'package:drillvy/features/settings/data/sample_data_seeder.dart';
 import 'package:drillvy/features/settings/ui/cubit/settings_cubit.dart';
-import 'package:drillvy/features/settings/ui/pages/error_log_page.dart';
 import 'package:drillvy/features/settings/ui/pages/settings_page.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -160,13 +159,6 @@ void main() {
     expect((titleDx - sheetDx).abs(), lessThanOrEqualTo(1));
   });
 
-  testWidgets('error log page title is centred with the back button', (
-    tester,
-  ) async {
-    await pumpPushed(tester, const ErrorLogPage());
-    expectTitleCentred(tester, en.errorLogs);
-  });
-
   testWidgets('settings page title sits in the body without an app bar', (
     tester,
   ) async {
@@ -174,7 +166,7 @@ void main() {
       tester,
       BlocProvider<SettingsCubit>(
         create: (_) => SettingsCubit(settings),
-        child: const SettingsPage(),
+        child: SettingsPage(),
       ),
     );
     expect(find.byType(AppBar), findsNothing);

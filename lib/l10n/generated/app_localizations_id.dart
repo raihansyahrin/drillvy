@@ -156,9 +156,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get dark => 'Gelap';
 
   @override
-  String get replayGuide => 'Tampilkan panduan lagi';
-
-  @override
   String get coachTabs =>
       'Pindah antara draf Offline dan aktivitas terkirim Online.';
 
@@ -205,9 +202,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get retry => 'Coba lagi';
-
-  @override
-  String get noErrorLogs => 'Belum ada kesalahan';
 
   @override
   String get activitiesTitle => 'Aktivitas';
@@ -529,9 +523,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get showAsList => 'Tampilkan sebagai daftar';
 
   @override
-  String get errorLogs => 'Catatan kesalahan';
-
-  @override
   String get settingsTagline => 'Pencatat aktivitas pengeboran offline';
 
   @override
@@ -541,9 +532,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSectionAppearance => 'Tampilan';
-
-  @override
-  String get settingsSectionHelp => 'Bantuan';
 
   @override
   String get settingsSectionDeveloper => 'Pengembang';

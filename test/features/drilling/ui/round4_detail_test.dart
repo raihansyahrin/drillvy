@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:drillvy/core/resources/data_state.dart';
-import 'package:drillvy/core/services/error_log_service.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
@@ -12,7 +11,6 @@ import 'package:drillvy/features/drilling/data/repositories/drilling_repository.
 import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
-import 'package:drillvy/features/settings/ui/pages/error_log_page.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,7 +28,6 @@ class _MockSensorService extends Mock implements SensorService {}
 
 class _MockImageService extends Mock implements ImageService {}
 
-class _MockErrorLogService extends Mock implements ErrorLogService {}
 
 DrillingActivityModel _activity({required RecordStatus status, int id = 1}) {
   final now = DateTime(2026, 12, 8, 10, 30);
@@ -54,7 +51,6 @@ void main() {
   late _MockDrillingRepository repo;
   late _MockSensorService sensors;
   late _MockImageService images;
-  late _MockErrorLogService errorLog;
 
   final draft = _activity(status: RecordStatus.draft);
   final sent = _activity(status: RecordStatus.submitted, id: 2);
@@ -77,7 +73,6 @@ void main() {
     repo = _MockDrillingRepository();
     sensors = _MockSensorService();
     images = _MockImageService();
-    errorLog = _MockErrorLogService();
     when(
       () => repo.findDuplicate(
         holeId: any(named: 'holeId'),
@@ -256,33 +251,4 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('error log page shows a skeleton, not a spinner, while loading', (
-    tester,
-  ) async {
-    final pending = Completer<List<String>>();
-    when(() => errorLog.readAll()).thenAnswer((_) => pending.future);
-
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      RepositoryProvider<ErrorLogService>.value(
-        value: errorLog,
-        child: MaterialApp(
-          theme: AppTheme.dark(),
-          locale: const Locale('id'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const ErrorLogPage(),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byType(AppSkeletonScope), findsOneWidget);
-
-    pending.complete(const <String>[]);
-    await tester.pumpAndSettle();
-  });
 }

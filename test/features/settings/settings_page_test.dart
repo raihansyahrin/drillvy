@@ -192,22 +192,6 @@ void main() {
     expect(submitted, hasLength(8));
   });
 
-  testWidgets('show guide again resets the coachmark flags', (tester) async {
-    await tester.runAsync(() => deps.settings.markCoachmarkSeen('home'));
-    await pumpApp(tester);
-    await goTo(tester, '/settings');
-
-    await tester.drag(find.byType(ListView), const Offset(0, -400));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Show guide again'));
-    await tester.pumpAndSettle();
-
-    final seen = await tester.runAsync(
-      () => deps.settings.coachmarkSeen('home'),
-    );
-    expect(seen, isFalse);
-  });
-
   testWidgets('settings title matches the Home title style', (tester) async {
     await pumpApp(tester);
     await goTo(tester, '/');
@@ -260,7 +244,7 @@ void main() {
     expect(find.text('Drillvy'), findsOneWidget);
   });
 
-  testWidgets('help and developer actions are list rows with labels', (
+  testWidgets('developer actions are list rows with labels', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -268,7 +252,6 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -400));
     await tester.pumpAndSettle();
 
-    expect(find.text('Show guide again'), findsOneWidget);
     expect(find.text('Fill sample data'), findsOneWidget);
     expect(find.text('Remove all sample data'), findsOneWidget);
     expect(find.bySemanticsLabel('Remove all sample data'), findsOneWidget);

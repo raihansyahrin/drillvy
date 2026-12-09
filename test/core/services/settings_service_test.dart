@@ -32,7 +32,7 @@ void main() {
     expect(await service.locale(), isNull);
   });
 
-  test('coachmark flags persist and reset', () async {
+  test('coachmark flags persist', () async {
     expect(await service.coachmarkSeen('home'), isFalse);
     expect(await service.coachmarkSeen('form'), isFalse);
 
@@ -41,11 +41,6 @@ void main() {
 
     expect(await service.coachmarkSeen('home'), isTrue);
     expect(await service.coachmarkSeen('form'), isTrue);
-
-    await service.resetCoachmarks();
-
-    expect(await service.coachmarkSeen('home'), isFalse);
-    expect(await service.coachmarkSeen('form'), isFalse);
   });
 
   test(

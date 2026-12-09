@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/app_nav_bar.dart';
-import '../../../../core/config/app_env.dart';
+import '../../../../core/config/app_info.dart';
 import '../../../../core/layout/window_size_helper.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_widgets.dart';
@@ -71,20 +71,11 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
     }
   }
 
-  // Tests and previews without an AppEnv provider behave like dev.
-  bool _allowSamples(BuildContext context) {
-    try {
-      return context.read<AppEnv>().allowSampleData;
-    } catch (_) {
-      return true;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final showSamples =
-        widget.status == RecordStatus.draft && _allowSamples(context);
+        widget.status == RecordStatus.draft && AppInfo.showSampleData;
     final inNestedScroll =
         context.findAncestorWidgetOfExactType<NestedScrollView>() != null;
 
@@ -135,59 +126,66 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
               actionLabel: l10n.retry,
               onAction: () => context.read<ActivityListCubit>().start(),
             ),
-            ActivityListStatus.loaded => Scrollbar(
-              controller: _scrollController,
-              thumbVisibility: true,
-              thickness: 4,
-              // Radius 2-3 dp: tiny bar/indicator corner, no token.
-              radius: const Radius.circular(2),
-              child: CustomScrollView(
-                controller: _scrollController,
-                slivers: [
-                  if (inNestedScroll)
-                    SliverOverlapInjector(
-                      handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                        context,
-                      ),
-                    ),
-                  SliverToBoxAdapter(
-                    child: _ListHeader(
-                      submitted: widget.status == RecordStatus.submitted,
-                      caption:
-                          '${state.items.length} ${widget.status == RecordStatus.draft ? l10n.listCaptionDraft : l10n.listCaptionSubmitted}',
-                      filter: state.filter,
-                      gridView: widget.gridView,
-                      onToggleLayout: widget.onToggleLayout,
+            ActivityListStatus.loaded => Column(
+              children: [
+                // Outside the scroll view: the header stays fixed while the
+                // list scrolls, and the sticky date headers pin under it.
+                _ListHeader(
+                  submitted: widget.status == RecordStatus.submitted,
+                  caption:
+                      '${state.items.length} ${widget.status == RecordStatus.draft ? l10n.listCaptionDraft : l10n.listCaptionSubmitted}',
+                  filter: state.filter,
+                  gridView: widget.gridView,
+                  onToggleLayout: widget.onToggleLayout,
+                ),
+                Expanded(
+                  child: Scrollbar(
+                    controller: _scrollController,
+                    thumbVisibility: true,
+                    thickness: 4,
+                    // Radius 2-3 dp: tiny bar/indicator corner, no token.
+                    radius: const Radius.circular(2),
+                    child: CustomScrollView(
+                      controller: _scrollController,
+                      slivers: [
+                        if (inNestedScroll)
+                          SliverOverlapInjector(
+                            handle:
+                                NestedScrollView.sliverOverlapAbsorberHandleFor(
+                                  context,
+                                ),
+                          ),
+                        if (state.visible.isEmpty)
+                          SliverToBoxAdapter(
+                            child: _NoResults(
+                              message: l10n.filterNoResults,
+                              actionLabel: l10n.filterResetAction,
+                              onAction: () => context
+                                  .read<ActivityListCubit>()
+                                  .setFilter(ActivityListFilter.none),
+                            ),
+                          )
+                        else
+                          SliverPadding(
+                            padding: EdgeInsets.only(
+                              top: AppTokens.space12,
+                              bottom: AppNavBar.bottomClearance(context),
+                              right: rightReserve,
+                            ),
+                            sliver: SliverMainAxisGroup(
+                              slivers: _groupedSlivers(
+                                context,
+                                state.visible,
+                                wide: wide,
+                                sort: state.filter.sort,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  if (state.visible.isEmpty)
-                    SliverToBoxAdapter(
-                      child: _NoResults(
-                        message: l10n.filterNoResults,
-                        actionLabel: l10n.filterResetAction,
-                        onAction: () => context
-                            .read<ActivityListCubit>()
-                            .setFilter(ActivityListFilter.none),
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        top: AppTokens.space12,
-                        bottom: AppNavBar.bottomClearance(context),
-                        right: rightReserve,
-                      ),
-                      sliver: SliverMainAxisGroup(
-                        slivers: _groupedSlivers(
-                          context,
-                          state.visible,
-                          wide: wide,
-                          sort: state.filter.sort,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+                ),
+              ],
             ),
           },
         );
@@ -371,9 +369,9 @@ class _ListHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
+        AppTokens.space16,
         AppTokens.space8,
-        AppTokens.space8,
-        AppTokens.space8,
+        AppTokens.space16,
         0,
       ),
       child: Row(

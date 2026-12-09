@@ -171,7 +171,7 @@ void main() {
               theme: AppTheme.dark(),
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: const SettingsPage(),
+              home: SettingsPage(),
             ),
           ),
         ),

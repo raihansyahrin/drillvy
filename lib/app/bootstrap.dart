@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/database/app_database.dart';
-import '../core/config/app_env.dart';
 import '../core/config/app_info.dart';
 import '../core/resources/data_state.dart';
 import '../core/services/error_log_service.dart';
@@ -32,10 +31,8 @@ Future<Widget> bootstrap({
   SensorService? sensors,
   ImageService? images,
   ErrorLogService? errorLog,
-  AppEnv? env,
 }) async {
-  final appEnv = env ?? AppEnv.fromEnvironment();
-  final log = errorLog ?? _createErrorLog(appEnv);
+  final log = errorLog ?? _createErrorLog();
   Bloc.observer = AppBlocObserver(log);
 
   final settingsService = settings ?? createSettingsService();
@@ -65,11 +62,10 @@ Future<Widget> bootstrap({
   final router = createAppRouter(
     initialLocation: start.location,
     recoveredPhotoPath: start.photoPath,
-    env: appEnv,
   );
 
   return _withProviders(
-    child: DrillingApp(router: router, env: appEnv),
+    child: DrillingApp(router: router),
     repo: repo,
     sensorService: sensorService,
     imageService: imageService,
@@ -77,14 +73,12 @@ Future<Widget> bootstrap({
     seeder: seeder,
     log: log,
     settingsCubit: settingsCubit,
-    env: appEnv,
   );
 }
 
-ErrorLogService _createErrorLog(AppEnv env) => ErrorLogService(
+ErrorLogService _createErrorLog() => ErrorLogService(
   logsDir: () async =>
       Directory('${(await getApplicationDocumentsDirectory()).path}/logs'),
-  env: env,
   appVersion: AppInfo.full,
 );
 
@@ -117,10 +111,8 @@ Widget _withProviders({
   required SampleDataSeeder seeder,
   required ErrorLogService log,
   required SettingsCubit settingsCubit,
-  required AppEnv env,
 }) => MultiRepositoryProvider(
   providers: [
-    RepositoryProvider<AppEnv>.value(value: env),
     RepositoryProvider<DrillingRepository>.value(value: repo),
     RepositoryProvider<SensorService>.value(value: sensorService),
     RepositoryProvider<ImageService>.value(value: imageService),

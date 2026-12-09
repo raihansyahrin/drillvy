@@ -3,7 +3,6 @@
 // Data is fixed (no DateTime.now) so the PNGs do not change between runs.
 import 'dart:async';
 
-import 'package:drillvy/core/config/app_env.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
@@ -76,7 +75,6 @@ final _draftB = _record(
 );
 final _sent = _record(id: 3, status: RecordStatus.submitted, holeId: 'DH-003');
 
-const _devEnv = AppEnv(name: 'dev', appNameSuffix: '', showDebugTools: true);
 
 void main() {
   late _MockDrillingRepository repo;
@@ -384,7 +382,7 @@ void main() {
                 locale: const Locale('id'),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
-                home: SettingsPage(env: _devEnv),
+                home: SettingsPage(),
               ),
             ),
           ),

@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'core/config/app_env.dart';
 import 'core/config/app_info.dart';
 import 'core/services/error_log_service.dart';
 
@@ -22,7 +21,6 @@ Future<void> main() async {
   final errorLog = ErrorLogService(
     logsDir: () async =>
         Directory('${(await getApplicationDocumentsDirectory()).path}/logs'),
-    env: AppEnv.fromEnvironment(),
     appVersion: AppInfo.full,
   );
   Future<void> recordSafely(
