@@ -1,5 +1,5 @@
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
-import 'package:drillvy/features/drilling/ui/cubit/date_groups.dart';
+import 'package:drillvy/features/drilling/ui/helper/date_groups.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 DrillingActivityModel _item(int id, DateTime activityDate) {
