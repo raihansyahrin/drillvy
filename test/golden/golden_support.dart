@@ -21,6 +21,16 @@ const galaxyA50 = GoldenDevice('galaxy_a50', 411, 890, 2.625);
 const iphoneSe = GoldenDevice('iphone_se', 375, 667, 2);
 const ipadPro11 = GoldenDevice('ipad_pro_11', 834, 1194, 2);
 const tabletLandscape = GoldenDevice('tablet_landscape', 1194, 834, 2);
+const phoneLandscape = GoldenDevice('phone_landscape', 890, 411, 2.625);
+
+/// Every golden runs on all of these.
+const goldenDevices = [
+  galaxyA50,
+  iphoneSe,
+  ipadPro11,
+  tabletLandscape,
+  phoneLandscape,
+];
 
 /// Uses a real size and pixel ratio. The view resets after each test.
 void setGoldenDevice(WidgetTester tester, GoldenDevice device) {

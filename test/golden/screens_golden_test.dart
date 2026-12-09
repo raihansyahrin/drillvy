@@ -244,7 +244,7 @@ void main() {
   // Offline tab: two drafts. Online tab holds the submitted record.
   // Home list is the first screen a user sees.
   for (final brightness in Brightness.values) {
-    for (final device in [galaxyA50, iphoneSe, ipadPro11, tabletLandscape]) {
+    for (final device in goldenDevices) {
       testWidgets('home list ${device.name} ${brightness.name}', (
         tester,
       ) async {
@@ -283,7 +283,7 @@ void main() {
   }
 
   for (final brightness in Brightness.values) {
-    for (final device in [galaxyA50, iphoneSe]) {
+    for (final device in goldenDevices) {
       testWidgets('home grid ${device.name} ${brightness.name}', (
         tester,
       ) async {
@@ -319,7 +319,7 @@ void main() {
   }
 
   for (final brightness in Brightness.values) {
-    for (final device in [galaxyA50, iphoneSe]) {
+    for (final device in goldenDevices) {
       testWidgets('form top ${device.name} ${brightness.name}', (tester) async {
         setGoldenDevice(tester, device);
         await tester.pumpWidget(
@@ -352,7 +352,7 @@ void main() {
   }
 
   for (final brightness in Brightness.values) {
-    for (final device in [galaxyA50, iphoneSe]) {
+    for (final device in goldenDevices) {
       testWidgets('detail submitted ${device.name} ${brightness.name}', (
         tester,
       ) async {
