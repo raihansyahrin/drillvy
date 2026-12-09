@@ -208,7 +208,7 @@
   "filterResetAction": "Reset filter",
   "filterButtonLabel": "Filter",
   "sensorAverageCaption": "Average of the last 1 second",
-  "sensorAxesCaption": "Acceleration the phone feels, along its X, Y, Z axes. At rest it points up, against gravity.",
+  "sensorAxesCaption": "Arrow: measured acceleration. At rest it points up.",
   "sensorGyroCaption": "Bars show rotation speed from -{scale} to +{scale} rad/s",
   "@sensorGyroCaption": {
     "placeholders": {

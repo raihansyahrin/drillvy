@@ -454,7 +454,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sensorAxesCaption =>
-      'Percepatan yang dirasakan ponsel pada sumbu X, Y, Z. Saat diam, arahnya ke atas, melawan gravitasi.';
+      'Panah: percepatan terukur. Saat diam menunjuk ke atas.';
 
   @override
   String sensorGyroCaption(String scale) {

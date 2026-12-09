@@ -455,7 +455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sensorAxesCaption =>
-      'Acceleration the phone feels, along its X, Y, Z axes. At rest it points up, against gravity.';
+      'Arrow: measured acceleration. At rest it points up.';
 
   @override
   String sensorGyroCaption(String scale) {

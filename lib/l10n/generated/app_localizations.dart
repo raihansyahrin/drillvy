@@ -905,7 +905,7 @@ abstract class AppLocalizations {
   /// No description provided for @sensorAxesCaption.
   ///
   /// In en, this message translates to:
-  /// **'Acceleration the phone feels, along its X, Y, Z axes. At rest it points up, against gravity.'**
+  /// **'Arrow: measured acceleration. At rest it points up.'**
   String get sensorAxesCaption;
 
   /// No description provided for @sensorGyroCaption.

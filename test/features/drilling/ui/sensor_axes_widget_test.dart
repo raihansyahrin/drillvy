@@ -125,7 +125,7 @@ void main() {
     await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'en');
     expect(
       find.text(
-        'Acceleration the phone feels, along its X, Y, Z axes. At rest it points up, against gravity.',
+        'Arrow: measured acceleration. At rest it points up.',
       ),
       findsOneWidget,
     );
@@ -153,7 +153,7 @@ void main() {
     await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'id');
     expect(
       find.text(
-        'Percepatan yang dirasakan ponsel pada sumbu X, Y, Z. Saat diam, arahnya ke atas, melawan gravitasi.',
+        'Panah: percepatan terukur. Saat diam menunjuk ke atas.',
       ),
       findsOneWidget,
     );
