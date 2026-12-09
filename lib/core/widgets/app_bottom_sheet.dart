@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
 import '../theme/app_tokens.dart';
+import 'app_icon.dart';
+import 'app_icon_button.dart';
 
 Future<T?> showAppSheet<T>({
   required BuildContext context,
@@ -32,7 +35,7 @@ class AppBottomSheet extends StatelessWidget {
     this.footer,
     this.padding = const EdgeInsets.fromLTRB(
       AppTokens.space20,
-      AppTokens.space12,
+      AppTokens.space4,
       AppTokens.space20,
       AppTokens.space20,
     ),
@@ -90,65 +93,87 @@ class AppBottomSheet extends StatelessWidget {
           ),
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxHeight),
-            child: _content(tokens),
+            child: _content(context, tokens),
           ),
         ],
       ),
     );
   }
 
-  Widget _content(AppTokens tokens) {
-    final scroll = SingleChildScrollView(
-      padding: padding,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: tokens.textSecondary.withValues(alpha: 0.5),
-                // Radius 2-3 dp: tiny bar/indicator corner, no token.
-                borderRadius: BorderRadius.circular(3),
-              ),
-              child: const SizedBox(width: 36, height: 5),
+  Widget _content(BuildContext context, AppTokens tokens) {
+    final closeLabel =
+        Localizations.of<AppLocalizations>(
+          context,
+          AppLocalizations,
+        )?.closeAction ??
+        'Close';
+    final header = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: AppTokens.space12),
+        Center(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: tokens.textSecondary.withValues(alpha: 0.5),
+              // Radius 2-3 dp: tiny bar/indicator corner, no token.
+              borderRadius: BorderRadius.circular(3),
             ),
+            child: const SizedBox(width: 36, height: 5),
           ),
-          if (title != null) ...[
-            const SizedBox(height: AppTokens.space16),
-            Text(
-              title!,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: tokens.textPrimary,
+        ),
+        Padding(
+          padding: const EdgeInsets.only(
+            left: AppTokens.space20,
+            right: AppTokens.space4,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: title == null
+                    ? const SizedBox.shrink()
+                    : Text(
+                        title!,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: tokens.textPrimary,
+                        ),
+                      ),
               ),
-            ),
-          ],
-          const SizedBox(height: AppTokens.space12),
-          child,
-        ],
-      ),
+              AppIconButton(
+                icon: AppIcon(
+                  AppIcons.xmark,
+                  size: AppTokens.icon24,
+                  color: tokens.textSecondary,
+                ),
+                tooltip: closeLabel,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
+    final scroll = SingleChildScrollView(padding: padding, child: child);
     return SafeArea(
       top: false,
-      child: footer == null
-          ? scroll
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: scroll),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTokens.space20,
-                    AppTokens.space8,
-                    AppTokens.space20,
-                    AppTokens.space20,
-                  ),
-                  child: footer,
-                ),
-              ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          header,
+          Flexible(child: scroll),
+          if (footer != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.space20,
+                AppTokens.space8,
+                AppTokens.space20,
+                AppTokens.space20,
+              ),
+              child: footer,
             ),
+        ],
+      ),
     );
   }
 }
