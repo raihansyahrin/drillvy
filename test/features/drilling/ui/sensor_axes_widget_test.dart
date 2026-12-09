@@ -1,4 +1,5 @@
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/ui/widgets/sensor_axes_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
@@ -45,7 +46,89 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+Future<void> _pumpCard(
+  WidgetTester tester, {
+  required String unit,
+  required double scale,
+  required String locale,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.dark(),
+      locale: Locale(locale),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SensorAxesWidget(
+          title: 'Test',
+          unit: unit,
+          scale: scale,
+          reading: _reading(0.1, 0.2, 9.8),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('accelerometer captions explain the picture and average (en)', (
+    tester,
+  ) async {
+    await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'en');
+    expect(
+      find.text('Gravity direction against the X, Y, Z axes'),
+      findsOneWidget,
+    );
+    expect(find.text('Average of the last 1 second'), findsOneWidget);
+  });
+
+  testWidgets('gyroscope caption states the range in rad/s (en)', (
+    tester,
+  ) async {
+    await _pumpCard(tester, unit: 'rad/s', scale: 5, locale: 'en');
+    expect(
+      find.text('Bars show rotation speed from -5 to +5 rad/s'),
+      findsOneWidget,
+    );
+    expect(find.text('Average of the last 1 second'), findsOneWidget);
+  });
+
+  testWidgets('captions are translated to Indonesian (id)', (tester) async {
+    await _pumpCard(tester, unit: 'rad/s', scale: 5, locale: 'id');
+    expect(
+      find.text('Bar menunjukkan kecepatan putar dari -5 sampai +5 rad/s'),
+      findsOneWidget,
+    );
+    expect(find.text('Rata-rata 1 detik terakhir'), findsOneWidget);
+    await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'id');
+    expect(find.text('Arah gravitasi terhadap sumbu X, Y, Z'), findsOneWidget);
+  });
+
+  testWidgets('picture uses the same X, Y, Z colours as the value rows', (
+    tester,
+  ) async {
+    await _pumpCard(tester, unit: 'm/s²', scale: 10, locale: 'en');
+    final painter =
+        tester
+                .widget<CustomPaint>(
+                  find.byWidgetPredicate(
+                    (w) =>
+                        w is CustomPaint && w.painter is IsometricAxesPainter,
+                  ),
+                )
+                .painter!
+            as IsometricAxesPainter;
+    final tokens = AppTokens.dark;
+    expect(painter.axisX, tokens.axisX);
+    expect(painter.axisY, tokens.axisY);
+    expect(painter.axisZ, tokens.axisZ);
+    expect(painter.arrowColor, tokens.textPrimary);
+  });
+
   for (final (unit, scale) in [('rad/s', 5.0), ('m/s²', 10.0)]) {
     for (final values in [(-0.033, 0.173, 0.098), (-12.345, 1.0, 2.0)]) {
       testWidgets('all axis values share one size ($unit, $values)', (

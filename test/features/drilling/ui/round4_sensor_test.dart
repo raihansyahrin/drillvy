@@ -11,14 +11,17 @@ import 'package:flutter_test/flutter_test.dart';
 // Assumption: the bubble is a CustomPaint of exactly 96 x 96; no new names.
 // Owner decision (R7-5): accelerometer shows an isometric pseudo-3D view.
 
-SensorReadingModel _accel({required double x, required double y, required double z}) =>
-    SensorReadingModel(
-      x: x,
-      y: y,
-      z: z,
-      stdDev: 0.01,
-      capturedAt: DateTime(2026, 12, 8),
-    );
+SensorReadingModel _accel({
+  required double x,
+  required double y,
+  required double z,
+}) => SensorReadingModel(
+  x: x,
+  y: y,
+  z: z,
+  stdDev: 0.01,
+  capturedAt: DateTime(2026, 12, 8),
+);
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -89,7 +92,7 @@ void main() {
       reading: _accel(x: 1.7036, y: 0, z: 9.6604),
     );
     expect(find.textContaining('Kemiringan 10,0°'), findsOneWidget);
-    expect(find.text('Rata-rata 1 detik'), findsOneWidget);
+    expect(find.text('Rata-rata 1 detik terakhir'), findsOneWidget);
   });
 
   testWidgets('accelerometer rows show X Y Z with the value', (tester) async {
@@ -115,32 +118,33 @@ void main() {
     expect(find.textContaining('Kemiringan'), findsNothing);
   });
 
-  testWidgets('gyroscope has one scale line under three centered bars', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      title: 'Giroskop',
-      unit: 'rad/s',
-      scale: 5,
-      reading: SensorReadingModel(
-        x: 0.001,
-        y: 0.002,
-        z: 0.003,
-        stdDev: 0.01,
-        capturedAt: DateTime(2026, 12, 8),
-      ),
-    );
-    expect(find.text('-5'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('+5'), findsOneWidget);
-    expect(find.text('rad/s'), findsOneWidget);
-    expect(find.byType(DivergingAxisBar), findsNWidgets(3));
-    expect(
-      tester.getSize(find.byType(DivergingAxisBar).first).height,
-      8,
-    );
-  });
+  testWidgets(
+    'gyroscope has one plain caption under three bars, no scale row',
+    (tester) async {
+      await _pump(
+        tester,
+        title: 'Giroskop',
+        unit: 'rad/s',
+        scale: 5,
+        reading: SensorReadingModel(
+          x: 0.001,
+          y: 0.002,
+          z: 0.003,
+          stdDev: 0.01,
+          capturedAt: DateTime(2026, 12, 8),
+        ),
+      );
+      expect(
+        find.text('Bar menunjukkan kecepatan putar dari -5 sampai +5 rad/s'),
+        findsOneWidget,
+      );
+      expect(find.text('Rata-rata 1 detik terakhir'), findsOneWidget);
+      expect(find.text('-5'), findsNothing);
+      expect(find.text('+5'), findsNothing);
+      expect(find.byType(DivergingAxisBar), findsNWidgets(3));
+      expect(tester.getSize(find.byType(DivergingAxisBar).first).height, 8);
+    },
+  );
 
   testWidgets('one Semantics label reads the accelerometer values and tilt', (
     tester,

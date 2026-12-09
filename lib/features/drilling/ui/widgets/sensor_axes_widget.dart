@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
@@ -43,7 +44,7 @@ class SensorAxesWidget extends StatelessWidget {
           );
 
     final isAccel = unit == 'm/s²';
-    final caption = l10n.sensorAverageCaption;
+    final averageCaption = l10n.sensorAverageCaption;
     // Tilt (acos of z/|v|) only makes sense for accelerometer gravity.
     final tiltText = current == null || !isAccel
         ? null
@@ -69,16 +70,17 @@ class SensorAxesWidget extends StatelessWidget {
               scale: scale,
               unit: unit,
               tokens: tokens,
-              caption: caption,
+              axesCaption: l10n.sensorAxesCaption,
+              averageCaption: averageCaption,
               tiltText: tiltText,
               total: total,
             )
           : _GyroLayout(
               current: current,
               scale: scale,
-              unit: unit,
               tokens: tokens,
-              caption: caption,
+              barsCaption: l10n.sensorGyroCaption(scale.toInt().toString()),
+              averageCaption: averageCaption,
               total: total,
             ),
     );
@@ -92,7 +94,8 @@ class _AccelLayout extends StatelessWidget {
     required this.scale,
     required this.unit,
     required this.tokens,
-    required this.caption,
+    required this.axesCaption,
+    required this.averageCaption,
     required this.tiltText,
     required this.total,
   });
@@ -101,7 +104,8 @@ class _AccelLayout extends StatelessWidget {
   final double scale;
   final String unit;
   final AppTokens tokens;
-  final String caption;
+  final String axesCaption;
+  final String averageCaption;
   final String? tiltText;
   final double? total;
 
@@ -126,7 +130,7 @@ class _AccelLayout extends StatelessWidget {
                           axisY: tokens.axisY,
                           axisZ: tokens.axisZ,
                           tickColor: tokens.textSecondary,
-                          arrowColor: tokens.primary,
+                          arrowColor: tokens.textPrimary,
                         )
                       : BubbleLevelPainter(
                           x: current?.x,
@@ -175,12 +179,10 @@ class _AccelLayout extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text(unit, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+        Text(unit, style: _captionStyle(tokens)),
+        Text(axesCaption, style: _captionStyle(tokens)),
         const SizedBox(height: 4),
-        Text(
-          caption,
-          style: TextStyle(fontSize: 12, color: tokens.textSecondary),
-        ),
+        Text(averageCaption, style: _captionStyle(tokens)),
         if (tiltText != null)
           Text(
             tiltText!,
@@ -195,27 +197,26 @@ class _AccelLayout extends StatelessWidget {
   }
 }
 
-/// Gyroscope: three centered bars with one scale line under them.
+/// Gyroscope: three centered bars, then one caption that explains the scale.
 class _GyroLayout extends StatelessWidget {
   const _GyroLayout({
     required this.current,
     required this.scale,
-    required this.unit,
     required this.tokens,
-    required this.caption,
+    required this.barsCaption,
+    required this.averageCaption,
     required this.total,
   });
 
   final SensorReadingModel? current;
   final double scale;
-  final String unit;
   final AppTokens tokens;
-  final String caption;
+  final String barsCaption;
+  final String averageCaption;
   final double? total;
 
   @override
   Widget build(BuildContext context) {
-    final tickStyle = TextStyle(fontSize: 12, color: tokens.textSecondary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -261,26 +262,17 @@ class _GyroLayout extends StatelessWidget {
         const SizedBox(height: AppTokens.space12),
         _TotalRow(total: total, tokens: tokens),
         const SizedBox(height: 8),
-        // Scale ends sit at the left and right edge of the bars, zero in the middle.
-        Row(
-          children: [
-            Text('-${scale.toInt()}', style: tickStyle),
-            Expanded(
-              child: Text('0', style: tickStyle, textAlign: TextAlign.center),
-            ),
-            Text('+${scale.toInt()}', style: tickStyle),
-          ],
-        ),
-        Text(unit, style: tickStyle),
+        Text(barsCaption, style: _captionStyle(tokens)),
         const SizedBox(height: 4),
-        Text(
-          caption,
-          style: TextStyle(fontSize: 12, color: tokens.textSecondary),
-        ),
+        Text(averageCaption, style: _captionStyle(tokens)),
       ],
     );
   }
 }
+
+/// Caption under a card's bars or picture. Same style in both cards.
+TextStyle _captionStyle(AppTokens tokens) =>
+    TextStyle(fontSize: 12, color: tokens.textSecondary);
 
 /// Maps a 2-axis reading (m/s2) to a bubble offset from the ring center.
 /// Full scale is 3 m/s2. The offset is clamped to [radius].
@@ -416,14 +408,15 @@ class IsometricAxesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
-    final length = size.width / 2 - 10;
+    // Room at the edge for the X, Y, Z letters.
+    final length = size.width / 2 - 18;
     // Isometric basis (screen y grows down). X right-down, Y left-down, Z up.
     const cos30 = 0.8660254;
     const ex = Offset(cos30, 0.5);
     const ey = Offset(-cos30, 0.5);
     const ez = Offset(0, -1);
 
-    void axis(Offset dir, Color color) {
+    void axis(Offset dir, Color color, String label) {
       canvas.drawLine(
         center - dir * length,
         center + dir * length,
@@ -438,11 +431,25 @@ class IsometricAxesPainter extends CustomPainter {
           ..strokeWidth = 2
           ..color = color,
       );
+      // ponytail: one TextPainter per axis per paint; cache if frame p99 rises.
+      final letter = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+        textDirection: ui.TextDirection.ltr,
+      )..layout();
+      final at = center + dir * (length + 8);
+      letter.paint(canvas, at - Offset(letter.width / 2, letter.height / 2));
     }
 
-    axis(ex, axisX);
-    axis(ey, axisY);
-    axis(ez, axisZ);
+    axis(ex, axisX, 'X');
+    axis(ey, axisY, 'Y');
+    axis(ez, axisZ, 'Z');
 
     final gx = x;
     final gy = y;
