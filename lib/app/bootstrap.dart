@@ -46,10 +46,9 @@ Future<Widget> bootstrap({
   final sensorService = sensors ?? createSensorService();
   final imageService = images ?? createImageService();
   final repo = DrillingRepository(database);
-  final photosDirectory = await imageService.photosDir();
   final seeder = SampleDataSeeder(
     repo,
-    (assetName) => copySampleAsset(assetName, () async => photosDirectory),
+    (assetName) => copySampleAsset(assetName, imageService.photosDir),
   );
 
   final settingsCubit = SettingsCubit(settingsService);
