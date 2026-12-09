@@ -252,7 +252,10 @@ void main() {
     testWidgets('shows every required field from the spec in vertical order', (
       tester,
     ) async {
-      await pumpForm(tester);
+      await pumpForm(
+        tester,
+        size: const Size(393, 852),
+      ); // portrait: one column
 
       final tops = <String, double>{
         'Date': tester.getTopLeft(find.byType(DateFieldWidget)).dy,
@@ -286,7 +289,10 @@ void main() {
     testWidgets(
       'Save as Draft is a button right above Submit, not in the app bar',
       (tester) async {
-        await pumpForm(tester);
+        await pumpForm(
+          tester,
+          size: const Size(393, 852),
+        ); // portrait: one column
 
         final inAppBar = find.descendant(
           of: find.byType(AppBar),
@@ -907,5 +913,71 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  });
+
+  group('wide layout', () {
+    Offset topLeftOf(WidgetTester tester, String text) =>
+        tester.getTopLeft(find.text(text).first);
+
+    testWidgets('914x411 puts Accelerometer beside Date in two columns', (
+      tester,
+    ) async {
+      await pumpForm(tester, size: const Size(914, 411));
+
+      final date = topLeftOf(tester, en.fieldDate.toUpperCase());
+      final accel = topLeftOf(tester, en.accelerometer);
+      expect(accel.dx, greaterThan(date.dx));
+      expect((accel.dy - date.dy).abs(), lessThanOrEqualTo(40));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      '1194x834 keeps two columns and each column is at most 560 dp',
+      (tester) async {
+        await pumpForm(tester, size: const Size(1194, 834));
+
+        final date = topLeftOf(tester, en.fieldDate.toUpperCase());
+        final accel = topLeftOf(tester, en.accelerometer);
+        expect(accel.dx, greaterThan(date.dx));
+        expect((accel.dy - date.dy).abs(), lessThanOrEqualTo(40));
+        expect(
+          tester.getSize(find.byType(HoleIdFieldWidget)).width,
+          lessThanOrEqualTo(560),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('draft and submit share one row in the wide layout', (
+      tester,
+    ) async {
+      await pumpForm(tester, size: const Size(914, 411));
+
+      final draft = tester.getRect(buttonWithText(en.saveAsDraft).first);
+      final submit = tester.getRect(buttonWithText(en.submit).first);
+      expect((draft.center.dy - submit.center.dy).abs(), lessThan(1));
+      expect(draft.right, lessThanOrEqualTo(submit.left));
+    });
+
+    testWidgets('text scale 1.5 in the wide layout has no overflow', (
+      tester,
+    ) async {
+      await pumpForm(tester, size: const Size(914, 411), textScale: 1.5);
+
+      expect(tester.takeException(), isNull);
+      final draft = tester.getRect(buttonWithText(en.saveAsDraft).first);
+      final submit = tester.getRect(buttonWithText(en.submit).first);
+      expect((draft.center.dy - submit.center.dy).abs(), lessThan(1));
+    });
+
+    testWidgets('393x852 portrait keeps one column', (tester) async {
+      await pumpForm(tester, size: const Size(393, 852));
+
+      final date = topLeftOf(tester, en.fieldDate.toUpperCase());
+      final accel = topLeftOf(tester, en.accelerometer);
+      expect((accel.dx - date.dx).abs(), lessThan(1));
+      expect(accel.dy, greaterThan(date.dy));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

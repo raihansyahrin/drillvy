@@ -6,6 +6,7 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/models/activity_draft_model.dart';
+import 'constrained_body_widget.dart';
 import 'photo_picker_widget.dart';
 import 'sensor_capture_widget.dart';
 import 'work_status_pill_widget.dart';
@@ -69,9 +70,10 @@ Future<void> showSubmittedInfoSheet(
 }
 
 class ReadOnlyDetailBody extends StatelessWidget {
-  const ReadOnlyDetailBody({required this.draft, super.key});
+  const ReadOnlyDetailBody({required this.draft, this.wide = false, super.key});
 
   final ActivityDraftModel draft;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -81,86 +83,104 @@ class ReadOnlyDetailBody extends StatelessWidget {
     final accel = draft.accelerometer;
     final gyro = draft.gyroscope;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppCard(
-          borderRadius: AppTokens.radius28,
-          showShadow: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppSectionLabel(l10n.fieldDate),
-              const SizedBox(height: AppTokens.space4),
-              if (draft.activityDate == null)
-                EmptyStateRow(icon: AppIcons.calendar, text: l10n.emptyDate)
-              else
-                Text(
-                  AppDateFormat.date(draft.activityDate!, l10n.localeName),
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: tokens.textPrimary,
-                  ),
-                ),
-              Divider(color: tokens.hairline, height: AppTokens.space24),
-              AppSectionLabel(l10n.fieldHoleId),
-              const SizedBox(height: AppTokens.space4),
-              if (draft.holeId.isEmpty)
-                EmptyStateRow(icon: AppIcons.infoCircle, text: l10n.emptyHoleId)
-              else
-                Text(
-                  draft.holeId,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: tokens.textPrimary,
-                  ),
-                ),
-              Divider(color: tokens.hairline, height: AppTokens.space24),
-              AppSectionLabel(l10n.fieldStatus),
-              const SizedBox(height: AppTokens.space8),
-              if (workStatus == null)
-                EmptyStateRow(icon: AppIcons.check, text: l10n.emptyStatus)
-              else
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppTokens.space8,
-                  runSpacing: AppTokens.space4,
-                  children: [WorkStatusPillWidget(status: workStatus)],
-                ),
-            ],
-          ),
-        ),
+    final Widget detailCard = AppCard(
+      borderRadius: AppTokens.radius28,
+      showShadow: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppSectionLabel(l10n.fieldDate),
+          const SizedBox(height: AppTokens.space4),
+          if (draft.activityDate == null)
+            EmptyStateRow(icon: AppIcons.calendar, text: l10n.emptyDate)
+          else
+            Text(
+              AppDateFormat.date(draft.activityDate!, l10n.localeName),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: tokens.textPrimary,
+              ),
+            ),
+          Divider(color: tokens.hairline, height: AppTokens.space24),
+          AppSectionLabel(l10n.fieldHoleId),
+          const SizedBox(height: AppTokens.space4),
+          if (draft.holeId.isEmpty)
+            EmptyStateRow(icon: AppIcons.infoCircle, text: l10n.emptyHoleId)
+          else
+            Text(
+              draft.holeId,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: tokens.textPrimary,
+              ),
+            ),
+          Divider(color: tokens.hairline, height: AppTokens.space24),
+          AppSectionLabel(l10n.fieldStatus),
+          const SizedBox(height: AppTokens.space8),
+          if (workStatus == null)
+            EmptyStateRow(icon: AppIcons.check, text: l10n.emptyStatus)
+          else
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppTokens.space8,
+              runSpacing: AppTokens.space4,
+              children: [WorkStatusPillWidget(status: workStatus)],
+            ),
+        ],
+      ),
+    );
+    final Widget accelCard = SensorCaptureWidget(
+      title: l10n.accelerometer,
+      unit: 'm/s²',
+      scale: 10.0,
+      reading: accel,
+      isCapturing: false,
+      isUnsteady: false,
+      readOnly: true,
+      onCapture: () {},
+    );
+    final Widget gyroCard = SensorCaptureWidget(
+      title: l10n.gyroscope,
+      unit: 'rad/s',
+      scale: 5.0,
+      reading: gyro,
+      isCapturing: false,
+      isUnsteady: false,
+      readOnly: true,
+      onCapture: () {},
+    );
+    final Widget photoCard = PhotoPickerWidget(
+      photoPath: draft.photoPath,
+      pickingPhoto: false,
+      readOnly: true,
+      onPickSource: (_) {},
+    );
+    if (!wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          detailCard,
+          const SizedBox(height: AppTokens.space12),
+          accelCard,
+          const SizedBox(height: AppTokens.space12),
+          gyroCard,
+          const SizedBox(height: AppTokens.space12),
+          photoCard,
+        ],
+      );
+    }
+    return FormColumns(
+      left: [
+        detailCard,
         const SizedBox(height: AppTokens.space12),
-        SensorCaptureWidget(
-          title: l10n.accelerometer,
-          unit: 'm/s²',
-          scale: 10.0,
-          reading: accel,
-          isCapturing: false,
-          isUnsteady: false,
-          readOnly: true,
-          onCapture: () {},
-        ),
+        photoCard,
+      ],
+      right: [
+        accelCard,
         const SizedBox(height: AppTokens.space12),
-        SensorCaptureWidget(
-          title: l10n.gyroscope,
-          unit: 'rad/s',
-          scale: 5.0,
-          reading: gyro,
-          isCapturing: false,
-          isUnsteady: false,
-          readOnly: true,
-          onCapture: () {},
-        ),
-        const SizedBox(height: AppTokens.space12),
-        PhotoPickerWidget(
-          photoPath: draft.photoPath,
-          pickingPhoto: false,
-          readOnly: true,
-          onPickSource: (_) {},
-        ),
+        gyroCard,
       ],
     );
   }

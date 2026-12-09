@@ -168,39 +168,41 @@ class PhotoPickerWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.photoLabel,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: tokens.textPrimary,
-                  ),
-                ),
-              ),
-              if (!readOnly) ...[
-                const SizedBox(width: AppTokens.space12),
-                Flexible(
-                  flex: 0,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.sizeOf(context).width * 0.50,
-                    ),
-                    child: AppButton(
-                      label: actionLabel,
-                      variant: AppButtonVariant.outline,
-                      size: AppButtonSize.compact,
-                      isLoading: pickingPhoto,
-                      semanticsLabel: actionLabel,
-                      onPressed: () => _showSourceSheet(context),
+          LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.photoLabel,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: tokens.textPrimary,
                     ),
                   ),
                 ),
+                if (!readOnly) ...[
+                  const SizedBox(width: AppTokens.space12),
+                  Flexible(
+                    flex: 0,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth * 0.50,
+                      ),
+                      child: AppButton(
+                        label: actionLabel,
+                        variant: AppButtonVariant.outline,
+                        size: AppButtonSize.compact,
+                        isLoading: pickingPhoto,
+                        semanticsLabel: actionLabel,
+                        onPressed: () => _showSourceSheet(context),
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
           if (readOnly && !hasPhoto) ...[
             const SizedBox(height: AppTokens.space16),
