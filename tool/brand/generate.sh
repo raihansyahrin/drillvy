@@ -80,8 +80,8 @@ DENSITIES=("mdpi:108:48" "hdpi:162:72" "xhdpi:216:96" "xxhdpi:324:144" "xxxhdpi:
 for entry in "${DENSITIES[@]}"; do
   IFS=":" read -r dpi fg_px leg_px <<< "$entry"
   render_svg "$SRC_DIR/app-icon-bg.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher_background.png" "$fg_px" "$fg_px" 0 1.0
-  render_svg "$SRC_DIR/logo-mark.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher_foreground.png" "$fg_px" "$fg_px" 1 0.72
-  render_svg "$SRC_DIR/silhouette.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher_monochrome.png" "$fg_px" "$fg_px" 1 0.72
+  render_svg "$SRC_DIR/logo-mark.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher_foreground.png" "$fg_px" "$fg_px" 1 0.80
+  render_svg "$SRC_DIR/silhouette.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher_monochrome.png" "$fg_px" "$fg_px" 1 0.80
   render_svg "$SRC_DIR/app-icon.svg" "$RES_DIR/mipmap-${dpi}/ic_launcher.png" "$leg_px" "$leg_px" 0 1.024
 done
 
