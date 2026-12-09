@@ -15,6 +15,10 @@ class SensorAxesWidget extends StatelessWidget {
     this.reading,
   });
 
+  // ponytail: isometric painter repaints per reading (same rate as the stream).
+  // Set false to fall back to the 2D bubble if frame p99 is above 20 ms.
+  static const bool kPseudo3d = true;
+
   final String title;
   final String unit;
   final double scale;
@@ -113,14 +117,25 @@ class _AccelLayout extends StatelessWidget {
               child: SizedBox.square(
                 dimension: 96,
                 child: CustomPaint(
-                  painter: BubbleLevelPainter(
-                    x: current?.x,
-                    y: current?.y,
-                    ringColor: tokens.hairline,
-                    tickColor: tokens.textSecondary,
-                    bubbleColor: tokens.textSecondary,
-                    levelColor: tokens.primary,
-                  ),
+                  painter: SensorAxesWidget.kPseudo3d
+                      ? IsometricAxesPainter(
+                          x: current?.x,
+                          y: current?.y,
+                          z: current?.z,
+                          axisX: tokens.axisX,
+                          axisY: tokens.axisY,
+                          axisZ: tokens.axisZ,
+                          tickColor: tokens.textSecondary,
+                          arrowColor: tokens.primary,
+                        )
+                      : BubbleLevelPainter(
+                          x: current?.x,
+                          y: current?.y,
+                          ringColor: tokens.hairline,
+                          tickColor: tokens.textSecondary,
+                          bubbleColor: tokens.textSecondary,
+                          levelColor: tokens.primary,
+                        ),
                 ),
               ),
             ),
@@ -214,6 +229,7 @@ class _GyroLayout extends StatelessWidget {
                 tokens: tokens,
                 color: tokens.axisX,
                 barHeight: 8,
+                stacked: true,
               ),
             ),
             const SizedBox(width: AppTokens.space16),
@@ -225,6 +241,7 @@ class _GyroLayout extends StatelessWidget {
                 tokens: tokens,
                 color: tokens.axisY,
                 barHeight: 8,
+                stacked: true,
               ),
             ),
             const SizedBox(width: AppTokens.space16),
@@ -236,6 +253,7 @@ class _GyroLayout extends StatelessWidget {
                 tokens: tokens,
                 color: tokens.axisZ,
                 barHeight: 8,
+                stacked: true,
               ),
             ),
           ],
@@ -243,14 +261,17 @@ class _GyroLayout extends StatelessWidget {
         const SizedBox(height: AppTokens.space12),
         _TotalRow(total: total, tokens: tokens),
         const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: Text(
-            '-${scale.toInt()}  0  +${scale.toInt()} $unit',
-            style: tickStyle,
-            textAlign: TextAlign.center,
-          ),
+        // Scale ends sit at the left and right edge of the bars, zero in the middle.
+        Row(
+          children: [
+            Text('-${scale.toInt()}', style: tickStyle),
+            Expanded(
+              child: Text('0', style: tickStyle, textAlign: TextAlign.center),
+            ),
+            Text('+${scale.toInt()}', style: tickStyle),
+          ],
         ),
+        Text(unit, style: tickStyle),
         const SizedBox(height: 4),
         Text(
           caption,
@@ -356,6 +377,102 @@ class BubbleLevelPainter extends CustomPainter {
       levelColor != oldDelegate.levelColor;
 }
 
+/// Value style shared by every axis value and total in a card, so all match.
+/// No FittedBox: scaling per cell makes negative values look smaller.
+TextStyle _valueStyle(AppTokens tokens, {required bool empty}) => TextStyle(
+  fontSize: 22,
+  fontWeight: FontWeight.bold,
+  letterSpacing: -0.5,
+  fontFeatures: const [FontFeature.tabularFigures()],
+  color: empty ? tokens.textSecondary : tokens.textPrimary,
+);
+
+/// Pseudo-3D gravity view: X, Y, Z axes in isometric projection, reading as an arrow.
+/// Drawn only when x, y or z changes (see shouldRepaint).
+class IsometricAxesPainter extends CustomPainter {
+  const IsometricAxesPainter({
+    required this.x,
+    required this.y,
+    required this.z,
+    required this.axisX,
+    required this.axisY,
+    required this.axisZ,
+    required this.tickColor,
+    required this.arrowColor,
+  });
+
+  final double? x;
+  final double? y;
+  final double? z;
+  final Color axisX;
+  final Color axisY;
+  final Color axisZ;
+  final Color tickColor;
+  final Color arrowColor;
+
+  // m/s2 at the edge of the drawing.
+  static const double fullScale = 10.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final length = size.width / 2 - 10;
+    // Isometric basis (screen y grows down). X right-down, Y left-down, Z up.
+    const cos30 = 0.8660254;
+    const ex = Offset(cos30, 0.5);
+    const ey = Offset(-cos30, 0.5);
+    const ez = Offset(0, -1);
+
+    void axis(Offset dir, Color color) {
+      canvas.drawLine(
+        center - dir * length,
+        center + dir * length,
+        Paint()
+          ..strokeWidth = 1
+          ..color = tickColor.withValues(alpha: 0.25),
+      );
+      canvas.drawLine(
+        center,
+        center + dir * length,
+        Paint()
+          ..strokeWidth = 2
+          ..color = color,
+      );
+    }
+
+    axis(ex, axisX);
+    axis(ey, axisY);
+    axis(ez, axisZ);
+
+    final gx = x;
+    final gy = y;
+    final gz = z;
+    if (gx == null || gy == null || gz == null) return;
+    var tip = (ex * gx + ey * gy + ez * gz) * (length / fullScale);
+    final reach = tip.distance;
+    if (reach > length) tip = tip * (length / reach);
+    canvas.drawLine(
+      center,
+      center + tip,
+      Paint()
+        ..strokeWidth = 3
+        ..color = arrowColor,
+    );
+    canvas.drawCircle(center + tip, 5, Paint()..color = arrowColor);
+  }
+
+  @override
+  bool shouldRepaint(covariant IsometricAxesPainter oldDelegate) =>
+      x != oldDelegate.x ||
+      y != oldDelegate.y ||
+      z != oldDelegate.z ||
+      axisX != oldDelegate.axisX ||
+      axisY != oldDelegate.axisY ||
+      axisZ != oldDelegate.axisZ ||
+      tickColor != oldDelegate.tickColor ||
+      arrowColor != oldDelegate.arrowColor;
+}
+
 class _AxisCell extends StatelessWidget {
   const _AxisCell({
     required this.axis,
@@ -364,6 +481,7 @@ class _AxisCell extends StatelessWidget {
     required this.tokens,
     required this.color,
     this.barHeight = 6,
+    this.stacked = false,
   });
 
   final String axis;
@@ -372,56 +490,59 @@ class _AxisCell extends StatelessWidget {
   final AppTokens tokens;
   final Color color;
   final double barHeight;
+  // Stacked puts the value on its own line, for narrow cells.
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
     // En dash (U+2013) marks a value not captured yet.
     final text = value == null ? '–' : value!.toStringAsFixed(3);
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          key: ValueKey('axis-dot-$axis'),
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 16,
+          child: Text(
+            axis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ),
+      ],
+    );
+    // ponytail: no overflow room left at 320 dp; ellipsis is the only cut.
+    final valueText = Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: _valueStyle(tokens, empty: value == null),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              key: ValueKey('axis-dot-$axis'),
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 6),
-            SizedBox(
-              width: 16,
-              child: Text(
-                axis,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ),
-            const SizedBox(width: AppTokens.space12),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: -0.5,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: value == null
-                        ? tokens.textSecondary
-                        : tokens.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+        if (stacked) ...[
+          header,
+          const SizedBox(height: 2),
+          valueText,
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              header,
+              const SizedBox(width: AppTokens.space12),
+              Expanded(child: valueText),
+            ],
+          ),
         const SizedBox(height: 6),
         DivergingAxisBar(
           value: value,
@@ -466,21 +587,11 @@ class _TotalRow extends StatelessWidget {
         ),
         const SizedBox(width: AppTokens.space12),
         Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              total == null ? '–' : total!.toStringAsFixed(3),
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                letterSpacing: -0.5,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: total == null
-                    ? tokens.textSecondary
-                    : tokens.textPrimary,
-              ),
-            ),
+          child: Text(
+            total == null ? '–' : total!.toStringAsFixed(3),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _valueStyle(tokens, empty: total == null),
           ),
         ),
       ],

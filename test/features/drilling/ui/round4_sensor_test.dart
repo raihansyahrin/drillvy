@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 // Round 4 sensors (C14): accelerometer = 96 dp bubble level + X/Y/Z rows +
 // tilt caption; gyroscope = three centered bars with one scale line.
 // Assumption: the bubble is a CustomPaint of exactly 96 x 96; no new names.
+// Owner decision (R7-5): accelerometer shows an isometric pseudo-3D view.
 
 SensorReadingModel _accel({required double x, required double y, required double z}) =>
     SensorReadingModel(
@@ -66,7 +67,7 @@ void main() {
     // The 96 dp box is the SizedBox that wraps the BubbleLevelPainter.
     final bubbleBox = find.ancestor(
       of: find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter is BubbleLevelPainter,
+        (w) => w is CustomPaint && w.painter is IsometricAxesPainter,
       ),
       matching: find.byType(SizedBox),
     );
@@ -130,7 +131,10 @@ void main() {
         capturedAt: DateTime(2026, 12, 8),
       ),
     );
-    expect(find.text('-5  0  +5 rad/s'), findsOneWidget);
+    expect(find.text('-5'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('+5'), findsOneWidget);
+    expect(find.text('rad/s'), findsOneWidget);
     expect(find.byType(DivergingAxisBar), findsNWidgets(3));
     expect(
       tester.getSize(find.byType(DivergingAxisBar).first).height,
