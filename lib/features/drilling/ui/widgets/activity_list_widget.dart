@@ -346,13 +346,13 @@ class _ListHeader extends StatelessWidget {
             ),
           ),
           _HeaderIconButton(
-            icon: gridView ? AppIcons.list : AppIcons.viewGrid,
+            icon: gridView ? AppIcons.tableRows : AppIcons.viewGrid,
             label: gridView ? l10n.showAsList : l10n.showAsGrid,
             onTap: onToggleLayout,
           ),
           const SizedBox(width: AppTokens.space8),
           _HeaderIconButton(
-            icon: AppIcons.filterList,
+            icon: AppIcons.filter,
             label: l10n.filterButtonLabel,
             onTap: () => unawaited(_openFilter(context)),
             showDot: filter.isActive,
