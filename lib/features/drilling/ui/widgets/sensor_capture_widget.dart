@@ -8,6 +8,9 @@ import 'photo_picker_widget.dart' show EmptyStateRow;
 
 import 'sensor_axes_widget.dart';
 
+const double _holdStillFontSize = 14;
+const double _holdStillLineHeight = 1.4;
+
 class SensorCaptureWidget extends StatelessWidget {
   const SensorCaptureWidget({
     super.key,
@@ -96,16 +99,31 @@ class SensorCaptureWidget extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppIcon(
-                  AppIcons.warningTriangle,
-                  size: AppTokens.icon20,
-                  color: tokens.warning,
+                // Icon box has the same height as the first text line, so the
+                // icon centers on line one and stays top-aligned when it wraps.
+                SizedBox(
+                  height:
+                      MediaQuery.textScalerOf(
+                        context,
+                      ).scale(_holdStillFontSize) *
+                      _holdStillLineHeight,
+                  child: Center(
+                    child: AppIcon(
+                      AppIcons.warningTriangle,
+                      size: AppTokens.icon20,
+                      color: tokens.warning,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: Text(
                     l10n.holdStill,
-                    style: TextStyle(fontSize: 14, color: tokens.warning),
+                    style: TextStyle(
+                      fontSize: _holdStillFontSize,
+                      height: _holdStillLineHeight,
+                      color: tokens.warning,
+                    ),
                   ),
                 ),
               ],
