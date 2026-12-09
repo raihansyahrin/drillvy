@@ -24,3 +24,8 @@ Luncurkan Claude dari /Users/raihansyahrin/Documents/Personal-Project/drillvy (b
 ## Catatan
 - flutter drive memasang ulang aplikasi dan menghapus data HP; isi lagi lewat Settings > Fill sample data (dev).
 - Bash zsh: simpan adb sebagai fungsi, bukan variabel string. dart format jangan dijalankan di seluruh repo.
+
+## Pembaruan akhir sesi (2026-12-09 malam)
+- Selesai dan di-commit: kartu grid X Y Z berwarna satu baris, toggle di kiri filter, caption sensor, peringatan Phone moved sejajar, label sort "Status: ...", pill konfirmasi, Batalkan mengembalikan data awal (X untuk baru, panah untuk draf), matriks ukuran layar (364 kasus), 34 golden di test/golden, situs docs dengan screenshot tablet. 986 tes lulus, analyze bersih.
+- Cek HP: grid mode menyusutkan judul dan bottom nav (bug lama tidak terulang).
+- Rencana berikutnya: (1) landscape ponsel satu panel penuh, list 2 kolom, bottom nav pill ringkas seperti Telegram, dua panel hanya tablet (sisi pendek >= 600 dp); lihat docs/design-briefs/tablet-landscape-review.md. (2) DashboardPage dengan StatefulShellRoute untuk bottom nav. (3) Pecah activity_form_page.dart (sekitar 1500 baris). (4) Widgetbook 3.25.0 di folder widgetbook/ terpisah (cocok Flutter 3.44.6). (5) Jam yang bisa disuntik di ActivityFormCubit agar golden form baru stabil. (6) Pastikan worker memakai path /Users/raihansyahrin/Documents/Personal-Project/drillvy, bukan worktree Coder.
