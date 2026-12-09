@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/theme/app_theme.dart';
+import 'package:drillvy/core/widgets/app_bottom_sheet.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
@@ -116,19 +117,43 @@ void main() {
     final infoRect = tester.getRect(info);
     final filterRect = tester.getRect(filter);
 
-    // Same hit area.
-    expect(infoRect.size, filterRect.size);
-    expect(infoRect.width, closeTo(56, 1));
-
-    // Equal distance to each screen edge.
+    // Item 29: equal hit-area height, equal outer distances, same vertical centre.
+    expect(infoRect.height, filterRect.height);
+    expect(infoRect.height, closeTo(56, 1));
     expect(infoRect.left, closeTo(360 - filterRect.right, 1));
-
-    // Same vertical centre.
     expect(infoRect.center.dy, closeTo(filterRect.center.dy, 1));
 
-    // Caption (Draf) centred between the two buttons on the screen.
+    // Visual pill (40 dp) and filter box (40 dp) have equal heights and equal
+    // outer distances to the screen edges.
+    final pillBox = find
+        .descendant(
+          of: info,
+          matching: find.byWidgetPredicate(
+            (w) => w is Container && w.decoration is BoxDecoration,
+          ),
+        )
+        .first;
+    final filterBox = find
+        .descendant(
+          of: filter,
+          matching: find.byWidgetPredicate(
+            (w) => w is Container && w.decoration is BoxDecoration,
+          ),
+        )
+        .first;
+    final pillBoxRect = tester.getRect(pillBox);
+    final filterBoxRect = tester.getRect(filterBox);
+    expect(pillBoxRect.height, closeTo(40, 1));
+    expect(filterBoxRect.height, closeTo(40, 1));
+    expect(pillBoxRect.left, closeTo(360 - filterBoxRect.right, 1));
+
+    // Caption (Draf) is left-aligned inside the pill, not centred on screen.
     final caption = tester.getCenter(find.text('Draf'));
-    expect(caption.dx, closeTo(180, 1));
-    expect(tester.widget<Text>(find.text('Draf')).textAlign, TextAlign.center);
+    expect(caption.dx, lessThan(180));
+
+    // Tapping the caption text opens the info sheet.
+    await tester.tap(find.text('Draf'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBottomSheet), findsOneWidget);
   });
 }

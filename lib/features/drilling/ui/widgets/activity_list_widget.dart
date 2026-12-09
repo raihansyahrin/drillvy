@@ -202,19 +202,10 @@ class _ListHeader extends StatelessWidget {
         0,
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          OfflineNoticeWidget(submitted: submitted),
-          Expanded(
-            child: Text(
-              caption,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.2,
-                color: tokens.textSecondary,
-              ),
-            ),
+          Flexible(
+            child: OfflineNoticeWidget(submitted: submitted, caption: caption),
           ),
           Semantics(
             button: true,
