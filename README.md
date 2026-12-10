@@ -2,6 +2,11 @@
 
 <h1 align="center">Drillvy</h1>
 
+<p align="center">
+  <a href="https://github.com/raihansyahrin/drillvy/releases/latest"><b>Download APK</b></a> ·
+  <a href="https://drillvy-docs.vercel.app/">Documentation</a>
+</p>
+
 ## 1. About the project
 
 Drillvy is an offline-first mobile app for field crews. Crews record drilling activity, including hole IDs, activity dates, accelerometer and gyroscope readings, core photos, and work status. All records are stored locally in SQLite. Sync to a server is planned for a later release.
