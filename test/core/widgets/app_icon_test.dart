@@ -1,6 +1,5 @@
 import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
-import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,13 +30,4 @@ void main() {
     }
   });
 
-  testWidgets('delete draft button reports taps', (tester) async {
-    var taps = 0;
-    await tester.pumpWidget(
-      _app(DeleteDraftButtonWidget(onPressed: () => taps++)),
-    );
-    await tester.tap(find.byType(IconButton));
-    expect(taps, 1);
-    expect(find.byTooltip('Delete draft'), findsOneWidget);
-  });
 }

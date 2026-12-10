@@ -25,13 +25,6 @@
       "unit": { "type": "String" }
     }
   },
-  "tiltApprox": "Pitch {pitch}° · Roll {roll}° (perkiraan, bukan alat survei)",
-  "@tiltApprox": {
-    "placeholders": {
-      "pitch": { "type": "String" },
-      "roll": { "type": "String" }
-    }
-  },
   "holdStill": "Ponsel bergerak. Ambil ulang agar nilai lebih stabil.",
   "sensorUnavailable": "Sensor ini tidak tersedia di perangkat ini.",
   "photoTooLarge": "Ukuran foto gagal dikecilkan di bawah 100 KB. Coba foto lain.",
@@ -43,7 +36,6 @@
       "time": { "type": "String" }
     }
   },
-  "offlineNotice": "Draf tersimpan lokal di perangkat ini.",
   "emptyOffline": "Belum ada draf. Ketuk + untuk mencatat aktivitas.",
   "emptyOnline": "Belum ada aktivitas terkirim.",
   "loadSamples": "Isi data contoh",
@@ -70,14 +62,8 @@
   "system": "Sistem",
   "light": "Terang",
   "dark": "Gelap",
-  "coachTabs": "Pindah antara draf Offline dan aktivitas terkirim Online.",
   "coachFab": "Ketuk + untuk mencatat aktivitas pengeboran baru.",
-  "coachSettings": "Buka Pengaturan untuk mengubah bahasa, tema, atau memutar ulang panduan.",
-  "coachSensor": "Ketuk untuk mengambil pembacaan akselerometer dan giroskop.",
-  "coachActions": "Simpan sebagai draf kapan saja, atau kirim jika semua kolom lengkap.",
   "readOnlySubmitted": "Data yang sudah dikirim tidak dapat diubah.",
-  "chooseLanguage": "Pilih bahasa",
-  "welcomePrivacy": "Data tersimpan hanya di HP ini, tanpa akun.",
   "continueLabel": "Lanjut",
   "cameraRationale": "Kamera mengambil foto lubang bor sebagai bukti aktivitas. Foto tetap tersimpan di HP ini.",
   "cameraBlocked": "Akses kamera mati. Aktifkan di Pengaturan untuk mengambil foto.",
@@ -87,15 +73,8 @@
   "activitiesTitle": "Aktivitas",
   "badgeDraft": "Draf",
   "badgeSubmitted": "Terkirim",
-  "fieldsCompleteCount": "{count}/6 lengkap",
-  "@fieldsCompleteCount": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "captureData": "Ambil data",
   "photoLabel": "Foto",
-  "replacePhoto": "Ganti",
   "removePhoto": "Hapus",
   "sensorUnitMps2": "meter per detik kuadrat",
   "sensorUnitRadPerSec": "radian per detik",
@@ -137,7 +116,6 @@
   "loading": "Memuat",
   "changePhoto": "Ganti foto",
   "removePhotoLabel": "Hapus foto",
-  "photoRemovedSnackbar": "Foto dihapus",
   "closeAction": "Tutup",
   "deleteDraftConfirmTitle": "Hapus draf {holeId}?",
   "@deleteDraftConfirmTitle": {
@@ -179,13 +157,6 @@
       "dateTime": { "type": "String" }
     }
   },
-  "draftEditedChipWithTime": "Draf · diubah {dateTime}",
-  "@draftEditedChipWithTime": {
-    "placeholders": {
-      "dateTime": { "type": "String" }
-    }
-  },
-  "draftChip": "Draf",
   "scrollToBottom": "Gulir ke bawah",
   "goToMissingField": "Ke data yang belum lengkap",
   "listCaptionDraft": "Draf",
@@ -203,6 +174,9 @@
   "filterApply": "Terapkan",
   "filterNoResults": "Tidak ada hasil",
   "filterResetAction": "Reset filter",
+  "searchButtonLabel": "Cari",
+  "searchHint": "Cari ID, tanggal, status, sensor",
+  "searchCloseLabel": "Tutup pencarian",
   "filterButtonLabel": "Filter",
   "sensorAverageCaption": "Rata-rata 1 detik terakhir",
   "sensorAxesCaption": "Panah: percepatan terukur. Saat diam menunjuk ke atas.",
@@ -234,11 +208,6 @@
   "sortHoleIdAsc": "Hole ID A-Z",
   "progressMissing": "Belum: {fields}",
   "@progressMissing": {"placeholders": {"fields": {"type": "String"}}},
-  "progressAllFilled": "Semua terisi",
-  "progressSegmentFilled": "{field}, terisi",
-  "@progressSegmentFilled": {"placeholders": {"field": {"type": "String"}}},
-  "progressSegmentMissing": "{field}, belum diisi",
-  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}},
   "showAsGrid": "Tampilkan sebagai grid",
   "showAsList": "Tampilkan sebagai daftar",
   "settingsTagline": "Pencatat aktivitas pengeboran offline",

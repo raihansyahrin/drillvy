@@ -190,15 +190,20 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     );
   }
 
+  /// Runs after this page popped, by any route: header back, system back or the
+  /// iOS edge swipe. Back from edit shows the detail underneath, so the shared
+  /// cubit goes back to read-only mode with the saved record.
+  void _onPopped() {
+    _workspaceCubit?.clearSelection();
+    if (!_detailRoute && !_ownsCubit && widget.id != null) {
+      unawaited(_cubit.load(widget.id, detail: true));
+    }
+  }
+
   void _closeRoute() {
     _workspaceCubit?.clearSelection();
     final navigator = Navigator.of(context);
     if (navigator.canPop()) {
-      // Back from edit shows the detail underneath: put the shared cubit back
-      // in read-only mode with the saved record.
-      if (!_detailRoute && !_ownsCubit && widget.id != null) {
-        unawaited(_cubit.load(widget.id, detail: true));
-      }
       navigator.pop();
     } else if (GoRouter.maybeOf(context) != null) {
       context.go('/');
@@ -428,7 +433,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
           },
           child: FormPopScope(
             onHandlePop: () => unawaited(_handleClosePressed(_cubit.state)),
-            onClearSelection: () => _workspaceCubit?.clearSelection(),
+            onClearSelection: _onPopped,
             child: scaffold,
           ),
         ),

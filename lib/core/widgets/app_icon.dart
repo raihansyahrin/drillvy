@@ -27,6 +27,7 @@ enum AppIcons {
   archive,
   pasteClipboard,
   filter,
+  search,
   editPencil,
   viewGrid,
   tableRows,
@@ -161,6 +162,11 @@ class AppIcon extends StatelessWidget {
         color: effectiveColor,
       ),
       AppIcons.filter => iconoir.Filter(
+        width: size,
+        height: size,
+        color: effectiveColor,
+      ),
+      AppIcons.search => iconoir.Search(
         width: size,
         height: size,
         color: effectiveColor,
