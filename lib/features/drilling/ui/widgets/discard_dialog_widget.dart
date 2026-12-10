@@ -1,23 +1,40 @@
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
+enum DiscardAction { saveDraft, discard, keepEditing }
+
 class DiscardDialogWidget extends StatelessWidget {
-  const DiscardDialogWidget({super.key});
+  const DiscardDialogWidget({this.hasHoleId = false, super.key});
+
+  final bool hasHoleId;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return AlertDialog(
-      title: Text(l10n.discardTitle),
+    return AppDialog(
+      title: l10n.discardTitle,
+      message: hasHoleId ? l10n.unsavedChangesBody : l10n.unsavedNeedHoleIdBody,
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.keepEditing),
+        if (hasHoleId)
+          AppButton(
+            label: l10n.saveAsDraftAction,
+            variant: AppButtonVariant.primary,
+            fullWidth: true,
+            onPressed: () => Navigator.of(context).pop(DiscardAction.saveDraft),
+          ),
+        AppButton(
+          label: l10n.discard,
+          variant: AppButtonVariant.destructive,
+          fullWidth: true,
+          onPressed: () => Navigator.of(context).pop(DiscardAction.discard),
         ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.discard),
+        AppButton(
+          label: l10n.keepEditing,
+          variant: AppButtonVariant.text,
+          fullWidth: true,
+          onPressed: () => Navigator.of(context).pop(DiscardAction.keepEditing),
         ),
       ],
     );

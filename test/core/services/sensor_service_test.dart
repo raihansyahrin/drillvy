@@ -245,13 +245,7 @@ void main() {
     );
 
     final angles = service.tilt(
-      SensorReadingModel(
-        x: 0,
-        y: 0,
-        z: 9.81,
-        stdDev: 0,
-        capturedAt: fixedNow,
-      ),
+      SensorReadingModel(x: 0, y: 0, z: 9.81, stdDev: 0, capturedAt: fixedNow),
     );
 
     expect(angles.pitchDeg, closeTo(0, 0.001));
@@ -266,13 +260,7 @@ void main() {
     );
 
     final angles = service.tilt(
-      SensorReadingModel(
-        x: -9.81,
-        y: 0,
-        z: 0,
-        stdDev: 0,
-        capturedAt: fixedNow,
-      ),
+      SensorReadingModel(x: -9.81, y: 0, z: 0, stdDev: 0, capturedAt: fixedNow),
     );
 
     expect(angles.pitchDeg, closeTo(90, 0.001));

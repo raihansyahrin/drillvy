@@ -1,0 +1,40 @@
+---
+title: Panduan
+description: Menjalankan di perangkat, menambah fitur, menjalankan pemeriksaan, dan merilis versi.
+---
+
+## Menjalankan di perangkat
+
+1. Sambungkan ponsel Android dengan USB debugging aktif.
+2. Jalankan `flutter devices` dan salin ID perangkat.
+3. Jalankan `flutter run --profile -d ID_PERANGKAT`. Pakai mode profile untuk menilai kecepatan. Mode debug lebih lambat.
+4. Jangan jalankan `flutter drive` di ponsel yang menyimpan data penting. Perintah itu memasang ulang aplikasi dan menghapus data. Isi lagi dengan **Isi data contoh**.
+
+## Membuat fitur
+
+1. Tambah folder `lib/features/<nama>/` dengan `data/` (model, repository) dan `ui/` (`cubit/`, `pages/`, `widgets/`).
+2. Taruh tabel database di `lib/core/database/app_database.dart`, naikkan `schemaVersion`, dan tulis migrasi. Jalankan `dart run build_runner build --delete-conflicting-outputs`.
+3. Daftarkan repository dan cubit di `lib/injection_container.dart`. Cubit memakai factory. Layanan memakai singleton.
+4. Tambah rute di `lib/app/router.dart`.
+5. Tambah teks ke `lib/l10n/app_en.arb` dan `app_id.arb`. Jalankan `flutter gen-l10n`.
+6. Tulis tes dulu. Taruh di folder yang cocok di bawah `test/`.
+
+## Menjalankan tes dan pemeriksaan
+
+| Tujuan | Perintah |
+| --- | --- |
+| Analisis statis | `flutter analyze --fatal-infos` |
+| Semua tes | `flutter test` |
+| Gambar golden | `flutter test test/golden`, perbarui dengan `tool/update_goldens.sh` |
+| Semuanya, dengan coverage dan pindai rahasia | `bash tool/verify.sh` |
+| Situs docs | `cd docs-site && npm run build && npm run security:scan` |
+
+## Merilis versi aplikasi
+
+1. Ubah `version:` di `pubspec.yaml` (misalnya `1.1.0+2`). Angka setelah `+` harus naik di setiap unggahan Android.
+2. Jalankan `bash tool/verify.sh`.
+3. Jalankan `flutter build apk --release` untuk Android, atau `flutter build ios` untuk iOS. Tidak ada flavor.
+4. Pasang build release di ponsel dan pastikan tombol data contoh hilang.
+5. Rilis bertahap dan pantau sinyal crash dan kehilangan data. Lihat [Runbook](/id/runbook/).
+
+Sumber: `tool/verify.sh`; `pubspec.yaml`; `lib/injection_container.dart`

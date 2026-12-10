@@ -1,0 +1,23 @@
+---
+title: Arsitektur
+description: Lapisan di bawah lib/, manajemen state, basis data lokal, dan layanan.
+---
+
+Drillvy memakai MVVM berbasis fitur. Halaman dan widget menampilkan state dari Cubit. Cubit memanggil repository dan layanan. Repository menulis ke basis data Drift SQLite.
+
+## Lapisan di bawah lib/
+
+| Folder | Isi |
+| --- | --- |
+| `app/` | Bootstrap, widget aplikasi, router, dan adapter platform |
+| `core/` | Basis data, layanan, tema, dan tipe hasil bersama |
+| `features/drilling/` | Model aktivitas, repository, cubit, halaman, dan widget |
+| `features/settings/` | Cubit pengaturan, halaman, dan pengisi data contoh |
+| `l10n/` | Berkas ARB bahasa Inggris dan Indonesia |
+
+## State
+
+- Setiap cubit async memakai lima status: `initial`, `loading`, `loaded`, `empty`, atau `error`.
+- Basis data memakai SQLite dengan Drift. Setiap catatan memiliki `record_status` berupa `draft` atau `submitted`.
+
+Sumber: `lib/injection_container.dart`; `lib/core/database/app_database.dart`

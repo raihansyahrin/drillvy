@@ -1,0 +1,31 @@
+---
+title: Testing and quality
+description: Static analysis, unit and widget tests, integration tests, on-device performance test, and the full verification script.
+---
+
+## Checks
+
+| Check | Command | Scope |
+| --- | --- | --- |
+| Static analysis | `flutter analyze --fatal-infos` | `lib/` and `test/` |
+| Unit and widget tests | `flutter test` | `test/` |
+| Coverage report | `flutter test --coverage` then `dart run tool/check_coverage.dart coverage/lcov.info` | Coverage gate |
+| Integration flow | `flutter test integration_test/app_flow_test.dart -d DEVICE_ID` | Run on an emulator or device |
+| On-device performance | `flutter drive --profile -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart` | Frame timing on Home and the form |
+| Full verification | `bash tool/verify.sh` | Runs the steps above and a secret scan |
+
+## Full verification
+
+`tool/verify.sh` does these steps in order:
+
+1. Runs `flutter pub get`, code generation, and localization generation.
+2. Runs `flutter analyze --fatal-infos`.
+3. Runs `flutter test` with coverage. Golden tests are excluded.
+4. Checks the coverage report.
+5. Runs `gitleaks detect`. The gitleaks binary must be installed.
+
+## Test scenarios
+
+The scenario catalog in `docs/testing/` lists each behavior test by area. It also marks which scenarios are automated and which are manual on a phone.
+
+Source: `tool/verify.sh`; `integration_test/app_flow_test.dart`; `integration_test/perf_scroll_test.dart`

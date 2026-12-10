@@ -22,9 +22,11 @@ class ActivityListCubit extends Cubit<ActivityListState> {
 
   void start() {
     unawaited(_subscription?.cancel());
-    emit(
-      state.copyWith(status: ActivityListStatus.loading, failure: () => null),
-    );
+    if (state.status.isInitial) {
+      emit(
+        state.copyWith(status: ActivityListStatus.loading, failure: () => null),
+      );
+    }
     _subscription = _repo
         .watchByStatus(_recordStatus)
         .listen(
@@ -35,6 +37,7 @@ class ActivityListCubit extends Cubit<ActivityListState> {
                     ? ActivityListStatus.empty
                     : ActivityListStatus.loaded,
                 items: items,
+                visible: _applyFilter(items, state.filter),
                 failure: () => null,
               ),
             );
@@ -54,6 +57,109 @@ class ActivityListCubit extends Cubit<ActivityListState> {
         );
   }
 
+  /// Filters in memory. Filter state lives in this cubit; no repo call.
+  void setFilter(ActivityListFilter filter) {
+    emit(
+      state.copyWith(
+        filter: filter,
+        visible: _applyFilter(state.items, filter),
+      ),
+    );
+  }
+
+  static DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static List<DrillingActivityModel> _applyFilter(
+    List<DrillingActivityModel> items,
+    ActivityListFilter filter,
+  ) {
+    if (!filter.isActive) return items;
+    final today = _dayOf(DateTime.now());
+    final from = switch (filter.date) {
+      DateFilter.today => today,
+      DateFilter.last7 => today.subtract(const Duration(days: 6)),
+      DateFilter.last30 => today.subtract(const Duration(days: 29)),
+      _ => null,
+    };
+    final picked = filter.date == DateFilter.picked
+        ? _dayOf(filter.pickedDate ?? today)
+        : null;
+    final wantStatus = switch (filter.status) {
+      StatusFilter.all => null,
+      StatusFilter.complete => WorkStatus.complete,
+      StatusFilter.notComplete => WorkStatus.notComplete,
+    };
+    final result = <DrillingActivityModel>[];
+    for (final item in items) {
+      if (wantStatus != null && item.workStatus != wantStatus) continue;
+      if (filter.date != DateFilter.all) {
+        final date = item.activityDate;
+        if (date == null) continue;
+        final day = _dayOf(date);
+        if (picked != null && day != picked) continue;
+        if (from != null && (day.isBefore(from) || day.isAfter(today))) {
+          continue;
+        }
+      }
+      result.add(item);
+    }
+    return _sorted(result, filter.sort);
+  }
+
+  // Dart's List.sort is not stable, so ties fall back to the stored index.
+  static List<DrillingActivityModel> _sorted(
+    List<DrillingActivityModel> items,
+    ListSort sort,
+  ) {
+    if (sort == ListSort.newest) return items;
+    final indexed = [for (var i = 0; i < items.length; i++) (i, items[i])];
+    int byIndex(int a, int b) => a.compareTo(b);
+    switch (sort) {
+      case ListSort.newest:
+        break;
+      case ListSort.oldest:
+        indexed.sort((a, b) {
+          final c = a.$2.updatedAt.compareTo(b.$2.updatedAt);
+          return c != 0 ? c : byIndex(a.$1, b.$1);
+        });
+      case ListSort.holeIdAsc:
+        indexed.sort((a, b) {
+          final c = _naturalCompare(
+            a.$2.holeId.toLowerCase(),
+            b.$2.holeId.toLowerCase(),
+          );
+          if (c != 0) return c;
+          final u = b.$2.updatedAt.compareTo(a.$2.updatedAt);
+          return u != 0 ? u : byIndex(a.$1, b.$1);
+        });
+      case ListSort.completeFirst || ListSort.notCompleteFirst:
+        final first = sort == ListSort.completeFirst
+            ? WorkStatus.complete
+            : WorkStatus.notComplete;
+        int rank(DrillingActivityModel e) =>
+            e.workStatus == null ? 2 : (e.workStatus == first ? 0 : 1);
+        indexed.sort((a, b) {
+          final c = rank(a.$2).compareTo(rank(b.$2));
+          return c != 0 ? c : byIndex(a.$1, b.$1);
+        });
+    }
+    return [for (final e in indexed) e.$2];
+  }
+
+  /// Natural order: digit runs compare as numbers (DH-2 before DH-10).
+  static int _naturalCompare(String a, String b) {
+    final re = RegExp(r'\d+|\D+');
+    final pa = re.allMatches(a).map((m) => m[0]!).toList();
+    final pb = re.allMatches(b).map((m) => m[0]!).toList();
+    for (var i = 0; i < pa.length && i < pb.length; i++) {
+      final x = pa[i], y = pb[i];
+      final nx = int.tryParse(x), ny = int.tryParse(y);
+      final c = (nx != null && ny != null) ? nx.compareTo(ny) : x.compareTo(y);
+      if (c != 0) return c;
+    }
+    return pa.length.compareTo(pb.length);
+  }
+
   Future<void> delete(DrillingActivityModel item) async {
     _flushPendingPhotoDelete();
     final result = await _repo.deleteDraft(item.id);
@@ -69,6 +175,7 @@ class ActivityListCubit extends Cubit<ActivityListState> {
             ? ActivityListStatus.empty
             : ActivityListStatus.loaded,
         items: remaining,
+        visible: _applyFilter(remaining, state.filter),
         lastDeleted: () => item,
         failure: () => null,
       ),
@@ -114,4 +221,14 @@ class ActivityListCubit extends Cubit<ActivityListState> {
     await _subscription?.cancel();
     await super.close();
   }
+}
+
+class DraftListCubit extends ActivityListCubit {
+  DraftListCubit(DrillingRepository repo, ImageService images)
+    : super(repo, images, RecordStatus.draft);
+}
+
+class SubmittedListCubit extends ActivityListCubit {
+  SubmittedListCubit(DrillingRepository repo, ImageService images)
+    : super(repo, images, RecordStatus.submitted);
 }

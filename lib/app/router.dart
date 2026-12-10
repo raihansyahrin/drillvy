@@ -3,22 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/layout/window_size_helper.dart';
-import '../core/config/app_env.dart';
 import '../features/drilling/ui/cubit/activity_workspace_cubit.dart';
 import '../features/drilling/ui/pages/activity_form_page.dart';
 import '../features/drilling/ui/pages/activity_workspace_page.dart';
 import '../features/drilling/ui/pages/home_page.dart';
 import '../features/settings/ui/pages/settings_page.dart';
-import '../features/settings/ui/pages/error_log_page.dart';
 
 GoRouter createAppRouter({
   String initialLocation = '/',
   String? recoveredPhotoPath,
-  AppEnv env = const AppEnv(
-    name: 'dev',
-    appNameSuffix: ' DEV',
-    showDebugTools: true,
-  ),
 }) => GoRouter(
   initialLocation: initialLocation,
   routes: [
@@ -37,7 +30,7 @@ GoRouter createAppRouter({
             });
           }
         }
-        if (context.windowSize == WindowSize.expanded) {
+        if (context.useTwoPane) {
           return ActivityWorkspacePage(detail: isDetail ? child : null);
         }
         return child;
@@ -69,18 +62,21 @@ GoRouter createAppRouter({
                 ? recoveredPhotoPath
                 : null,
           ),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (context, state) => ActivityFormPage(
+                id: int.tryParse(state.pathParameters['id'] ?? ''),
+              ),
+            ),
+          ],
         ),
       ],
     ),
     GoRoute(
       path: '/settings',
-      builder: (context, state) => SettingsPage(env: env),
+      builder: (context, state) => SettingsPage(),
     ),
-    if (env.showDebugTools)
-      GoRoute(
-        path: '/settings/logs',
-        builder: (context, state) => const ErrorLogPage(),
-      ),
   ],
   errorBuilder: (context, state) => const HomePage(),
 );

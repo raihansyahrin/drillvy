@@ -1,0 +1,53 @@
+---
+title: Tech stack
+description: Every package, what it does, why Drillvy needs it, and what was rejected.
+---
+
+The versions are read from `pubspec.yaml` and are pinned exactly. Package choices come from the package audit in `docs/riset/`; where the code later changed (get_it), the ADR says so.
+
+## App packages
+
+| Package | Version | What it does | Why we need it | Rejected instead |
+| --- | --- | --- | --- | --- |
+| `flutter` | SDK | UI framework for Android and iOS. | One code base for both platforms, with its own renderer, so screens look the same on every phone. | Native Kotlin and Swift (two code bases). |
+| `flutter_localizations` | SDK | Flutter widgets and date text in many languages. | Material widgets (date picker, dialogs) must speak English and Indonesian. | - |
+| `flutter_bloc` | 9.1.1 | Cubit state holders and BlocBuilder widgets. | Keeps rules out of widgets, so they can be tested without a screen. Lists update when the state changes. | Riverpod, plain Provider. |
+| `equatable` | 3.0.0 | Compares objects by value. | A Cubit emits a new state only when the value changed. Without it, every field needs a hand-written `==`. | Write `==` and `hashCode` by hand. |
+| `drift` | 2.34.0 | Type-safe SQLite with reactive streams. | Stores activities and sensor readings on the device. `watch()` streams update the Offline and Online lists by themselves. It also gives CHECK constraints, foreign keys and migration tests. | sqflite (manual maps, no streams), Hive and Isar (not relational). |
+| `sqlite3` | 3.5.2 | The SQLite engine that drift bundles. | Pinned directly so a new patch version does not change the engine behind our back. | - |
+| `drift_flutter` | 0.3.1 | Opens the drift database in the app folder. | One line (`driftDatabase(name: ...)`) instead of manual path and isolate setup. | Manual `NativeDatabase` setup. |
+| `get_it` | 9.3.0 | Service locator: `sl<Type>()`. | One place registers the services, the repository and the cubits. Widgets read them without long constructor chains. Tests swap in fakes. See ADR-018. | RepositoryProvider (the earlier choice, ADR-003), injectable. |
+| `go_router` | 18.1.4 | Declarative routes and deep links. | Routes like `/activity/7/edit` can be opened from anywhere, and a recovered photo can reopen its form at start. Needed later for push notification and home widget links. | Plain Navigator. |
+| `sensors_plus` | 7.1.1 | Accelerometer and gyroscope streams. | The core feature: the driller captures x, y, z values of the phone at the rig. | Own platform channel (more native code). |
+| `image_picker` | 1.2.4 | Camera and gallery picker. | Takes the core photo. It also recovers a photo when Android kills the app during capture. | camera (needs a custom camera screen). |
+| `flutter_image_compress` | 2.5.1 | Native JPEG compression. | A photo must be under 100,000 bytes. It handles HEIC, fixes rotation and drops EXIF GPS data. | image (pure Dart, slow for 12 MP photos, no HEIC). |
+| `uuid` | 4.6.0 | Makes UUID v4 ids. | Each activity gets a stable unique key at first save, ready for a future server sync. | Own generator (must be tested). |
+| `shared_preferences` | 2.5.6 | Small key-value storage. | Keeps theme, language, grid choice and the pending photo target across app starts, apart from business data. | A settings table in drift. |
+| `path_provider` | 2.1.6 | Finds the app folders. | Tells us where to keep photos (`photos/`) and error logs (`logs/`). | None built in. |
+| `path` | 1.9.1 | Joins file paths correctly. | Safe path building on both platforms. | String concatenation. |
+| `intl` | 0.20.2 | Date and number formatting, translations. | One date format per language (`Kam, 10 Des 2026`) and the base for the ARB translation files. | (Required by gen-l10n.) |
+| `permission_handler` | 13.0.2 | Checks and asks for the camera permission. | The app can show its own explanation only when needed, and open system settings after a permanent denial. image_picker cannot do these two things. | image_picker alone. |
+| `iconoir_flutter` | 7.12.2 | Icon set. | The line icons used in the app (home, settings, filter, calendar). | Material Icons. |
+
+## Development and test packages
+
+| Package | Version | What it does | Why we need it | Rejected instead |
+| --- | --- | --- | --- | --- |
+| `flutter_test` | SDK | Unit and widget test framework (Flutter SDK). | Runs every test in `test/`, including golden images. | - |
+| `integration_test` | SDK | Runs tests on a device (Flutter SDK). | Checks the full flow and frame speed on a real phone. | - |
+| `flutter_native_splash` | 2.4.8 | Generates the native splash screen. | Shows the logo at launch on Android 12+ and iOS from one config file. | Edit XML and storyboard by hand. |
+| `build_runner` | 2.15.1 | Runs code generators. | Makes `app_database.g.dart` from the drift tables. | - |
+| `drift_dev` | 2.34.0 | The drift code generator. | Reads the table classes and writes the typed database code and migration snapshots. | - |
+| `mocktail` | 1.0.5 | Mock objects for tests. | Replaces the image picker, services and repository in tests, with no code generation. | mockito (needs code generation). |
+| `bloc_test` | 10.0.0 | Test helpers for Cubits. | `blocTest` checks the exact order of emitted states. | Manual stream checks. |
+| `flutter_lints` | 6.0.0 | Lint rules. | Catches common mistakes during `flutter analyze`. `analysis_options.yaml` makes many rules errors. | very_good_analysis (needs a newer Dart). |
+| `shared_preferences_platform_interface` | 2.4.2 | In-memory preferences for tests. | Lets settings tests run without a device. | - |
+| `fake_async` | 1.3.3 | Fake clock for tests. | Tests the sensor second, the 800 ms autosave and the 4 s undo without waiting. | Real delays (slow, flaky). |
+
+## Packages we chose not to use
+
+- `google_fonts`: Downloads fonts at run time and fails offline. Fonts are bundled as assets.
+- `sizer, flutter_screenutil`: Scaling by screen width breaks the 200% text size support.
+- `Firebase, Supabase`: No server yet. The app makes no network call (ADR-011, ADR-015).
+
+Source: `pubspec.yaml`; `docs/riset/2026-12-08-audit-paket.md`; ADR-018

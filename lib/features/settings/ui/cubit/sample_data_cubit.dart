@@ -18,4 +18,15 @@ class SampleDataCubit extends Cubit<SampleDataState> {
       emit(const SampleDataState(status: SampleDataStatus.error));
     }
   }
+
+  Future<void> remove() async {
+    if (state.status.isLoading) return;
+    emit(const SampleDataState(status: SampleDataStatus.loading));
+    try {
+      await _seeder.removeAll();
+      emit(const SampleDataState(status: SampleDataStatus.loaded));
+    } catch (_) {
+      emit(const SampleDataState(status: SampleDataStatus.error));
+    }
+  }
 }

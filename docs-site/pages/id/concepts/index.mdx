@@ -1,0 +1,34 @@
+---
+title: Konsep
+description: "Rancangan kode: state, dependensi, error, tema, penyimpanan dan terjemahan."
+---
+
+## Manajemen state
+
+Tiap layar punya Cubit (flutter_bloc). Cubit memegang satu kelas state dan mengirim state baru. Widget membacanya dengan `BlocBuilder`. Cubit daftar (`DraftListCubit`, `SubmittedListCubit`) dibuat sekali di `buildApp` dan hidup selama aplikasi jalan, jadi daftar tidak dimuat ulang saat kembali ke Home. Cubit form dipakai bersama oleh form dan layar detail.
+
+## Injeksi dependensi
+
+`lib/injection_container.dart` mendaftarkan semuanya di get_it (`sl`). Layanan, repository dan `SettingsCubit` adalah singleton. Cubit lain adalah factory. Baca layanan dengan `sl<ImageService>()`. Tes mengganti layanan dengan tiruan lewat `initializeDependencies(...)` atau `DepsScope`. Lihat ADR-018.
+
+## Penanganan error
+
+Panggilan repository dan layanan mengembalikan `DataState`: `DataSuccess` atau `DataFailed` dengan kode `AppFailure`. Cubit mengubah kegagalan menjadi state yang ditampilkan layar. Error Flutter dan platform yang tidak tertangani masuk ke `ErrorLogService`, yang menulis berkas lokal singkat tanpa data pribadi. Tidak ada layar log error.
+
+## Tema
+
+`AppColors` memegang palet terang dan gelap. `AppTokens` memegang jarak, radius dan gaya teks. Baca token dengan `context.tokens`. `AppTheme` membuat `ThemeData`. Pengaturan memilih sistem, terang atau gelap.
+
+## Lapisan penyimpanan
+
+Hanya `DrillingRepository` yang membaca dan menulis database. Ia membuka stream drift, jadi daftar ikut berubah saat rekaman berubah. Foto adalah berkas. Database menyimpan path-nya.
+
+## Sistem lokalisasi
+
+Semua teks pengguna ada di dua berkas `.arb`. Widget memanggil `AppLocalizations.of(context)`. Tanggal memakai satu format, `AppDateFormat`, per bahasa.
+
+## Sensor
+
+`SensorService` membaca stream selama satu detik setelah pengguna mengetuk **Ambil data**, lalu menyimpan rata-ratanya. Ia menandai bacaan tidak stabil bila simpangan baku tinggi.
+
+Sumber: `lib/injection_container.dart`; `lib/core/`; `docs/adr/`

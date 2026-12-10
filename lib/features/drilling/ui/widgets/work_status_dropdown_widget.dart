@@ -1,9 +1,10 @@
 import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-class WorkStatusDropdownWidget extends StatelessWidget {
+class WorkStatusDropdownWidget extends StatefulWidget {
   const WorkStatusDropdownWidget({
     super.key,
     required this.value,
@@ -18,36 +19,172 @@ class WorkStatusDropdownWidget extends StatelessWidget {
   final String? errorText;
 
   @override
+  State<WorkStatusDropdownWidget> createState() =>
+      _WorkStatusDropdownWidgetState();
+}
+
+class _WorkStatusDropdownWidgetState extends State<WorkStatusDropdownWidget> {
+  bool _sheetOpen = false;
+
+  Future<void> _openSheet() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _sheetOpen = true);
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+
+    final selected = await showAppSheet<WorkStatus>(
+      context: context,
+      builder: (sheetContext) => AppBottomSheet(
+        title: l10n.fieldStatus,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _StatusOptionRow(
+              label: l10n.statusComplete,
+              dotColor: tokens.submittedAccent,
+              selected: widget.value == WorkStatus.complete,
+              onTap: () => Navigator.of(sheetContext).pop(WorkStatus.complete),
+            ),
+            const SizedBox(height: AppTokens.space8),
+            _StatusOptionRow(
+              label: l10n.statusNotComplete,
+              dotColor: tokens.draftAccent,
+              selected: widget.value == WorkStatus.notComplete,
+              onTap: () =>
+                  Navigator.of(sheetContext).pop(WorkStatus.notComplete),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted) {
+      setState(() => _sheetOpen = false);
+      if (selected != null) {
+        widget.onChanged(selected);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = Theme.of(context).extension<AppTokens>()!;
+    final tokens = context.tokens;
+    final value = widget.value;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: DropdownButtonFormField<WorkStatus>(
-        initialValue: value,
-        isExpanded: true,
-        style: TextStyle(fontSize: 16, color: tokens.textPrimary),
-        decoration: InputDecoration(
-          labelText: l10n.fieldStatus,
-          errorText: errorText,
-        ),
-        items: [
-          DropdownMenuItem(
-            value: WorkStatus.complete,
-            child: Text(l10n.statusComplete),
+    final String displayLabel;
+    final Color textColor;
+    final Color? dotFill;
+    final Color? dotRing;
+
+    switch (value) {
+      case WorkStatus.complete:
+        displayLabel = l10n.statusComplete;
+        textColor = tokens.textPrimary;
+        dotFill = tokens.submittedAccent;
+        dotRing = null;
+      case WorkStatus.notComplete:
+        displayLabel = l10n.statusNotComplete;
+        textColor = tokens.textPrimary;
+        dotFill = tokens.draftAccent;
+        dotRing = null;
+      case null:
+        displayLabel = l10n.statusHint;
+        textColor = tokens.textSecondary;
+        dotFill = null;
+        dotRing = tokens.textSecondary;
+    }
+
+    return AppCard(
+      borderRadius: AppTokens.radius28,
+      showShadow: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppSectionLabel(l10n.fieldStatus),
+          const SizedBox(height: AppTokens.space12),
+          Semantics(
+            label: l10n.fieldStatus,
+            value: displayLabel,
+            button: !widget.readOnly,
+            expanded: _sheetOpen,
+            child: AppFieldTile(
+              onTap: widget.readOnly ? null : _openSheet,
+              trailingIcon: AppIcons.navArrowDown,
+              borderColor: widget.errorText != null ? tokens.danger : null,
+              borderWidth: widget.errorText != null ? 1.5 : 1,
+              child: Row(
+                children: [
+                  _StatusDot(fill: dotFill, ring: dotRing),
+                  const SizedBox(width: AppTokens.space12),
+                  Expanded(
+                    child: Text(
+                      displayLabel,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w500,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          DropdownMenuItem(
-            value: WorkStatus.notComplete,
-            child: Text(l10n.statusNotComplete),
-          ),
+          if (widget.errorText != null) ...[
+            const SizedBox(height: AppTokens.space8),
+            Text(
+              widget.errorText!,
+              style: TextStyle(fontSize: 14, color: tokens.danger),
+            ),
+          ],
         ],
-        onChanged: readOnly
-            ? null
-            : (selected) {
-                if (selected != null) onChanged(selected);
-              },
       ),
+    );
+  }
+}
+
+class _StatusDot extends StatelessWidget {
+  const _StatusDot({this.fill, this.ring});
+
+  final Color? fill;
+  final Color? ring;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 10,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: fill,
+          border: ring != null ? Border.all(color: ring!, width: 1.5) : null,
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusOptionRow extends StatelessWidget {
+  const _StatusOptionRow({
+    required this.label,
+    required this.dotColor,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color dotColor;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSheetRow(
+      label: label,
+      leading: _StatusDot(fill: dotColor),
+      selected: selected,
+      onTap: onTap,
     );
   }
 }

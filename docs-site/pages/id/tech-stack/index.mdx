@@ -1,0 +1,53 @@
+---
+title: Stack teknologi
+description: Setiap paket, fungsinya, mengapa Drillvy membutuhkannya, dan apa yang ditolak.
+---
+
+Versi dibaca dari `pubspec.yaml` dan dikunci tepat. Pilihan paket berasal dari audit paket di `docs/riset/`; bila kode berubah kemudian (get_it), ADR menjelaskannya.
+
+## Paket aplikasi
+
+| Paket | Versi | Fungsi | Mengapa dibutuhkan | Alternatif yang ditolak |
+| --- | --- | --- | --- | --- |
+| `flutter` | SDK | Kerangka UI untuk Android dan iOS. | Satu basis kode untuk dua platform, dengan renderer sendiri, jadi tampilan sama di semua ponsel. | Native Kotlin and Swift (two code bases). |
+| `flutter_localizations` | SDK | Widget dan teks tanggal Flutter dalam banyak bahasa. | Widget Material (pemilih tanggal, dialog) harus berbahasa Inggris dan Indonesia. | - |
+| `flutter_bloc` | 9.1.1 | Pemegang state Cubit dan widget BlocBuilder. | Menjaga aturan di luar widget, jadi bisa dites tanpa layar. Daftar ikut berubah saat state berubah. | Riverpod, plain Provider. |
+| `equatable` | 3.0.0 | Membandingkan objek berdasarkan nilai. | Cubit hanya mengirim state baru bila nilai berubah. Tanpa ini, tiap field butuh `==` tulisan tangan. | Write `==` and `hashCode` by hand. |
+| `drift` | 2.34.0 | SQLite aman tipe dengan stream reaktif. | Menyimpan aktivitas dan bacaan sensor di perangkat. Stream `watch()` memperbarui daftar Offline dan Online sendiri. Juga memberi CHECK, foreign key dan tes migrasi. | sqflite (manual maps, no streams), Hive and Isar (not relational). |
+| `sqlite3` | 3.5.2 | Mesin SQLite yang dibundel drift. | Dikunci langsung supaya versi patch baru tidak mengubah mesin tanpa sepengetahuan kita. | - |
+| `drift_flutter` | 0.3.1 | Membuka database drift di folder aplikasi. | Satu baris (`driftDatabase(name: ...)`) sebagai ganti pengaturan path dan isolate manual. | Manual `NativeDatabase` setup. |
+| `get_it` | 9.3.0 | Service locator: `sl<Tipe>()`. | Satu tempat mendaftarkan layanan, repository dan cubit. Widget membacanya tanpa rantai konstruktor panjang. Tes menukar dengan tiruan. Lihat ADR-018. | RepositoryProvider (the earlier choice, ADR-003), injectable. |
+| `go_router` | 18.1.4 | Rute deklaratif dan deep link. | Rute seperti `/activity/7/edit` bisa dibuka dari mana saja, dan foto yang dipulihkan bisa membuka lagi formnya saat start. Dibutuhkan nanti untuk tautan push notification dan home widget. | Plain Navigator. |
+| `sensors_plus` | 7.1.1 | Stream akselerometer dan giroskop. | Fitur inti: pengebor menangkap nilai x, y, z ponsel di rig. | Own platform channel (more native code). |
+| `image_picker` | 1.2.4 | Pemilih kamera dan galeri. | Mengambil foto inti bor. Juga memulihkan foto saat Android mematikan aplikasi ketika mengambil gambar. | camera (needs a custom camera screen). |
+| `flutter_image_compress` | 2.5.1 | Kompresi JPEG native. | Foto harus di bawah 100.000 byte. Ia menangani HEIC, memperbaiki rotasi dan membuang data GPS EXIF. | image (pure Dart, slow for 12 MP photos, no HEIC). |
+| `uuid` | 4.6.0 | Membuat id UUID v4. | Tiap aktivitas mendapat kunci unik tetap saat pertama disimpan, siap untuk sinkronisasi server nanti. | Own generator (must be tested). |
+| `shared_preferences` | 2.5.6 | Penyimpanan kunci-nilai kecil. | Menyimpan tema, bahasa, pilihan grid dan target foto tertunda antar start aplikasi, terpisah dari data bisnis. | A settings table in drift. |
+| `path_provider` | 2.1.6 | Mencari folder aplikasi. | Memberi tahu di mana menyimpan foto (`photos/`) dan log error (`logs/`). | None built in. |
+| `path` | 1.9.1 | Menggabung path berkas dengan benar. | Pembuatan path yang aman di kedua platform. | String concatenation. |
+| `intl` | 0.20.2 | Format tanggal dan angka, terjemahan. | Satu format tanggal per bahasa (`Kam, 10 Des 2026`) dan dasar berkas terjemahan ARB. | (Required by gen-l10n.) |
+| `permission_handler` | 13.0.2 | Memeriksa dan meminta izin kamera. | Aplikasi bisa menampilkan penjelasan sendiri hanya saat perlu, dan membuka pengaturan sistem setelah ditolak permanen. image_picker tidak bisa dua hal ini. | image_picker alone. |
+| `iconoir_flutter` | 7.12.2 | Set ikon. | Ikon garis yang dipakai di aplikasi (home, pengaturan, filter, kalender). | Material Icons. |
+
+## Paket pengembangan dan tes
+
+| Paket | Versi | Fungsi | Mengapa dibutuhkan | Alternatif yang ditolak |
+| --- | --- | --- | --- | --- |
+| `flutter_test` | SDK | Kerangka tes unit dan widget (SDK Flutter). | Menjalankan semua tes di `test/`, termasuk gambar golden. | - |
+| `integration_test` | SDK | Menjalankan tes di perangkat (SDK Flutter). | Memeriksa alur penuh dan kecepatan frame di ponsel nyata. | - |
+| `flutter_native_splash` | 2.4.8 | Membuat splash screen native. | Menampilkan logo saat peluncuran di Android 12+ dan iOS dari satu berkas konfigurasi. | Edit XML and storyboard by hand. |
+| `build_runner` | 2.15.1 | Menjalankan pembuat kode. | Membuat `app_database.g.dart` dari tabel drift. | - |
+| `drift_dev` | 2.34.0 | Pembuat kode drift. | Membaca kelas tabel dan menulis kode database bertipe serta snapshot migrasi. | - |
+| `mocktail` | 1.0.5 | Objek tiruan untuk tes. | Menggantikan image picker, layanan dan repository di tes, tanpa pembuatan kode. | mockito (needs code generation). |
+| `bloc_test` | 10.0.0 | Pembantu tes untuk Cubit. | `blocTest` memeriksa urutan tepat state yang dikirim. | Manual stream checks. |
+| `flutter_lints` | 6.0.0 | Aturan lint. | Menangkap kesalahan umum saat `flutter analyze`. `analysis_options.yaml` menjadikan banyak aturan sebagai error. | very_good_analysis (needs a newer Dart). |
+| `shared_preferences_platform_interface` | 2.4.2 | Preferensi dalam memori untuk tes. | Membuat tes pengaturan jalan tanpa perangkat. | - |
+| `fake_async` | 1.3.3 | Jam palsu untuk tes. | Menguji detik sensor, simpan otomatis 800 ms dan batalkan 4 detik tanpa menunggu. | Real delays (slow, flaky). |
+
+## Paket yang sengaja tidak dipakai
+
+- `google_fonts`: Mengunduh font saat berjalan dan gagal saat offline. Font dibundel sebagai aset.
+- `sizer, flutter_screenutil`: Penskalaan menurut lebar layar merusak dukungan ukuran teks 200%.
+- `Firebase, Supabase`: Belum ada server. Aplikasi tidak memanggil jaringan (ADR-011, ADR-015).
+
+Sumber: `pubspec.yaml`; `docs/riset/2026-12-08-audit-paket.md`; ADR-018

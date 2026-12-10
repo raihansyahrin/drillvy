@@ -1,7 +1,10 @@
+import 'package:drillvy/core/utils/app_date_format.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import 'app_date_picker_sheet.dart';
 
 class DateFieldWidget extends StatelessWidget {
   const DateFieldWidget({
@@ -18,10 +21,11 @@ class DateFieldWidget extends StatelessWidget {
   final String? errorText;
 
   Future<void> _pickDate(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final now = DateUtils.dateOnly(DateTime.now());
     final initial = date != null && !date!.isAfter(now) ? date! : now;
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await AppDatePickerSheet.show(
+      context,
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: now,
@@ -34,30 +38,46 @@ class DateFieldWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = Theme.of(context).extension<AppTokens>()!;
+    final tokens = context.tokens;
     final formatted = date == null
         ? ''
-        : DateFormat.yMMMd(l10n.localeName).format(date!);
+        : AppDateFormat.date(date!, l10n.localeName);
 
-    return Semantics(
-      label: l10n.fieldDate,
-      button: !readOnly,
-      child: InkWell(
-        onTap: readOnly ? null : () => _pickDate(context),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: l10n.fieldDate,
-              errorText: errorText,
-              suffixIcon: const Icon(Icons.calendar_today_outlined),
-            ),
-            child: Text(
-              formatted,
-              style: TextStyle(fontSize: 16, color: tokens.textPrimary),
+    return AppCard(
+      borderRadius: AppTokens.radius28,
+      showShadow: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppSectionLabel(l10n.fieldDate),
+          const SizedBox(height: AppTokens.space12),
+          Semantics(
+            label: l10n.fieldDate,
+            button: !readOnly,
+            child: AppFieldTile(
+              onTap: readOnly ? null : () => _pickDate(context),
+              trailingIcon: AppIcons.calendar,
+              child: Text(
+                formatted.isEmpty ? l10n.dateHint : formatted,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                  color: formatted.isEmpty
+                      ? tokens.textSecondary
+                      : tokens.textPrimary,
+                ),
+              ),
             ),
           ),
-        ),
+          if (errorText != null) ...[
+            const SizedBox(height: AppTokens.space8),
+            Text(
+              errorText!,
+              style: TextStyle(fontSize: 14, color: tokens.danger),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -1,8 +1,8 @@
+import '../../../support/deps.dart';
 import 'dart:io';
 import 'dart:async';
 
 import 'package:drift/native.dart';
-import 'package:drillvy/app/bootstrap.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
@@ -12,10 +12,11 @@ import 'package:drillvy/features/drilling/data/models/activity_draft_model.dart'
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
 import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
+import 'package:drillvy/features/drilling/ui/pages/activity_workspace_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_list_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/constrained_body_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/list_detail_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,7 +61,9 @@ void main() {
     when(
       () => images.recoverLostPhoto(),
     ).thenAnswer((_) async => const DataSuccess<String?>(null));
-    when(() => images.deleteOrphans(any())).thenAnswer((_) async {});
+    when(
+      () => images.deleteOrphans(any(), minAge: any(named: 'minAge')),
+    ).thenAnswer((_) async {});
     when(() => images.delete(any())).thenAnswer((_) async {});
     when(() => sensors.isUnsteady(any(), any())).thenReturn(false);
     when(() => sensors.tilt(any())).thenReturn((pitchDeg: 0.0, rollDeg: 0.0));
@@ -68,6 +71,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(<String>{});
+    registerFallbackValue(Duration.zero);
     registerFallbackValue(SensorType.accelerometer);
     registerFallbackValue(reading);
   });
@@ -145,7 +149,7 @@ void main() {
     await tester.tap(find.text('DH-LIST'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(ListDetailWidget), findsOneWidget);
+    expect(find.byType(ActivityWorkspacePage), findsOneWidget);
     expect(find.byType(ActivityListWidget), findsWidgets);
     expect(find.byType(ActivityFormPage), findsOneWidget);
     final listRight = tester
@@ -167,7 +171,7 @@ void main() {
     final fieldBox = find.byType(HoleIdFieldWidget);
     expect(tester.getSize(fieldBox).width, lessThanOrEqualTo(600));
     expect(tester.getCenter(fieldBox).dx, closeTo(medium.width / 2, 1));
-    expect(find.byType(ListDetailWidget), findsNothing);
+    expect(find.byType(ActivityWorkspacePage), findsNothing);
 
     await closeApp(tester);
   });
@@ -195,7 +199,8 @@ void main() {
     await resize(tester, landscape);
     await tester.pumpAndSettle();
     expect(find.text('DH-ROTATE'), findsOneWidget);
-    expect(selectedTab(tester), equals(1));
+    // Phone landscape is one pane now, so the open form hides the home tab bar.
+    expect(find.byType(ActivityFormPage), findsOneWidget);
 
     await resize(tester, compact);
     await tester.pumpAndSettle();
@@ -216,19 +221,29 @@ void main() {
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.tap(buttonWithText(en.accelerometer));
+    await tester.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(en.accelerometer),
+          matching: find.byType(SensorCaptureWidget),
+        ),
+        matching: buttonWithText(en.captureData),
+      ),
+    );
     await tester.pump();
 
     await resize(tester, landscape);
     await resize(tester, tablet);
-    expect(find.byType(ListDetailWidget), findsOneWidget);
+    expect(find.byType(ActivityWorkspacePage), findsOneWidget);
     expect(find.byType(ActivityFormPage), findsOneWidget);
 
     capture.complete(DataSuccess(reading));
     await tester.pumpAndSettle();
 
     verify(() => sensors.capture(SensorType.accelerometer)).called(1);
-    expect(find.textContaining('x 0.100  y 9.800  z 0.150'), findsOneWidget);
+    expect(find.text('0.100'), findsOneWidget);
+    expect(find.text('9.800'), findsOneWidget);
+    expect(find.text('0.150'), findsOneWidget);
     expect(find.textContaining('m/s²'), findsOneWidget);
 
     await closeApp(tester);
@@ -241,12 +256,12 @@ void main() {
 
       await tester.tap(find.text('DH-SELECT'));
       await tester.pumpAndSettle();
-      expect(find.byType(ListDetailWidget), findsOneWidget);
+      expect(find.byType(ActivityWorkspacePage), findsOneWidget);
 
       await resize(tester, compact);
       await tester.pumpAndSettle();
 
-      expect(find.byType(ListDetailWidget), findsNothing);
+      expect(find.byType(ActivityWorkspacePage), findsNothing);
       expect(find.byType(ActivityFormPage), findsOneWidget);
       expect(find.text('DH-SELECT'), findsOneWidget);
 

@@ -148,11 +148,20 @@ class ImageService {
     }
   }
 
-  Future<void> deleteOrphans(Set<String> keepPaths) async {
+  /// Deletes photo files not in [keepPaths]. Files modified within [minAge]
+  /// are kept (a photo may be being added right now).
+  Future<void> deleteOrphans(
+    Set<String> keepPaths, {
+    Duration minAge = Duration.zero,
+  }) async {
     final directory = await photosDir();
     if (!await directory.exists()) return;
     await for (final entity in directory.list()) {
       if (entity is File && !keepPaths.contains(entity.path)) {
+        if (minAge > Duration.zero &&
+            _clock().difference(entity.lastModifiedSync()) < minAge) {
+          continue;
+        }
         await delete(entity.path);
       }
     }

@@ -16,10 +16,6 @@ android {
     compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
-    buildFeatures {
-        resValues = true
-    }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -34,24 +30,6 @@ android {
         targetSdk = maxOf(36, flutter.targetSdkVersion)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-    }
-
-    flavorDimensions += "env"
-    productFlavors {
-        create("dev") {
-            dimension = "env"
-            applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Drillvy DEV")
-        }
-        create("staging") {
-            dimension = "env"
-            applicationIdSuffix = ".stg"
-            resValue("string", "app_name", "Drillvy STG")
-        }
-        create("prod") {
-            dimension = "env"
-            resValue("string", "app_name", "Drillvy")
-        }
     }
 
     signingConfigs {

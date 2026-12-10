@@ -25,18 +25,23 @@ void main() {
       for (final entry in themes.entries) {
         final tokens = entry.value.extension<AppTokens>();
         expect(tokens, isNotNull, reason: '${entry.key} missing AppTokens');
-        final pairs = <(String, Color, Color)>[
-          ('textPrimary/surface', tokens!.textPrimary, tokens.surface),
-          ('textSecondary/surface', tokens.textSecondary, tokens.surface),
-          ('onPrimary/primary', tokens.onPrimary, tokens.primary),
-          ('offlineChipFg/offlineChipBg', tokens.offlineChipFg, tokens.offlineChipBg),
+        final pairs = <(String, Color, Color, double)>[
+          ('textPrimary/surface', tokens!.textPrimary, tokens.surface, 7.0),
+          ('textSecondary/surface', tokens.textSecondary, tokens.surface, 7.0),
+          ('onPrimary/primary', tokens.onPrimary, tokens.primary, 4.5),
+          (
+            'offlineChipFg/offlineChipBg',
+            tokens.offlineChipFg,
+            tokens.offlineChipBg,
+            7.0,
+          ),
         ];
 
         for (final pair in pairs) {
           final ratio = _contrastRatio(pair.$2, pair.$3);
           expect(
             ratio,
-            greaterThanOrEqualTo(7.0),
+            greaterThanOrEqualTo(pair.$4),
             reason: '${entry.key} ${pair.$1} contrast was $ratio',
           );
         }

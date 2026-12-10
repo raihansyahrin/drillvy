@@ -1,0 +1,47 @@
+---
+title: Reference
+description: Technology stack, local storage, localization, scripts and config files.
+---
+
+## Technology stack
+
+Every package with its version, what it does and why it is needed is on the [Tech stack](/tech-stack/) page.
+
+## Local storage
+
+All data stays on the device. The drift database is `drillvy` (`schemaVersion` 1).
+
+| Table | Main columns |
+| --- | --- |
+| `DrillingActivities` | `uuid`, `holeId`, `activityDate`, `workStatus`, `recordStatus` (draft or submitted), `photoPath`, `createdAt`, `updatedAt`, `submittedAt` |
+| `SensorReadings` | `activityId` (links to an activity), sensor type, x, y, z |
+
+Photos are files in the `photos/` folder of the app documents. The database stores only the path. Error logs are files in `logs/`. Settings use `SharedPreferencesAsync`. Migration snapshots are in `drift_schemas/`.
+
+## Localization
+
+English (`app_en.arb`, the template) and Indonesian (`app_id.arb`) in `lib/l10n/`. `flutter gen-l10n` writes `lib/l10n/generated/`. The app follows the language set in Settings, and falls back to English for other languages. `test/l10n` checks that both files have the same keys.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `tool/verify.sh` | pub get, code generation, analyze, tests with coverage, coverage check, gitleaks |
+| `tool/check_coverage.dart` | Fails when a covered `lib/` file has uncovered lines |
+| `tool/update_goldens.sh` | Rewrites the golden PNGs in `test/golden/goldens` |
+| `docs-site/scripts/gen-reference.mjs` | Builds Project structure and Test reference |
+| `docs-site/scripts/gen-screenshots.mjs` | Builds the Screenshots page |
+
+## Project config files
+
+| File | Purpose |
+| --- | --- |
+| `pubspec.yaml` | Packages, assets, fonts, app version |
+| `analysis_options.yaml` | Lint rules. Many are errors |
+| `build.yaml` | Tells drift where the database class is |
+| `l10n.yaml` | Translation generator settings |
+| `flutter_native_splash.yaml` | Splash screen colors and image |
+| `dart_test.yaml` | The `golden` test tag |
+| `.gitleaks.toml` | Secret scan settings |
+
+Source: `pubspec.yaml`; `lib/core/database/app_database.dart`; `l10n.yaml`; `tool/`

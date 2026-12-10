@@ -67,12 +67,15 @@ void main() {
     settingsOpened = false;
   });
 
-  test('the camera permission status comes from the permission handler', () async {
-    final status = await build().cameraStatus();
+  test(
+    'the camera permission status comes from the permission handler',
+    () async {
+      final status = await build().cameraStatus();
 
-    expect(status, PermissionStatus.denied);
-    expect(statusAsked, isTrue);
-  });
+      expect(status, PermissionStatus.denied);
+      expect(statusAsked, isTrue);
+    },
+  );
 
   test('opening app settings goes through the permission handler', () async {
     final opened = await build().openSettings();
@@ -81,31 +84,37 @@ void main() {
     expect(settingsOpened, isTrue);
   });
 
-  test('picking a photo fails with an unknown failure when the picker breaks', () async {
-    when(
-      () => picker.pickImage(source: ImageSource.camera),
-    ).thenThrow(StateError('boom'));
+  test(
+    'picking a photo fails with an unknown failure when the picker breaks',
+    () async {
+      when(
+        () => picker.pickImage(source: ImageSource.camera),
+      ).thenThrow(StateError('boom'));
 
-    final result = await build().pick(ImageSource.camera);
+      final result = await build().pick(ImageSource.camera);
 
-    expect((result as DataFailed<String?>).failure.code, FailureCode.unknown);
-  });
+      expect((result as DataFailed<String?>).failure.code, FailureCode.unknown);
+    },
+  );
 
-  test('a denied gallery permission is reported as a photo permission failure', () async {
-    when(
-      () => picker.pickImage(
-        source: ImageSource.gallery,
-        requestFullMetadata: false,
-      ),
-    ).thenThrow(PlatformException(code: 'photo_access_denied'));
+  test(
+    'a denied gallery permission is reported as a photo permission failure',
+    () async {
+      when(
+        () => picker.pickImage(
+          source: ImageSource.gallery,
+          requestFullMetadata: false,
+        ),
+      ).thenThrow(PlatformException(code: 'photo_access_denied'));
 
-    final result = await build().pick(ImageSource.gallery);
+      final result = await build().pick(ImageSource.gallery);
 
-    expect(
-      (result as DataFailed<String?>).failure.code,
-      FailureCode.photoPermissionDenied,
-    );
-  });
+      expect(
+        (result as DataFailed<String?>).failure.code,
+        FailureCode.photoPermissionDenied,
+      );
+    },
+  );
 
   test('recovering a lost photo reports a picker platform error', () async {
     when(
@@ -120,29 +129,36 @@ void main() {
     );
   });
 
-  test('recovering a lost photo fails with an unknown failure on other errors', () async {
-    when(picker.retrieveLostData).thenThrow(StateError('boom'));
+  test(
+    'recovering a lost photo fails with an unknown failure on other errors',
+    () async {
+      when(picker.retrieveLostData).thenThrow(StateError('boom'));
 
-    final result = await build().recoverLostPhoto();
+      final result = await build().recoverLostPhoto();
 
-    expect((result as DataFailed<String?>).failure.code, FailureCode.unknown);
-  });
+      expect((result as DataFailed<String?>).failure.code, FailureCode.unknown);
+    },
+  );
 
-  test('a photo that cannot be written is removed and the pick fails', () async {
-    final directory = await Directory.systemTemp.createTemp('photo_write_');
-    addTearDown(() => directory.delete(recursive: true));
-    final source = File('${directory.path}/source.jpg')..writeAsBytesSync([1]);
-    when(
-      () => picker.pickImage(source: ImageSource.camera),
-    ).thenAnswer((_) async => XFile(source.path));
-    final broken = _WriteFailsFile('${directory.path}/photo.jpg');
+  test(
+    'a photo that cannot be written is removed and the pick fails',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('photo_write_');
+      addTearDown(() => directory.delete(recursive: true));
+      final source = File('${directory.path}/source.jpg')
+        ..writeAsBytesSync([1]);
+      when(
+        () => picker.pickImage(source: ImageSource.camera),
+      ).thenAnswer((_) async => XFile(source.path));
+      final broken = _WriteFailsFile('${directory.path}/photo.jpg');
 
-    final result = await IOOverrides.runZoned(
-      () => build(photosDir: () async => directory).pick(ImageSource.camera),
-      createFile: (_) => broken,
-    );
+      final result = await IOOverrides.runZoned(
+        () => build(photosDir: () async => directory).pick(ImageSource.camera),
+        createFile: (_) => broken,
+      );
 
-    expect((result as DataFailed<String?>).failure.code, FailureCode.unknown);
-    expect(broken.deleted, isTrue);
-  });
+      expect((result as DataFailed<String?>).failure.code, FailureCode.unknown);
+      expect(broken.deleted, isTrue);
+    },
+  );
 }

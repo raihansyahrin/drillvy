@@ -1,6 +1,6 @@
 # ADR-014: Dev, Staging, and Production Environments
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-017
 - **Date:** 2026-12-08
 
 ## Context

@@ -1,0 +1,57 @@
+---
+title: Kebutuhan produk (PRD)
+description: Mengapa Drillvy ada, siapa pemakainya, apa yang harus dilakukan, dan apa yang belum dilakukan.
+---
+
+## Masalah
+
+Kru pengeboran menulis data lubang di kertas atau aplikasi chat, sering tanpa sinyal. Bacaan hilang, foto besar, dan lubang yang sama tercatat dua kali. Kru butuh satu aplikasi yang bekerja penuh offline dan menjaga catatan tetap rapi.
+
+## Pengguna
+
+| Pengguna | Konteks | Kebutuhan |
+| --- | --- | --- |
+| Pengebor atau geolog (utama) | Di rig, memakai sarung tangan, di bawah matahari, sinyal buruk | Target sentuh besar, tangkap cepat, tanpa kehilangan data |
+| Penilai (kedua) | Mencoba aplikasi di ponsel atau emulator | Data contoh sekali ketuk, layar jelas, kode dan docs mudah dibaca |
+
+## Tujuan
+
+1. Mencatat aktivitas pengeboran sepenuhnya offline.
+2. Tidak pernah kehilangan draf, walau aplikasi dimatikan paksa.
+3. Foto tetap kecil (di bawah 100.000 byte) dan bebas data GPS.
+4. Bekerja di ponsel, tablet dan landscape.
+
+## Kebutuhan fungsional
+
+| ID | Kebutuhan |
+| --- | --- |
+| F1 | Home punya dua tab. **Offline** berisi draf. **Online** berisi rekaman terkirim (dianggap data dari API). |
+| F2 | Tombol mengambang membuka form aktivitas. |
+| F3 | Form berisi: tanggal (hanya tanggal, tanpa tanggal depan), ID lubang (maks 50 karakter), akselerometer, giroskop, foto (kamera atau galeri), status kerja (Selesai atau Belum Selesai). |
+| F4 | Tombol sensor merekam sekitar satu detik dan menampilkan rata-rata x, y, z. Ia memberi peringatan bila ponsel bergerak. |
+| F5 | **Simpan draf** hanya butuh ID lubang. Form juga menyimpan otomatis 800 ms setelah perubahan, setelah ID lubang ada. |
+| F6 | **Kirim** butuh keenam field. Rekaman terkirim hanya bisa dibaca dan tidak bisa kembali ke draf. |
+| F7 | Draf bisa dihapus. Batalkan terbuka 4 detik. |
+| F8 | ID lubang kembar di tanggal yang sama menampilkan pemberitahuan dan dialog, dan tidak memblokir simpan. |
+| F9 | Daftar bisa difilter (status, tanggal), diurutkan, dan ditampilkan sebagai daftar atau grid. |
+| F10 | Pengaturan: tema (sistem, terang, gelap), bahasa (Inggris, Indonesia). |
+| F11 | Build debug dan profile bisa mengisi dan menghapus data contoh. Build release menyembunyikannya. |
+
+## Kebutuhan non-fungsional
+
+- **Offline:** tanpa panggilan jaringan sama sekali. Aplikasi release tidak meminta izin internet.
+- **Keamanan data:** SQLite mode WAL dengan sync penuh. Foto yang hilang karena proses Android dimatikan dipulihkan saat start berikutnya.
+- **Aksesibilitas:** target sentuh minimal 56 dp, kontras teks, label untuk pembaca layar, ukuran teks sistem.
+- **Tata letak:** satu panel di ponsel. Dua panel hanya di tablet (sisi pendek 600 dp atau lebih).
+- **Bahasa:** Inggris dan Indonesia dari berkas ARB yang sama.
+- **Kecepatan:** hasil ukur mode profile ada di halaman [Performa](/id/performance/).
+
+## Di luar cakupan saat ini
+
+Fitur AI, push notification, home widget, live activities, bagikan ke supervisor, ekspor dan impor CSV, dan server nyata (Supabase atau Firebase). Lihat ADR-011, 012, 013 dan 015.
+
+## Penerimaan
+
+`bash tool/verify.sh` hijau, alur integrasi lulus di ponsel, dan screenshot di halaman [Tangkapan layar](/id/screenshots/) sesuai aplikasi. Lihat [Pengujian](/id/testing/) dan [Referensi tes](/id/test-reference/). Selisih coverage dinyatakan di sana.
+
+Sumber: `README.md`; `docs/tugas/drilling-activity-mvp.md`; `docs/adr/`

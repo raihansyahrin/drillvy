@@ -1,0 +1,48 @@
+---
+title: Screenshots
+description: Drillvy on a real phone (dark and light), landscape, tablet and small phones.
+---
+
+import ScreenshotStrip from '../../../components/ui/ScreenshotStrip.astro';
+
+Phone images come from a Samsung Galaxy A50 (SM-A507FN), taken with adb. Tablet images are also real: the same phone with its window set to a tablet size (`wm density 200`, about 864 dp wide), so the two-panel layout runs on a real device. The "golden" galleries at the end are test renders with fixed data.
+
+## Phone, dark
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/dark-home-grid.png","alt":"Home, grid"},{"src":"/screenshots/device/dark-home-list.png","alt":"Home, list"},{"src":"/screenshots/device/dark-filter.png","alt":"Filter"},{"src":"/screenshots/device/dark-home-online.png","alt":"Online tab"},{"src":"/screenshots/device/dark-detail.png","alt":"Detail"},{"src":"/screenshots/device/dark-form-top.png","alt":"Form, top"},{"src":"/screenshots/device/dark-form-middle.png","alt":"Form, sensors"},{"src":"/screenshots/device/dark-form-bottom.png","alt":"Form, bottom"},{"src":"/screenshots/device/dark-settings.png","alt":"Settings"}]} />
+
+## Phone, light
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/light-home-grid.png","alt":"Home, grid"},{"src":"/screenshots/device/light-home-list.png","alt":"Home, list"},{"src":"/screenshots/device/light-filter.png","alt":"Filter"},{"src":"/screenshots/device/light-home-online.png","alt":"Online tab"},{"src":"/screenshots/device/light-detail.png","alt":"Detail"},{"src":"/screenshots/device/light-form-top.png","alt":"Form, top"},{"src":"/screenshots/device/light-form-middle.png","alt":"Form, sensors"},{"src":"/screenshots/device/light-form-bottom.png","alt":"Form, bottom"},{"src":"/screenshots/device/light-settings.png","alt":"Settings"}]} />
+
+## Phone, landscape
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/light-landscape-home.png","alt":"Home"},{"src":"/screenshots/device/light-landscape-online.png","alt":"Online"},{"src":"/screenshots/device/light-landscape-form.png","alt":"Form"}]} />
+
+## Tablet size on the real phone, portrait, dark
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/dark-tablet-home-grid.png","alt":"Home"},{"src":"/screenshots/device/dark-tablet-draft-form.png","alt":"Draft detail"},{"src":"/screenshots/device/dark-tablet-form-new.png","alt":"New activity"},{"src":"/screenshots/device/dark-tablet-settings.png","alt":"Settings"}]} />
+
+## Tablet size on the real phone, portrait, light
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/light-tablet-home-grid.png","alt":"Home, grid"},{"src":"/screenshots/device/light-tablet-home-list.png","alt":"Home, list"},{"src":"/screenshots/device/light-tablet-draft-form.png","alt":"Draft detail"},{"src":"/screenshots/device/light-tablet-filter.png","alt":"Filter"},{"src":"/screenshots/device/light-tablet-detail.png","alt":"Submitted detail"},{"src":"/screenshots/device/light-tablet-form-new.png","alt":"New activity"},{"src":"/screenshots/device/light-tablet-settings.png","alt":"Settings"}]} />
+
+## Tablet size on the real phone, landscape, dark
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/dark-tabletland-home.png","alt":"Home"},{"src":"/screenshots/device/dark-tabletland-draft-form.png","alt":"Draft detail"},{"src":"/screenshots/device/dark-tabletland-form-new.png","alt":"New activity"},{"src":"/screenshots/device/dark-tabletland-settings.png","alt":"Settings"}]} />
+
+## Tablet size on the real phone, landscape, light
+
+<ScreenshotStrip items={[{"src":"/screenshots/device/light-tabletland-home.png","alt":"Home"},{"src":"/screenshots/device/light-tabletland-draft-form.png","alt":"Draft detail"},{"src":"/screenshots/device/light-tabletland-detail.png","alt":"Submitted detail"},{"src":"/screenshots/device/light-tabletland-form-new.png","alt":"New activity"},{"src":"/screenshots/device/light-tabletland-theme-sheet.png","alt":"Theme sheet"},{"src":"/screenshots/device/light-tabletland-settings.png","alt":"Settings"}]} />
+
+## Golden render: tablet portrait (iPad Pro 11)
+
+<ScreenshotStrip items={[{"src":"/screenshots/golden/home_list_id_ipad_pro_11_dark.png","alt":"home_list"},{"src":"/screenshots/golden/home_grid_id_ipad_pro_11_dark.png","alt":"home_grid"},{"src":"/screenshots/golden/form_top_id_ipad_pro_11_dark.png","alt":"form_top"},{"src":"/screenshots/golden/detail_id_ipad_pro_11_dark.png","alt":"detail"},{"src":"/screenshots/golden/settings_id_ipad_pro_11_dark.png","alt":"settings"}]} />
+
+## Golden render: tablet landscape
+
+<ScreenshotStrip items={[{"src":"/screenshots/golden/home_list_id_tablet_landscape_dark.png","alt":"home_list"},{"src":"/screenshots/golden/home_grid_id_tablet_landscape_dark.png","alt":"home_grid"},{"src":"/screenshots/golden/form_top_id_tablet_landscape_dark.png","alt":"form_top"},{"src":"/screenshots/golden/detail_id_tablet_landscape_dark.png","alt":"detail"},{"src":"/screenshots/golden/settings_id_tablet_landscape_dark.png","alt":"settings"}]} />
+
+## Small phone (iPhone SE size)
+
+<ScreenshotStrip items={[{"src":"/screenshots/golden/home_list_id_iphone_se_dark.png","alt":"home_list"},{"src":"/screenshots/golden/form_top_id_iphone_se_dark.png","alt":"form_top"},{"src":"/screenshots/golden/detail_id_iphone_se_dark.png","alt":"detail"},{"src":"/screenshots/golden/settings_id_iphone_se_dark.png","alt":"settings"}]} />

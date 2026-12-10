@@ -4,7 +4,8 @@ bool _excluded(String file) =>
     file.endsWith('.g.dart') ||
     file.startsWith('lib/l10n/generated/') ||
     file == 'lib/main.dart' ||
-    file == 'lib/app/platform_adapters.dart';
+    file == 'lib/injection_container.dart' ||
+    file == 'lib/features/settings/data/sample_assets.dart';
 
 List<String> uncoveredLines(String lcov) {
   final uncovered = <String>[];

@@ -1,0 +1,37 @@
+---
+title: Fitur
+description: Fungsi Drillvy pada tab Offline dan Online, formulir aktivitas, dan pengaturan.
+---
+
+## Tab Offline dan Online
+
+- **Offline** menampilkan catatan draf. Ketuk **+** untuk membuat draf, atau ketuk draf untuk mengubahnya.
+- **Online** menampilkan catatan yang sudah dikirim. Ketuk catatan untuk membukanya dalam mode baca-saja.
+- Draf disimpan otomatis 800 ms setelah perubahan terakhir, jika ID lubang valid.
+- Saat draf dihapus, ada jeda 4 detik untuk membatalkan.
+
+## Draf dan catatan terkirim
+
+- **Simpan sebagai Draf** hanya memerlukan ID lubang yang tidak kosong.
+- **Kirim** memerlukan enam isian: tanggal aktivitas, ID lubang, pembacaan akselerometer, pembacaan giroskop, foto inti, dan status pekerjaan.
+- Catatan yang sudah dikirim tidak dapat diubah di perangkat.
+- ID lubang yang sama memunculkan peringatan. Peringatan tidak menghalangi pengiriman.
+
+## Pembacaan sensor
+
+- Aplikasi merata-ratakan sampel akselerometer dan giroskop selama 1 detik.
+- Jika tidak ada sampel dalam 3 detik, pembacaan gagal.
+- Aplikasi menyimpan sumbu perangkat mentah. Rotasi layar tidak mengubah nilai tersimpan.
+
+## Foto inti
+
+- Aplikasi mengompresi foto menjadi JPEG di bawah 100.000 byte.
+- Aplikasi menghapus metadata EXIF, termasuk koordinat GPS.
+
+## Bahasa, tema, dan pembukaan
+
+- Antarmuka mendukung bahasa Inggris dan Indonesia.
+- Tema tersedia dalam mode Light, Dark, dan System.
+- Aplikasi menampilkan layar pembuka native saat dibuka.
+
+Sumber: `lib/core/constants/app_limits.dart`; `lib/core/services/sensor_service.dart`; `lib/core/services/image_service.dart`

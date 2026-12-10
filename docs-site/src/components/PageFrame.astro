@@ -1,0 +1,157 @@
+---
+import { marked } from 'marked';
+import userConfig from 'virtual:starlight-theme-six-config';
+import MobileDrawer from './MobileDrawer.astro';
+
+const { hasSidebar, toc } = Astro.locals.starlightRoute;
+
+function countTocEntries(items: any[]): number {
+  let count = 0;
+  for (const item of items || []) {
+    if (item.slug !== '_top') count++;
+    if (item.children?.length) count += countTocEntries(item.children);
+  }
+  return count;
+}
+
+const noToc = hasSidebar && (!toc || countTocEntries(toc.items) < 2);
+---
+
+<div class="layout" data-no-toc={noToc ? 'true' : undefined}>
+  <div class="layout__grid">
+    <header class="layout__header header">
+      <div class="container-wrapper">
+        <div class="container container__header">
+          <slot name="header" />
+        </div>
+      </div>
+    </header>
+    <main class="main">
+      {!hasSidebar && <slot />}
+
+      {
+        hasSidebar && (
+          <div class="container-wrapper">
+            <div class="container container-wrapper-main">
+              <aside class="aside">
+                <slot name="sidebar" />
+              </aside>
+
+              <slot />
+            </div>
+          </div>
+        )
+      }
+    </main>
+    <footer class="footer">
+      <div class="container-wrapper">
+        <div class="container footer-container">
+          <div class="footer-text" set:html={marked.parseInline(userConfig.footerText)} />
+        </div>
+      </div>
+    </footer>
+  </div>
+  <MobileDrawer />
+</div>
+
+<style>
+  .layout {
+    background-color: var(--background);
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    position: relative;
+  }
+
+  .layout__grid {
+    border-color: var(--k-line);
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+  }
+
+  .layout__header {
+    background-color: color-mix(in srgb, var(--k-paper) 88%, transparent);
+    border-color: var(--k-line);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    width: 100%;
+    z-index: 50;
+    top: 0;
+    position: sticky;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .container__header {
+    display: flex;
+    align-items: center;
+    height: 3.5rem;
+    overflow: visible !important;
+  }
+
+  .main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+  }
+
+  .container-wrapper-main {
+    align-items: flex-start;
+    flex: 1 1 0;
+  }
+
+  @media (min-width: 1024px) {
+    .container-wrapper-main {
+      gap: 1.5rem;
+      grid-template-columns: 240px minmax(0, 1fr);
+      display: grid;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .container-wrapper-main {
+      gap: 2.5rem;
+      grid-template-columns: 320px minmax(0, 1fr);
+    }
+  }
+
+  .aside {
+    border-color: var(--k-line);
+    border-right-width: 1px;
+    border-right-style: solid;
+    flex-shrink: 0;
+    width: 100%;
+    height: calc(100vh - 3.5rem);
+    display: none;
+    z-index: 30;
+    top: 3.5rem;
+    position: sticky;
+  }
+
+  @media (min-width: 1024px) {
+    .aside {
+      display: block;
+    }
+  }
+
+  .footer {
+    border-color: var(--k-line);
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-top-width: 1px;
+    border-top-style: solid;
+  }
+
+  .footer-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-text {
+    color: var(--k-tertiary);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+</style>

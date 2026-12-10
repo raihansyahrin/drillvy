@@ -1,18 +1,14 @@
-import 'dart:async';
+import '../support/deps.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
-import 'package:drillvy/app/bootstrap.dart';
-import 'package:drillvy/core/config/app_env.dart';
 import 'package:drillvy/core/database/app_database.dart';
-import 'package:drillvy/core/services/error_log_service.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
 import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
-import 'package:drillvy/features/settings/ui/pages/error_log_page.dart';
 import 'package:drillvy/features/settings/ui/pages/settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,20 +21,6 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 class _MockImagePicker extends Mock implements ImagePicker {}
-
-class _StubLogService extends ErrorLogService {
-  _StubLogService(AppEnv env, Directory directory, this._onReadAll)
-    : super(logsDir: () async => directory, env: env, appVersion: '1.0.0+1');
-
-  final Future<List<String>> Function() _onReadAll;
-  int readAllCalls = 0;
-
-  @override
-  Future<List<String>> readAll() {
-    readAllCalls += 1;
-    return _onReadAll();
-  }
-}
 
 class _Deps {
   _Deps(this.tempRoot) {
@@ -106,8 +88,6 @@ void main() {
   Future<void> pumpApp(
     WidgetTester tester, {
     Widget Function(Widget app)? wrap,
-    AppEnv? env,
-    ErrorLogService? errorLog,
   }) async {
     final app = (await tester.runAsync(
       () => bootstrap(
@@ -115,8 +95,6 @@ void main() {
         settings: deps.settings,
         sensors: deps.sensors,
         images: deps.images,
-        env: env,
-        errorLog: errorLog,
       ),
     ))!;
     await tester.pumpWidget(wrap == null ? app : wrap(app));
@@ -189,101 +167,6 @@ void main() {
     await goTo(tester, '/settings');
 
     expect(find.byType(SettingsPage), findsOneWidget);
-  });
-
-  testWidgets('staging settings opens the local error log', (tester) async {
-    const staging = AppEnv(
-      name: 'staging',
-      appNameSuffix: ' STG',
-      showDebugTools: true,
-    );
-    final completer = Completer<List<String>>();
-    final logs = _StubLogService(
-      staging,
-      Directory('${tempRoot.path}/logs'),
-      () => completer.future,
-    );
-    await pumpApp(tester, env: staging, errorLog: logs);
-    await goTo(tester, '/settings');
-
-    expect(find.text('Error logs'), findsOneWidget);
-    await tester.tap(find.text('Error logs'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-
-    expect(find.byType(ErrorLogPage), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(logs.readAllCalls, 1);
-
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(logs.readAllCalls, 1);
-
-    completer.complete(['{"message":"database"}']);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byType(SelectableText), findsOneWidget);
-    expect(
-      tester.widget<SelectableText>(find.byType(SelectableText)).data,
-      contains('database'),
-    );
-    expect(logs.readAllCalls, 1);
-  });
-
-  testWidgets('empty local error log shows a clear message', (tester) async {
-    const dev = AppEnv(
-      name: 'dev',
-      appNameSuffix: ' DEV',
-      showDebugTools: true,
-    );
-    final logs = _StubLogService(
-      dev,
-      Directory('${tempRoot.path}/logs'),
-      () async => [],
-    );
-    await pumpApp(tester, env: dev, errorLog: logs);
-    await goTo(tester, '/settings/logs');
-
-    expect(find.byType(ErrorLogPage), findsOneWidget);
-    expect(find.text('No errors recorded'), findsOneWidget);
-  });
-
-  testWidgets('error reading local error log shows a fallback message', (
-    tester,
-  ) async {
-    const dev = AppEnv(
-      name: 'dev',
-      appNameSuffix: ' DEV',
-      showDebugTools: true,
-    );
-    final completer = Completer<List<String>>();
-    final logs = _StubLogService(
-      dev,
-      Directory('${tempRoot.path}/logs'),
-      () => completer.future,
-    );
-    await pumpApp(tester, env: dev, errorLog: logs);
-    routerOf(tester).go('/settings/logs');
-    await tester.pump();
-
-    completer.completeError(const FileSystemException('logs unavailable'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ErrorLogPage), findsOneWidget);
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-  });
-
-  testWidgets('prod settings hides the log tile and blocks its route', (
-    tester,
-  ) async {
-    const prod = AppEnv(name: 'prod', appNameSuffix: '', showDebugTools: false);
-    await pumpApp(tester, env: prod);
-    await goTo(tester, '/settings');
-
-    expect(find.text('Error logs'), findsNothing);
-    await goTo(tester, '/settings/logs');
-    expect(find.byType(ErrorLogPage), findsNothing);
-    expect(find.byType(HomePage), findsOneWidget);
   });
 
   testWidgets('an unknown route falls back to the home page', (tester) async {

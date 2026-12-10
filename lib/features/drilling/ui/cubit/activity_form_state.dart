@@ -34,6 +34,9 @@ class ActivityFormState extends Equatable {
     this.duplicateNotice,
     this.outcome = FormOutcome.none,
     this.isDirty = false,
+    this.suggestedHoleId,
+    this.submittedAt,
+    this.loadedDraft,
   });
 
   final ActivityFormStatus status;
@@ -49,6 +52,10 @@ class ActivityFormState extends Equatable {
   final DrillingActivityModel? duplicateNotice;
   final FormOutcome outcome;
   final bool isDirty;
+  final String? suggestedHoleId;
+  final DateTime? submittedAt;
+  // The editable draft as loaded from the database; discard restores it.
+  final ActivityDraftModel? loadedDraft;
 
   ActivityFormState copyWith({
     ActivityFormStatus? status,
@@ -64,6 +71,8 @@ class ActivityFormState extends Equatable {
     ValueGetter<DrillingActivityModel?>? duplicateNotice,
     FormOutcome? outcome,
     bool? isDirty,
+    ValueGetter<String?>? suggestedHoleId,
+    ValueGetter<DateTime?>? submittedAt,
   }) => ActivityFormState(
     status: status ?? this.status,
     draft: draft ?? this.draft,
@@ -80,7 +89,32 @@ class ActivityFormState extends Equatable {
         : duplicateNotice(),
     outcome: outcome ?? this.outcome,
     isDirty: isDirty ?? this.isDirty,
+    suggestedHoleId: suggestedHoleId == null
+        ? this.suggestedHoleId
+        : suggestedHoleId(),
+    submittedAt: submittedAt == null ? this.submittedAt : submittedAt(),
+    loadedDraft: loadedDraft,
   );
+
+  // Fields still empty for a submit, in card order (the same order as the UI).
+  Set<ActivityField> get missingFields =>
+      ActivityValidatorHelper.forSubmit(draft);
+
+  ActivityField? get firstMissingField =>
+      ActivityField.values.where(missingFields.contains).firstOrNull;
+
+  ActivityField? get firstInvalidField =>
+      ActivityField.values.where(invalid.contains).firstOrNull;
+
+  bool get hasHoleId => draft.holeId.trim().isNotEmpty;
+
+  // Unsaved or autosaved edits on an open form: closing must ask first.
+  bool get needsDiscardConfirm {
+    if (readOnly) return false;
+    if (isDirty) return true;
+    final loaded = loadedDraft;
+    return loaded != null ? loaded != draft : draft.id != null;
+  }
 
   @override
   List<Object?> get props => [
@@ -97,5 +131,8 @@ class ActivityFormState extends Equatable {
     duplicateNotice,
     outcome,
     isDirty,
+    suggestedHoleId,
+    submittedAt,
+    loadedDraft,
   ];
 }

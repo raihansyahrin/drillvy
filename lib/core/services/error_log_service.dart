@@ -1,18 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../config/app_env.dart';
-
 class ErrorLogService {
   ErrorLogService({
     required this.logsDir,
-    required this.env,
     required this.appVersion,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
   final Future<Directory> Function() logsDir;
-  final AppEnv env;
   final String appVersion;
   final DateTime Function() _clock;
   Future<void> _pending = Future<void>.value();
@@ -43,7 +39,6 @@ class ErrorLogService {
     final stackText = stack?.toString();
     final entry = {
       'time': _clock().toUtc().toIso8601String(),
-      'env': env.name,
       'appVersion': appVersion,
       'type': type ?? error.runtimeType.toString(),
       'message': message.length > 500 ? message.substring(0, 500) : message,

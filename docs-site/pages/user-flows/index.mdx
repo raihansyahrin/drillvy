@@ -1,0 +1,64 @@
+---
+title: User flows
+description: The main paths a user takes, as diagrams.
+---
+
+## Record and submit an activity
+
+```mermaid
+flowchart TD
+  A[Home, Offline tab] --> B[Tap +]
+  B --> C[Form opens]
+  C --> D[Fill hole ID]
+  D --> E[Autosave creates a draft after 800 ms]
+  E --> F[Pick date, capture sensors, take photo, choose status]
+  F --> G{All 6 fields filled?}
+  G -- no --> H[Save as draft: back to Offline tab]
+  G -- yes --> I[Submit]
+  I --> J[Record moves to Online tab, read-only]
+```
+
+## Take a photo
+
+```mermaid
+flowchart TD
+  A[Tap Take photo] --> B{Camera permission?}
+  B -- granted --> C[Camera or gallery]
+  B -- not asked --> D[Permission sheet] --> B
+  B -- denied --> E[Sheet explains and opens system settings]
+  C --> F[Compress to JPEG under 100,000 bytes, strip EXIF]
+  F -- ok --> G[Photo shown in the form]
+  F -- too big --> H[Old photo stays, error shown]
+```
+
+If Android kills the app while the camera is open, the next start recovers the photo and opens the same form.
+
+## Leave a form with changes
+
+```mermaid
+flowchart TD
+  A[Press Back] --> B{Hole ID filled?}
+  B -- yes --> C[Autosave already saved it: leave]
+  B -- no --> D{Any change?}
+  D -- no --> C
+  D -- yes --> E[Dialog: discard or stay]
+```
+
+## Delete a draft
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant L as List
+  participant R as Repository
+  U->>L: Tap delete on a draft card
+  L->>L: Hide the card, show Undo for 4 s
+  alt Undo tapped
+    U->>L: Undo
+    L->>L: Show the card again
+  else Time ends
+    L->>R: Delete the row and the photo file
+  end
+```
+
+Source: `lib/features/drilling/ui/`; `docs/tugas/drilling-activity-mvp.md`

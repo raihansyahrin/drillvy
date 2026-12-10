@@ -1,0 +1,120 @@
+title = "Documentation Security Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore generated/vendor directories and lockfiles"
+paths = [
+  '''(^|/)node_modules(/|$)''',
+  '''(^|/)dist(/|$)''',
+  '''(^|/)\.astro(/|$)''',
+  '''(^|/)\.verify(/|$)''',
+  '''(^|/)src/content(/|$)''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)\.gitleaks\.toml$''',
+  '''(^|/)scripts/security-scan\.mjs$''',
+]
+
+[[rules]]
+id = "firebase-app-id"
+description = "Firebase app identifier"
+regex = '''1:[0-9]{8,}:(?:ios|android|web):[0-9a-fA-F]{16,}'''
+
+[[rules]]
+id = "firebase-project-number"
+description = "Google/Firebase project number next to project keyword"
+regex = '''(?i)\bproject[^0-9\n]{0,30}([0-9]{10,14})\b'''
+
+[[rules]]
+id = "google-api-key"
+description = "Google API Key"
+regex = '''AIza[0-9A-Za-z_-]{35}'''
+
+[[rules]]
+id = "google-oauth-client-id"
+description = "Google OAuth client ID or reversed GIDClientID"
+regex = '''(?:[0-9]{8,}-[a-z0-9]+\.apps\.googleusercontent\.com|com\.googleusercontent\.apps\.[0-9]{8,}-[a-z0-9]+)'''
+
+[[rules]]
+id = "admob-unit-id"
+description = "Google AdMob publisher/ad-unit ID"
+regex = '''ca-app-pub-[0-9]{16}[~/][0-9]{10}'''
+
+[[rules]]
+id = "ipv4-address"
+description = "IPv4 address (excluding loopback, wildcard, and emulator host)"
+regex = '''\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b'''
+  [rules.allowlist]
+  regexes = [
+    '''^(?:127\.0\.0\.1|0\.0\.0\.0|10\.0\.2\.2)$''',
+  ]
+
+[[rules]]
+id = "email-address"
+description = "Email address (excluding @2x/@3x image suffixes)"
+regex = '''[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'''
+  [rules.allowlist]
+  regexes = [
+    '''@(?:2x|3x)\.(?:png|jpe?g|webp|svg)$''',
+  ]
+
+[[rules]]
+id = "git-ssh-url"
+description = "SSH git repository URL"
+regex = '''git@[a-zA-Z0-9._-]+:[a-zA-Z0-9._/-]+'''
+
+[[rules]]
+id = "private-repo-org-url"
+description = "Internal GitLab repository URL"
+regex = '''(?i)gitlab\.com/[^/]+/'''
+
+[[rules]]
+id = "jwt-token"
+description = "JSON Web Token"
+regex = '''eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'''
+
+[[rules]]
+id = "private-key-header"
+description = "PEM private key block"
+regex = '''-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----'''
+
+[[rules]]
+id = "long-hex-secret"
+description = "Long hexadecimal string (32+ chars)"
+regex = '''\b[0-9a-fA-F]{32,}\b'''
+
+[[rules]]
+id = "base64-blob"
+description = "Long encoded blob containing base64 punctuation"
+regex = '''(?:[A-Za-z0-9+/]{41,}[+=][=]?)'''
+
+[[rules]]
+id = "signing-file-path"
+description = "Named signing file path"
+regex = '''(?:/?[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.(?:p12|p8|jks|keystore|mobileprovision)\b'''
+  [rules.allowlist]
+  regexes = [
+    '''android/app/upload-keystore\.jks''',
+  ]
+
+[[rules]]
+id = "signing-identity"
+description = "Named Apple distribution signing identity"
+regex = '''(?:Apple Distribution|iPhone Distribution):\s*[A-Za-z][^\n()]{2,}\([A-Z0-9]{10}\)'''
+
+[[rules]]
+id = "apple-team-id"
+description = "Apple Team ID near team keyword"
+regex = '''(?i)\bteam(?:\s+id|\s*[:=]|_id)?[\s"'`:=]{1,6}([A-Z0-9]{10})\b'''
+
+[[rules]]
+id = "uuid-near-key"
+description = "UUID near key keyword"
+regex = '''(?i)\bkey\b[^0-9a-f\n]{0,20}[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+
+[[rules]]
+id = "local-user-path"
+description = "Local developer home directory path"
+regex = '''/(?:Users|home)/[A-Za-z0-9._-]+'''
+

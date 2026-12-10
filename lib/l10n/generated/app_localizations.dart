@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedOnDevice.
   ///
   /// In en, this message translates to:
-  /// **'Saved on device {time}'**
+  /// **'Saved {time}'**
   String savedOnDevice(String time);
 
   /// No description provided for @offlineNotice.
@@ -311,7 +311,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Discard changes?'**
+  /// **'Save changes?'**
   String get discardTitle;
 
   /// No description provided for @discard.
@@ -323,7 +323,7 @@ abstract class AppLocalizations {
   /// No description provided for @keepEditing.
   ///
   /// In en, this message translates to:
-  /// **'Keep editing'**
+  /// **'Continue editing'**
   String get keepEditing;
 
   /// No description provided for @settings.
@@ -331,6 +331,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settings;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
 
   /// No description provided for @language.
   ///
@@ -361,12 +367,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get dark;
-
-  /// No description provided for @replayGuide.
-  ///
-  /// In en, this message translates to:
-  /// **'Show guide again'**
-  String get replayGuide;
 
   /// No description provided for @coachTabs.
   ///
@@ -452,17 +452,641 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retry;
 
-  /// No description provided for @errorLogs.
+  /// No description provided for @activitiesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Error logs'**
-  String get errorLogs;
+  /// **'Activities'**
+  String get activitiesTitle;
 
-  /// No description provided for @noErrorLogs.
+  /// No description provided for @badgeDraft.
   ///
   /// In en, this message translates to:
-  /// **'No errors recorded'**
-  String get noErrorLogs;
+  /// **'Draft'**
+  String get badgeDraft;
+
+  /// No description provided for @badgeSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get badgeSubmitted;
+
+  /// No description provided for @fieldsCompleteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/6 done'**
+  String fieldsCompleteCount(int count);
+
+  /// No description provided for @captureData.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture'**
+  String get captureData;
+
+  /// No description provided for @photoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photoLabel;
+
+  /// No description provided for @replacePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replacePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removePhoto;
+
+  /// No description provided for @sensorUnitMps2.
+  ///
+  /// In en, this message translates to:
+  /// **'meters per second squared'**
+  String get sensorUnitMps2;
+
+  /// No description provided for @sensorUnitRadPerSec.
+  ///
+  /// In en, this message translates to:
+  /// **'radians per second'**
+  String get sensorUnitRadPerSec;
+
+  /// No description provided for @sensorCardSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} X {x}, Y {y}, Z {z} {unit}'**
+  String sensorCardSemantics(
+    String title,
+    String x,
+    String y,
+    String z,
+    String unit,
+  );
+
+  /// No description provided for @infoButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get infoButtonLabel;
+
+  /// No description provided for @offlineInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on device'**
+  String get offlineInfoTitle;
+
+  /// No description provided for @offlineInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts are saved on this device and can still be edited. Submitted records are also saved on this device and are read-only. There is no server sync yet.'**
+  String get offlineInfoBody;
+
+  /// No description provided for @understood.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get understood;
+
+  /// No description provided for @pickDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get pickDateTitle;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// No description provided for @selectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectAction;
+
+  /// No description provided for @datePickerDaySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, selected'**
+  String datePickerDaySelected(String date);
+
+  /// No description provided for @statusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select status'**
+  String get statusHint;
+
+  /// No description provided for @holeIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. BH-07'**
+  String get holeIdHint;
+
+  /// No description provided for @dateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get dateHint;
+
+  /// No description provided for @draftSavedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved to Offline'**
+  String get draftSavedSnackbar;
+
+  /// No description provided for @submittedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted. View in Online'**
+  String get submittedSnackbar;
+
+  /// No description provided for @saveDraftSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Draft, you can finish it later'**
+  String get saveDraftSemantics;
+
+  /// No description provided for @submitSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit, record becomes read-only'**
+  String get submitSemantics;
+
+  /// No description provided for @unsavedChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved data will be lost if you leave.'**
+  String get unsavedChangesBody;
+
+  /// No description provided for @unsavedNeedHoleIdBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Hole ID first to save a draft.'**
+  String get unsavedNeedHoleIdBody;
+
+  /// No description provided for @saveAsDraftAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as draft'**
+  String get saveAsDraftAction;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get changePhoto;
+
+  /// No description provided for @removePhotoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhotoLabel;
+
+  /// No description provided for @photoRemovedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo removed'**
+  String get photoRemovedSnackbar;
+
+  /// No description provided for @closeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeAction;
+
+  /// No description provided for @deleteDraftConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete draft {holeId}?'**
+  String deleteDraftConfirmTitle(String holeId);
+
+  /// No description provided for @deleteDraftConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This draft will be removed from this device.'**
+  String get deleteDraftConfirmBody;
+
+  /// No description provided for @deletePhotoConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo?'**
+  String get deletePhotoConfirmTitle;
+
+  /// No description provided for @deletePhotoConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo will be removed from the draft.'**
+  String get deletePhotoConfirmBody;
+
+  /// No description provided for @editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @suggestionCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested from your last entry'**
+  String get suggestionCaption;
+
+  /// No description provided for @useSuggestionSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Use suggested Hole ID {holeId}'**
+  String useSuggestionSemantics(String holeId);
+
+  /// No description provided for @useSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {holeId}'**
+  String useSuggestion(String holeId);
+
+  /// No description provided for @duplicateInlineWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{holeId} on {date} already exists.'**
+  String duplicateInlineWarning(String holeId, String date);
+
+  /// No description provided for @viewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
+
+  /// No description provided for @editDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit draft'**
+  String get editDraftTitle;
+
+  /// No description provided for @recordDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record detail'**
+  String get recordDetailTitle;
+
+  /// No description provided for @submittedAtLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted {dateTime}'**
+  String submittedAtLine(String dateTime);
+
+  /// No description provided for @draftEditedChipWithTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft · edited {dateTime}'**
+  String draftEditedChipWithTime(String dateTime);
+
+  /// No description provided for @draftChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get draftChip;
+
+  /// No description provided for @scrollToBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to bottom'**
+  String get scrollToBottom;
+
+  /// No description provided for @goToMissingField.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the missing field'**
+  String get goToMissingField;
+
+  /// No description provided for @listCaptionDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get listCaptionDraft;
+
+  /// No description provided for @listCaptionSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get listCaptionSubmitted;
+
+  /// No description provided for @submittedInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted records are saved on this device and are read-only. There is no server sync yet.'**
+  String get submittedInfoBody;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter & Sort'**
+  String get filterTitle;
+
+  /// No description provided for @filterStatusSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get filterStatusSection;
+
+  /// No description provided for @filterDateSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get filterDateSection;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get filterToday;
+
+  /// No description provided for @filterLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get filterLast7;
+
+  /// No description provided for @filterLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get filterLast30;
+
+  /// No description provided for @filterPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get filterPickDate;
+
+  /// No description provided for @filterReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get filterReset;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get filterApply;
+
+  /// No description provided for @filterNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get filterNoResults;
+
+  /// No description provided for @filterResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filter'**
+  String get filterResetAction;
+
+  /// No description provided for @filterButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterButtonLabel;
+
+  /// No description provided for @sensorAverageCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Average of the last 1 second'**
+  String get sensorAverageCaption;
+
+  /// No description provided for @sensorAxesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow: measured acceleration. At rest it points up.'**
+  String get sensorAxesCaption;
+
+  /// No description provided for @sensorGyroCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars show rotation speed from -{scale} to +{scale} rad/s'**
+  String sensorGyroCaption(String scale);
+
+  /// No description provided for @sensorTiltLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt {degrees}°'**
+  String sensorTiltLabel(String degrees);
+
+  /// No description provided for @sensorTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get sensorTotalLabel;
+
+  /// No description provided for @sensorTotalSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {value}'**
+  String sensorTotalSemantics(String value);
+
+  /// No description provided for @emptyPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo yet'**
+  String get emptyPhoto;
+
+  /// No description provided for @emptySensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Not captured yet'**
+  String get emptySensor;
+
+  /// No description provided for @emptyStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'No status yet'**
+  String get emptyStatus;
+
+  /// No description provided for @emptyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date yet'**
+  String get emptyDate;
+
+  /// No description provided for @emptyHoleId.
+  ///
+  /// In en, this message translates to:
+  /// **'No hole ID yet'**
+  String get emptyHoleId;
+
+  /// No description provided for @filterSortSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get filterSortSection;
+
+  /// No description provided for @sortCompleteFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: Complete'**
+  String get sortCompleteFirst;
+
+  /// No description provided for @sortNotCompleteFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: Not Complete'**
+  String get sortNotCompleteFirst;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get sortOldest;
+
+  /// No description provided for @sortHoleIdAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hole ID A-Z'**
+  String get sortHoleIdAsc;
+
+  /// No description provided for @progressMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing: {fields}'**
+  String progressMissing(String fields);
+
+  /// No description provided for @progressAllFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'All filled'**
+  String get progressAllFilled;
+
+  /// No description provided for @progressSegmentFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}, filled'**
+  String progressSegmentFilled(String field);
+
+  /// No description provided for @progressSegmentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}, not filled'**
+  String progressSegmentMissing(String field);
+
+  /// No description provided for @showAsGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as grid'**
+  String get showAsGrid;
+
+  /// No description provided for @showAsList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as list'**
+  String get showAsList;
+
+  /// No description provided for @settingsTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline drilling activity logger'**
+  String get settingsTagline;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get settingsSectionDeveloper;
+
+  /// No description provided for @removeSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all sample data'**
+  String get removeSamples;
+
+  /// No description provided for @removeSamplesConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sample data?'**
+  String get removeSamplesConfirmTitle;
+
+  /// No description provided for @removeSamplesConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample records will be deleted. Records you added yourself stay.'**
+  String get removeSamplesConfirmBody;
+
+  /// No description provided for @removeSamplesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data removed'**
+  String get removeSamplesDone;
+
+  /// No description provided for @groupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get groupToday;
+
+  /// No description provided for @groupYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get groupYesterday;
+
+  /// No description provided for @groupLast7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get groupLast7;
+
+  /// No description provided for @groupLast30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get groupLast30;
 }
 
 class _AppLocalizationsDelegate
