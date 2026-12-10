@@ -1,0 +1,34 @@
+---
+title: Ringkasan
+description: Apa itu Drillvy, untuk siapa, dan apa yang dilakukannya.
+---
+
+Drillvy adalah aplikasi seluler offline-first untuk tim pengeboran. Pengebor mencatat satu aktivitas pengeboran sekali waktu, bahkan tanpa sinyal. Semua data tetap di perangkat dalam database SQLite lokal. Sinkronisasi ke server direncanakan untuk rilis berikutnya.
+
+## Isi satu rekaman
+
+- Tanggal aktivitas dan ID lubang.
+- Bacaan akselerometer dan giroskop.
+- Satu foto inti.
+- Status kerja.
+
+## Fungsi aplikasi
+
+- **Tab Offline** menampilkan rekaman draf. Draf tersimpan otomatis dan bisa diubah, dihapus (dengan urung), atau dikirim.
+- **Tab Online** menampilkan rekaman terkirim. Rekaman ini dibuka hanya-baca.
+- **Pengambilan sensor** merata-ratakan bacaan selama 1 detik dan menandai ponsel yang tidak stabil.
+- **Kompresi foto** membuat tiap foto menjadi JPEG di bawah 100.000 byte dan menghapus data EXIF, termasuk GPS.
+- **Tata letak** berjalan di ponsel, tablet, dan landscape, dalam tema terang dan gelap, dalam bahasa Inggris dan Indonesia.
+
+## Untuk siapa
+
+| Pengguna | Kebutuhan |
+| --- | --- |
+| Pengebor atau geolog | Target sentuh besar, pencatatan cepat, tanpa kehilangan data di lokasi |
+
+## Langkah berikutnya
+
+- [Mulai cepat](/id/quickstart/) memasang aplikasi dalam beberapa menit.
+- [Mulai](/id/get-started/) menyiapkan proyek untuk pengembangan.
+- [Fitur](/id/features/) menjelaskan setiap layar.
+- [Arsitektur](/id/architecture/) menjelaskan cara kode dibangun.

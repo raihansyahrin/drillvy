@@ -1,0 +1,34 @@
+---
+title: Overview
+description: What Drillvy is, who it is for, and what it does.
+---
+
+Drillvy is an offline-first mobile app for drilling crews. A driller records one drilling activity at a time, even with no signal. All data stays on the device in a local SQLite database. Sync to a server is planned for a later release.
+
+## What a record holds
+
+- Activity date and hole ID.
+- Accelerometer and gyroscope readings.
+- One core photo.
+- Work status.
+
+## What the app does
+
+- **Offline tab** lists draft records. Drafts autosave and can be edited, deleted (with undo), or submitted.
+- **Online tab** lists submitted records. They open read-only.
+- **Sensor capture** averages readings over 1 second and flags an unsteady phone.
+- **Photo compression** makes each photo a JPEG under 100,000 bytes and removes EXIF data, including GPS.
+- **Layouts** work on phones, tablets, and in landscape, in light and dark themes, in English and Indonesian.
+
+## Who it is for
+
+| User | Needs |
+| --- | --- |
+| Driller or geologist | Big touch targets, fast capture, no data loss at the rig |
+
+## Where to go next
+
+- [Quickstart](/quickstart/) installs the app in a few minutes.
+- [Get started](/get-started/) sets up the project for development.
+- [Features](/features/) describes each screen in detail.
+- [Architecture](/architecture/) explains how the code is built.

@@ -1,0 +1,30 @@
+---
+title: Quickstart
+description: Install Drillvy on a phone and see it with sample data.
+---
+
+## Install on an Android phone
+
+1. Download the APK from the **Download APK** button on the [home page](/). One file works on all Android phones.
+2. Open the file on the phone. If Android asks, allow installs from this source.
+3. Open Drillvy.
+
+## Run from source
+
+You need Flutter 3.44.6 (stable) and a phone or simulator.
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n
+flutter run --profile -d DEVICE_ID
+```
+
+## See it with sample data
+
+Open Settings and tap **Fill sample data**. Go back to Home to see draft and submitted records. These buttons exist in debug and profile builds only. A release build hides them.
+
+## Next
+
+- [Get started](/get-started/) lists the requirements and the test commands.
+- [Features](/features/) shows what each screen does.

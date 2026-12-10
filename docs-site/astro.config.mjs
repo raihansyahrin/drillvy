@@ -58,7 +58,7 @@ export default defineConfig({
       // Sidebar format: { label, translations: { id }, collapsed, items: [{ slug } or { autogenerate: { directory } }] }.
       // Keep slugs aligned with pages/ and src/site.config.mjs nav paths.
       sidebar: [
-        { label: 'Get started', translations: { id: 'Mulai' }, collapsed: true, items: [{ slug: 'get-started' }, { slug: 'features' }, { slug: 'screenshots' }, { slug: 'guides' }] },
+        { label: 'Get started', translations: { id: 'Mulai' }, collapsed: true, items: [{ slug: 'overview' }, { slug: 'quickstart' }, { slug: 'get-started' }, { slug: 'features' }, { slug: 'screenshots' }, { slug: 'guides' }] },
         { label: 'Product', translations: { id: 'Produk' }, collapsed: true, items: [{ slug: 'prd' }, { slug: 'user-flows' }, { slug: 'data-model' }, { slug: 'startup-flow' }] },
         { label: 'Architecture', translations: { id: 'Arsitektur' }, collapsed: true, items: [{ slug: 'architecture' }, { slug: 'tech-stack' }, { slug: 'concepts' }, { slug: 'project-structure' }, { slug: 'decisions' }] },
         { label: 'Quality', translations: { id: 'Kualitas' }, collapsed: true, items: [{ slug: 'testing' }, { slug: 'test-reference' }, { slug: 'performance' }] },
