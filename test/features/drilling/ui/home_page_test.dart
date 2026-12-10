@@ -765,6 +765,22 @@ void main() {
       },
     );
 
+    testWidgets(
+      'the Complete label also matches Not Complete, as a substring',
+      (tester) async {
+        await pumpHome(tester);
+        drafts.add([draftA, draftB]);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.bySemanticsLabel('Search'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'complete');
+        await tester.pumpAndSettle();
+        expect(find.text('DH-1'), findsOneWidget);
+        expect(find.text('DH-2'), findsOneWidget);
+      },
+    );
+
     testWidgets('works in Indonesian', (tester) async {
       await pumpHome(tester, locale: const Locale('id'));
       drafts.add([draftA, draftB]);
