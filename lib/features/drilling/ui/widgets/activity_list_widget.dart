@@ -302,7 +302,7 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
     );
   }
 
-  // ponytail: grid builds every card at once (no lazy masonry sliver in
+  // Note: grid builds every card at once (no lazy masonry sliver in
   // core Flutter, no new package). Ceiling ~200 drafts; past that, switch to
   // lazy SliverList rows like _buildRowsSliver.
   Widget _buildGrid(

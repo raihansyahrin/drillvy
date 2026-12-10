@@ -16,7 +16,7 @@ class SensorAxesWidget extends StatelessWidget {
     this.reading,
   });
 
-  // ponytail: isometric painter repaints per reading (same rate as the stream).
+  // Note: isometric painter repaints per reading (same rate as the stream).
   // Set false to fall back to the 2D bubble if frame p99 is above 20 ms.
   static const bool kPseudo3d = true;
 
@@ -692,7 +692,7 @@ class _AxisCell extends StatelessWidget {
         ),
       ],
     );
-    // ponytail: no overflow room left at 320 dp; ellipsis is the only cut.
+    // Note: no overflow room left at 320 dp; ellipsis is the only cut.
     final valueText = Text(
       text,
       maxLines: 1,

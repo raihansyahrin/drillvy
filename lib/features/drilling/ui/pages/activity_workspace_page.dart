@@ -15,7 +15,7 @@ class ActivityWorkspacePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = Theme.of(context).extension<AppTokens>()!;
-    // ponytail: inline Row; list pane is 35% of the width, clamped to 360..440 dp.
+    // Note: inline Row; list pane is 35% of the width, clamped to 360..440 dp.
     return Row(
       children: [
         SizedBox(
