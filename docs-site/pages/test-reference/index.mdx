@@ -19,14 +19,14 @@ The case names below are read from the test files, so they match the code.
 
 ## Coverage
 
-Line coverage of `lib/` is **100%** (5222 of 5222 lines, measured 2026-12-10). Generated code, `main.dart`, `injection_container.dart` and `sample_assets.dart` are not counted. The check `dart run tool/check_coverage.dart coverage/lcov.info` demands no uncovered line, and it passes. Lines that cannot run by design (the drift table DSL and one dead painter branch) carry a `coverage:ignore` comment.
+Line coverage of `lib/` is **100%** (5326 of 5326 lines, measured 2026-12-10). Generated code, `main.dart`, `injection_container.dart` and `sample_assets.dart` are not counted. The check `dart run tool/check_coverage.dart coverage/lcov.info` demands no uncovered line, and it passes. Lines that cannot run by design (the drift table DSL and one dead painter branch) carry a `coverage:ignore` comment.
 
 | Folder | Lines covered | Percent |
 | --- | --- | --- |
 | `lib/app/` | 168 / 168 | 100.0% |
-| `lib/core/` | 1004 / 1004 | 100.0% |
+| `lib/core/` | 1011 / 1011 | 100.0% |
 | `lib/features/drilling/data/` | 265 / 265 | 100.0% |
-| `lib/features/drilling/ui/` | 3470 / 3470 | 100.0% |
+| `lib/features/drilling/ui/` | 3567 / 3567 | 100.0% |
 | `lib/features/settings/data/` | 24 / 24 | 100.0% |
 | `lib/features/settings/ui/` | 291 / 291 | 100.0% |
 
@@ -47,6 +47,7 @@ App shell: startup, routes, nav bar.
 | --- | --- | --- |
 | `app_nav_bar_test.dart` | renders exactly 2 keyed items and no Text widget; each nav item has at least 48x48 dp hit area; exposes button and selected semantics in English; … | 6 |
 | `app_test.dart` | app opens on the home page with Offline and Online tabs; an unsupported system language falls back to English; app respects the disable animations setting; … | 4 |
+| `back_navigation_test.dart` | Home -&gt; Detail -&gt; Edit: system back returns one page at a time; Home -&gt; New form: system back returns to Home | 2 |
 | `home_cubits_persistence_test.dart` | shows skeleton on first launch, then keeps list and filter across settings navigation | 1 |
 | `injection_container_test.dart` | every sl&lt;Type&gt;() used in lib/ is in the resolver list; initializeDependencies registers everything lib/ reads | 2 |
 | `round5b_startup_test.dart` | bootstrap returns without waiting for the orphan sweep, ; a failing orphan sweep is logged and does not crash the app; deleteOrphans with minAge keeps a fresh file, removes an old orphan | 3 |
@@ -114,6 +115,7 @@ Screens and logic per feature.
 | `drilling/ui/activity_list_cubit_picked_date_test.dart` | a picked-date filter keeps only that day, today if none picked | 1 |
 | `drilling/ui/activity_list_cubit_test.dart` | delete removes the item and keeps it for undo; undo restores the deleted draft with the same uuid and photo; deletes the photo file only after eight seconds; … | 5 |
 | `drilling/ui/activity_list_samples_test.dart` | load samples on an empty list adds the sample drafts; load samples without a seeder opens settings; the sent tab on an empty list offers no sample action | 3 |
+| `drilling/ui/activity_list_search_test.dart` | matches part of the hole ID, ignoring case; blank or spaces-only query keeps every record; trims spaces around the query; … | 16 |
 | `drilling/ui/activity_list_widget_gaps_test.dart` | a long list uses a prototype-extent sliver; a filter with no match offers a reset that restores all; tapping a grid card opens that activity; … | 4 |
 | `drilling/ui/activity_validator_helper_test.dart` | draft needs only a non-blank hole id; submit lists every missing field | 2 |
 | `drilling/ui/adaptive_layout_test.dart` | expanded width shows the list and the form side by side; medium width limits the form to 600 dp; rotating keeps the hole id and the selected tab; … | 5 |
@@ -133,7 +135,7 @@ Screens and logic per feature.
 | `drilling/ui/home_apple_style_test.dart` | TabBar keeps 2 tabs styled without underline or divider; app bar has no settings gear IconButton and settings label is in nav bar; FAB is present and opens the new activity form; … | 4 |
 | `drilling/ui/home_card_style_fade_test.dart` | HomePage renders radial orange glow in dark and light; ActivityFormPage renders radial orange glow; SettingsPage uses radial glow and radius 24 grouped cards | 3 |
 | `drilling/ui/home_grid_layout_test.dart` | toggle switches to the grid and saves the choice; grid card shows hole id, status pill, sensor previews and the ; grid and list cards use the same status pill widget; … | 5 |
-| `drilling/ui/home_page_test.dart` | shows two tabs labelled Offline and Online; Offline tab lists drafts and Online tab lists submitted; FAB opens the new activity form; … | 22 |
+| `drilling/ui/home_page_test.dart` | shows two tabs labelled Offline and Online; Offline tab lists drafts and Online tab lists submitted; FAB opens the new activity form; … | 30 |
 | `drilling/ui/home_shimmer_test.dart` | shows 4 skeleton cards, hides 0 tab count, exposes Memuat semantics, then shows real cards; is static when disableAnimations and disposes controller cleanly | 2 |
 | `drilling/ui/home_summary_test.dart` | shows Aktivitas 30 bold in id with no date line or resume card; shows Activities 30 bold in en with no date line or resume card; uses underline orange indicator and no count in the tabs; … | 8 |
 | `drilling/ui/home_tab_nav_polish_test.dart` | AppNavBar selected icon uses theme accent and unselected uses textSecondary; HomePage configures transparent overlay style and surface bg; ActivityFormPage configures overlay style per theme; … | 6 |
@@ -167,7 +169,7 @@ Screens and logic per feature.
 | `drilling/ui/round5b_filter_sheet_test.dart` | chips are compact (not full width), fit 360x640 without scroll, ; pinned close button stays visible after scrolling and closes ; tapping barrier closes the filter sheet; … | 6 |
 | `drilling/ui/round5b_item33_test.dart` | draft detail AppBar actions: 12 dp right inset, 40 dp boxes, ; destructive token meets 4.5:1 contrast on fieldFill in both themes; nav bar icons use icon24 whether selected or not; … | 5 |
 | `drilling/ui/round5b_progress_header_test.dart` | no progress header: no segments and no header background; missing summary sits directly above Save draft, at most two lines; saved label sits at the right edge (within 20 dp of padding); … | 6 |
-| `drilling/ui/round7_chrome_hide_test.dart` | long list: scroll down hides title and nav bar, up shows; grid mode: long list hides title and nav bar, up shows; jumping back to the top shows the title and nav bar; … | 4 |
+| `drilling/ui/round7_chrome_hide_test.dart` | long list: scroll down hides title and nav bar, up shows; search field stays on screen when the title row hides; grid mode: long list hides title and nav bar, up shows; … | 5 |
 | `drilling/ui/round7_empty_states_test.dart` | missing work status shows the status empty state; missing activity date shows the date empty state; empty hole ID shows the hole ID empty state; … | 4 |
 | `drilling/ui/round7_hole_id_border_test.dart` | outline is neutral idle and orange only when focused; empty uses the neutral border, filled uses the tile border | 2 |
 | `drilling/ui/screen_size_matrix_test.dart` | - | 0 |

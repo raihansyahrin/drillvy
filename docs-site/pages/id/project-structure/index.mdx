@@ -24,7 +24,7 @@ Kerangka aplikasi: startup, rute, bilah navigasi, penyambungan platform.
 | `app.dart` | Widget akar (MaterialApp.router) dan buildApp: memuat pengaturan, memulihkan foto hilang, menambah cubit. | `main` |
 | `app_bloc_observer.dart` | Mencatat error Cubit ke log error lokal. | `app` |
 | `app_nav_bar.dart` | Bilah navigasi bawah (Aktivitas dan Pengaturan). | `home_page`, `activity_list_widget`, `empty_state_widget` +1 |
-| `router.dart` | Tabel rute go_router: Home, form, detail, Pengaturan. | `app`, `app_nav_bar`, `activity_form_page` +4 |
+| `router.dart` | Tabel rute go_router: Home, form, detail, Pengaturan. | `app`, `app_nav_bar`, `open_route` +4 |
 
 ## `lib/core/config/`
 
@@ -58,7 +58,8 @@ Kelas ukuran layar (ponsel atau tablet).
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `window_size_helper.dart` | Membedakan ponsel dan tablet. Dua panel hanya di tablet. | `router`, `activity_form_page`, `activity_workspace_page` +3 |
+| `open_route.dart` | Membuka halaman. Ponsel menumpuknya agar back kembali; tablet menukar panel detail. | `activity_list_widget`, `form_app_bar` |
+| `window_size_helper.dart` | Membedakan ponsel dan tablet. Dua panel hanya di tablet. | `router`, `open_route`, `activity_form_page` +3 |
 
 ## `lib/core/resources/`
 
@@ -97,7 +98,7 @@ Pembantu format tanggal.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `app_date_format.dart` | Satu format tanggal aplikasi (Wed, 9 Dec 2026). | `activity_card_widget`, `activity_filter_sheet`, `activity_grid_card_widget` +4 |
+| `app_date_format.dart` | Satu format tanggal aplikasi (Wed, 9 Dec 2026). | `home_page`, `activity_card_widget`, `activity_filter_sheet` +5 |
 | `detail_date_format.dart` | Memilih teks tanggal terpanjang yang muat satu baris. | `read_only_detail_body` |
 
 ## `lib/core/widgets/`

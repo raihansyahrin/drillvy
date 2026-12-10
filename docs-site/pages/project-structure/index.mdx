@@ -24,7 +24,7 @@ App shell: startup, routes, navigation bar, platform wiring.
 | `app.dart` | Root widget (MaterialApp.router) and buildApp: loads settings, recovers a lost photo, adds the cubits. | `main` |
 | `app_bloc_observer.dart` | Logs Cubit errors to the local error log. | `app` |
 | `app_nav_bar.dart` | Bottom navigation bar (Activities and Settings). | `home_page`, `activity_list_widget`, `empty_state_widget` +1 |
-| `router.dart` | go_router route table: Home, form, detail, Settings. | `app`, `app_nav_bar`, `activity_form_page` +4 |
+| `router.dart` | go_router route table: Home, form, detail, Settings. | `app`, `app_nav_bar`, `open_route` +4 |
 
 ## `lib/core/config/`
 
@@ -58,7 +58,8 @@ Screen size classes (phone or tablet).
 
 | File | What it does | Used by |
 | --- | --- | --- |
-| `window_size_helper.dart` | Tells phone from tablet. Two panes only on tablets. | `router`, `activity_form_page`, `activity_workspace_page` +3 |
+| `open_route.dart` | Opens a page. Phones push it so back returns; tablets swap the detail pane. | `activity_list_widget`, `form_app_bar` |
+| `window_size_helper.dart` | Tells phone from tablet. Two panes only on tablets. | `router`, `open_route`, `activity_form_page` +3 |
 
 ## `lib/core/resources/`
 
@@ -97,7 +98,7 @@ Date formatting helpers.
 
 | File | What it does | Used by |
 | --- | --- | --- |
-| `app_date_format.dart` | The one date format of the app (Wed, 9 Dec 2026). | `activity_card_widget`, `activity_filter_sheet`, `activity_grid_card_widget` +4 |
+| `app_date_format.dart` | The one date format of the app (Wed, 9 Dec 2026). | `home_page`, `activity_card_widget`, `activity_filter_sheet` +5 |
 | `detail_date_format.dart` | Picks the longest date text that fits on one line. | `read_only_detail_body` |
 
 ## `lib/core/widgets/`
