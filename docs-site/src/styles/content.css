@@ -388,3 +388,46 @@ site-search dialog,
     transform: none;
   }
 }
+
+/* Secondary button (landing "Download APK"): same shape as primary, outlined */
+.hero .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero .actions a.secondary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  border-radius: var(--k-radius-sm) !important;
+  background-color: transparent !important;
+  color: var(--k-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--k-secondary) 45%, transparent) !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.18s var(--k-ease-hover), border-color 0.18s var(--k-ease-hover) !important;
+}
+
+.hero .actions a.secondary:hover {
+  background-color: color-mix(in srgb, var(--k-secondary) 14%, transparent) !important;
+  border-color: var(--k-secondary) !important;
+}
+
+.hero .actions a.secondary svg {
+  width: 1rem !important;
+  height: 1rem !important;
+  flex: none;
+}
+
+.hero .actions a.secondary:focus-visible {
+  outline: 2px solid var(--k-amber, #e2c98f);
+  outline-offset: 3px;
+}
