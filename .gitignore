@@ -19,18 +19,11 @@ coverage/
 .env*
 
 # Local project notes and design
-docs/superpowers/
 docs/riset/
 docs/tugas/
 docs/testing/
 docs/konvensi/
 *.excalidraw
-CLAUDE.md
-AGENTS.md
-GEMINI.md
-.claude/
-.superpowers/
-.gemini/
 
 # Signing, environment, and symbols
 build/symbols/
