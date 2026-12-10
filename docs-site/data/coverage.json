@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
-  "hit": 5326,
-  "total": 5326,
+  "hit": 5318,
+  "total": 5318,
   "percent": 100,
   "folders": {
     "lib/core": {
@@ -17,8 +17,8 @@
       "total": 265
     },
     "lib/features/drilling/ui": {
-      "hit": 3567,
-      "total": 3567
+      "hit": 3559,
+      "total": 3559
     },
     "lib/features/settings/data": {
       "hit": 24,

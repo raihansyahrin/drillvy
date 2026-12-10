@@ -62,11 +62,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String tiltApprox(String pitch, String roll) {
-    return 'Pitch $pitch° · Roll $roll° (approximate, not a survey tool)';
-  }
-
-  @override
   String get holdStill => 'Phone moved. Retake for a steadier value.';
 
   @override
@@ -88,9 +83,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String savedOnDevice(String time) {
     return 'Saved $time';
   }
-
-  @override
-  String get offlineNotice => 'Drafts are saved locally on this device.';
 
   @override
   String get emptyOffline => 'No drafts yet. Tap + to record an activity.';
@@ -155,33 +147,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dark => 'Dark';
 
   @override
-  String get coachTabs =>
-      'Switch between Offline drafts and Online submitted activities.';
-
-  @override
   String get coachFab => 'Tap + to record a new drilling activity.';
 
   @override
-  String get coachSettings =>
-      'Open Settings to change language, theme, or replay this guide.';
-
-  @override
-  String get coachSensor =>
-      'Tap to capture accelerometer and gyroscope readings.';
-
-  @override
-  String get coachActions =>
-      'Save as a draft anytime, or submit when all fields are complete.';
-
-  @override
   String get readOnlySubmitted => 'Submitted data cannot be edited.';
-
-  @override
-  String get chooseLanguage => 'Choose language';
-
-  @override
-  String get welcomePrivacy =>
-      'Data is stored only on this phone. No account needed.';
 
   @override
   String get continueLabel => 'Continue';
@@ -213,18 +182,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get badgeSubmitted => 'Submitted';
 
   @override
-  String fieldsCompleteCount(int count) {
-    return '$count/6 done';
-  }
-
-  @override
   String get captureData => 'Capture';
 
   @override
   String get photoLabel => 'Photo';
-
-  @override
-  String get replacePhoto => 'Replace';
 
   @override
   String get removePhoto => 'Remove';
@@ -319,9 +280,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removePhotoLabel => 'Remove photo';
 
   @override
-  String get photoRemovedSnackbar => 'Photo removed';
-
-  @override
   String get closeAction => 'Close';
 
   @override
@@ -377,14 +335,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String submittedAtLine(String dateTime) {
     return 'Submitted $dateTime';
   }
-
-  @override
-  String draftEditedChipWithTime(String dateTime) {
-    return 'Draft · edited $dateTime';
-  }
-
-  @override
-  String get draftChip => 'Draft';
 
   @override
   String get scrollToBottom => 'Scroll to bottom';
@@ -511,19 +461,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String progressMissing(String fields) {
     return 'Missing: $fields';
-  }
-
-  @override
-  String get progressAllFilled => 'All filled';
-
-  @override
-  String progressSegmentFilled(String field) {
-    return '$field, filled';
-  }
-
-  @override
-  String progressSegmentMissing(String field) {
-    return '$field, not filled';
   }
 
   @override

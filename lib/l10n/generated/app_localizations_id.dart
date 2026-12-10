@@ -62,11 +62,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String tiltApprox(String pitch, String roll) {
-    return 'Pitch $pitch° · Roll $roll° (perkiraan, bukan alat survei)';
-  }
-
-  @override
   String get holdStill =>
       'Ponsel bergerak. Ambil ulang agar nilai lebih stabil.';
 
@@ -88,9 +83,6 @@ class AppLocalizationsId extends AppLocalizations {
   String savedOnDevice(String time) {
     return 'Tersimpan $time';
   }
-
-  @override
-  String get offlineNotice => 'Draf tersimpan lokal di perangkat ini.';
 
   @override
   String get emptyOffline =>
@@ -156,32 +148,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get dark => 'Gelap';
 
   @override
-  String get coachTabs =>
-      'Pindah antara draf Offline dan aktivitas terkirim Online.';
-
-  @override
   String get coachFab => 'Ketuk + untuk mencatat aktivitas pengeboran baru.';
 
   @override
-  String get coachSettings =>
-      'Buka Pengaturan untuk mengubah bahasa, tema, atau memutar ulang panduan.';
-
-  @override
-  String get coachSensor =>
-      'Ketuk untuk mengambil pembacaan akselerometer dan giroskop.';
-
-  @override
-  String get coachActions =>
-      'Simpan sebagai draf kapan saja, atau kirim jika semua kolom lengkap.';
-
-  @override
   String get readOnlySubmitted => 'Data yang sudah dikirim tidak dapat diubah.';
-
-  @override
-  String get chooseLanguage => 'Pilih bahasa';
-
-  @override
-  String get welcomePrivacy => 'Data tersimpan hanya di HP ini, tanpa akun.';
 
   @override
   String get continueLabel => 'Lanjut';
@@ -213,18 +183,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get badgeSubmitted => 'Terkirim';
 
   @override
-  String fieldsCompleteCount(int count) {
-    return '$count/6 lengkap';
-  }
-
-  @override
   String get captureData => 'Ambil data';
 
   @override
   String get photoLabel => 'Foto';
-
-  @override
-  String get replacePhoto => 'Ganti';
 
   @override
   String get removePhoto => 'Hapus';
@@ -320,9 +282,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get removePhotoLabel => 'Hapus foto';
 
   @override
-  String get photoRemovedSnackbar => 'Foto dihapus';
-
-  @override
   String get closeAction => 'Tutup';
 
   @override
@@ -376,14 +335,6 @@ class AppLocalizationsId extends AppLocalizations {
   String submittedAtLine(String dateTime) {
     return 'Terkirim $dateTime';
   }
-
-  @override
-  String draftEditedChipWithTime(String dateTime) {
-    return 'Draf · diubah $dateTime';
-  }
-
-  @override
-  String get draftChip => 'Draf';
 
   @override
   String get scrollToBottom => 'Gulir ke bawah';
@@ -510,19 +461,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String progressMissing(String fields) {
     return 'Belum: $fields';
-  }
-
-  @override
-  String get progressAllFilled => 'Semua terisi';
-
-  @override
-  String progressSegmentFilled(String field) {
-    return '$field, terisi';
-  }
-
-  @override
-  String progressSegmentMissing(String field) {
-    return '$field, belum diisi';
   }
 
   @override

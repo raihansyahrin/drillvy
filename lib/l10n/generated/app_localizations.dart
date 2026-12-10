@@ -200,12 +200,6 @@ abstract class AppLocalizations {
   /// **'x {x}  y {y}  z {z} {unit}'**
   String xyz(String x, String y, String z, String unit);
 
-  /// No description provided for @tiltApprox.
-  ///
-  /// In en, this message translates to:
-  /// **'Pitch {pitch}° · Roll {roll}° (approximate, not a survey tool)'**
-  String tiltApprox(String pitch, String roll);
-
   /// No description provided for @holdStill.
   ///
   /// In en, this message translates to:
@@ -241,12 +235,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved {time}'**
   String savedOnDevice(String time);
-
-  /// No description provided for @offlineNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Drafts are saved locally on this device.'**
-  String get offlineNotice;
 
   /// No description provided for @emptyOffline.
   ///
@@ -368,53 +356,17 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get dark;
 
-  /// No description provided for @coachTabs.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch between Offline drafts and Online submitted activities.'**
-  String get coachTabs;
-
   /// No description provided for @coachFab.
   ///
   /// In en, this message translates to:
   /// **'Tap + to record a new drilling activity.'**
   String get coachFab;
 
-  /// No description provided for @coachSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Settings to change language, theme, or replay this guide.'**
-  String get coachSettings;
-
-  /// No description provided for @coachSensor.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to capture accelerometer and gyroscope readings.'**
-  String get coachSensor;
-
-  /// No description provided for @coachActions.
-  ///
-  /// In en, this message translates to:
-  /// **'Save as a draft anytime, or submit when all fields are complete.'**
-  String get coachActions;
-
   /// No description provided for @readOnlySubmitted.
   ///
   /// In en, this message translates to:
   /// **'Submitted data cannot be edited.'**
   String get readOnlySubmitted;
-
-  /// No description provided for @chooseLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose language'**
-  String get chooseLanguage;
-
-  /// No description provided for @welcomePrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Data is stored only on this phone. No account needed.'**
-  String get welcomePrivacy;
 
   /// No description provided for @continueLabel.
   ///
@@ -470,12 +422,6 @@ abstract class AppLocalizations {
   /// **'Submitted'**
   String get badgeSubmitted;
 
-  /// No description provided for @fieldsCompleteCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}/6 done'**
-  String fieldsCompleteCount(int count);
-
   /// No description provided for @captureData.
   ///
   /// In en, this message translates to:
@@ -487,12 +433,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo'**
   String get photoLabel;
-
-  /// No description provided for @replacePhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get replacePhoto;
 
   /// No description provided for @removePhoto.
   ///
@@ -662,12 +602,6 @@ abstract class AppLocalizations {
   /// **'Remove photo'**
   String get removePhotoLabel;
 
-  /// No description provided for @photoRemovedSnackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Photo removed'**
-  String get photoRemovedSnackbar;
-
   /// No description provided for @closeAction.
   ///
   /// In en, this message translates to:
@@ -757,18 +691,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submitted {dateTime}'**
   String submittedAtLine(String dateTime);
-
-  /// No description provided for @draftEditedChipWithTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft · edited {dateTime}'**
-  String draftEditedChipWithTime(String dateTime);
-
-  /// No description provided for @draftChip.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft'**
-  String get draftChip;
 
   /// No description provided for @scrollToBottom.
   ///
@@ -1003,24 +925,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Missing: {fields}'**
   String progressMissing(String fields);
-
-  /// No description provided for @progressAllFilled.
-  ///
-  /// In en, this message translates to:
-  /// **'All filled'**
-  String get progressAllFilled;
-
-  /// No description provided for @progressSegmentFilled.
-  ///
-  /// In en, this message translates to:
-  /// **'{field}, filled'**
-  String progressSegmentFilled(String field);
-
-  /// No description provided for @progressSegmentMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'{field}, not filled'**
-  String progressSegmentMissing(String field);
 
   /// No description provided for @showAsGrid.
   ///

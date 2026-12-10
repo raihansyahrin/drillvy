@@ -15,7 +15,6 @@ import 'package:drillvy/features/drilling/ui/pages/activity_form_page.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_list_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/offline_notice_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -276,7 +275,6 @@ void main() {
     drafts.add([draftA, draftB]);
     await tester.pumpAndSettle();
 
-    expect(find.byType(DeleteDraftButtonWidget), findsNothing);
   });
 
   testWidgets('tapping delete shows an undo snackbar and undo restores', (
@@ -323,7 +321,6 @@ void main() {
     await openOnlineTab(tester);
 
     expect(find.byType(ActivityCardWidget), findsOneWidget);
-    expect(find.byType(DeleteDraftButtonWidget), findsNothing);
   });
 
   group('renders all five states', () {

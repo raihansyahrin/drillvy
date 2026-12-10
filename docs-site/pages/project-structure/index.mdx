@@ -89,7 +89,7 @@ Colors, tokens, theme data, header gradient.
 | --- | --- | --- |
 | `app_colors.dart` | Color palette for light and dark. | `app_nav_bar`, `app_tokens`, `app_card` |
 | `app_theme.dart` | Builds the ThemeData for light and dark. | `app`, `activity_form_page`, `home_page` +1 |
-| `app_tokens.dart` | Spacing, radius and text tokens, read with context.tokens. | `app_nav_bar`, `app_theme`, `header_fade_background` +44 |
+| `app_tokens.dart` | Spacing, radius and text tokens, read with context.tokens. | `app_nav_bar`, `app_theme`, `header_fade_background` +43 |
 | `header_fade_background.dart` | Gradient behind every screen header. | `activity_form_page`, `home_page`, `activity_date_header` +1 |
 
 ## `lib/core/utils/`
@@ -118,7 +118,7 @@ Shared UI parts used by all screens.
 | `app_sheet_row.dart` | Option row for bottom sheets. | - |
 | `app_skeleton.dart` | Shimmer placeholder shown while loading. | - |
 | `app_snackbar.dart` | Top banner and the short check pill after Save or Submit. | - |
-| `app_widgets.dart` | Barrel file: one import for all shared widgets. | `app_nav_bar`, `activity_form_page`, `activity_workspace_page` +26 |
+| `app_widgets.dart` | Barrel file: one import for all shared widgets. | `app_nav_bar`, `activity_form_page`, `activity_workspace_page` +25 |
 
 ## `lib/features/drilling/data/models/`
 
@@ -186,7 +186,6 @@ Parts of the drilling screens.
 | `camera_permission_sheet.dart` | Sheet that asks for camera permission and explains denial. | `form_photo_flow` |
 | `constrained_body_widget.dart` | Limits content width and sets one or two form columns. | `form_body`, `read_only_detail_body` |
 | `date_field_widget.dart` | Date field of the form. | `form_identity_fields` |
-| `delete_draft_button_widget.dart` | Delete draft button. | - |
 | `discard_dialog_widget.dart` | Dialog when leaving the form with unsaved changes. | `activity_form_page` |
 | `draft_detail_actions_widget.dart` | Confirm dialog for deleting a draft. | `activity_form_page` |
 | `duplicate_dialog_widget.dart` | Dialog when a hole ID already exists. | `activity_form_page` |

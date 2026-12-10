@@ -96,7 +96,6 @@ export const fileNotes = {
   'lib/features/drilling/ui/widgets/camera_permission_sheet.dart': ['Sheet that asks for camera permission and explains denial.', 'Sheet yang meminta izin kamera dan menjelaskan penolakan.'],
   'lib/features/drilling/ui/widgets/constrained_body_widget.dart': ['Limits content width and sets one or two form columns.', 'Membatasi lebar isi dan menentukan satu atau dua kolom form.'],
   'lib/features/drilling/ui/widgets/date_field_widget.dart': ['Date field of the form.', 'Field tanggal pada form.'],
-  'lib/features/drilling/ui/widgets/delete_draft_button_widget.dart': ['Delete draft button.', 'Tombol hapus draf.'],
   'lib/features/drilling/ui/widgets/discard_dialog_widget.dart': ['Dialog when leaving the form with unsaved changes.', 'Dialog saat keluar dari form dengan perubahan belum disimpan.'],
   'lib/features/drilling/ui/widgets/draft_detail_actions_widget.dart': ['Confirm dialog for deleting a draft.', 'Dialog konfirmasi hapus draf.'],
   'lib/features/drilling/ui/widgets/duplicate_dialog_widget.dart': ['Dialog when a hole ID already exists.', 'Dialog saat ID lubang sudah ada.'],
