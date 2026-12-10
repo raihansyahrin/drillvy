@@ -79,6 +79,16 @@ const isLandingTitle = title === siteConfig.hero.title.en || title === siteConfi
   </div>
 </div>
 
+{siteConfig.hero.images.length > 0 && (
+  <div class="container">
+    <div class="k-hero-gallery">
+      {siteConfig.hero.images.map((src) => (
+        <img src={src} alt="" width="270" height="585" decoding="async" />
+      ))}
+    </div>
+  </div>
+)}
+
 <style>
   .k-hero-heading-group {
     display: flex;
@@ -97,5 +107,29 @@ const isLandingTitle = title === siteConfig.hero.title.en || title === siteConfi
     line-height: 1.4;
     color: var(--k-tertiary);
     font-weight: 400;
+  }
+
+  .k-hero-gallery {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.75rem, 2vw, 1.75rem);
+    margin-top: 3rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: 2rem;
+    background: color-mix(in srgb, var(--k-secondary) 8%, transparent);
+    overflow: hidden;
+  }
+
+  .k-hero-gallery img {
+    flex: 0 1 270px;
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    border-radius: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--k-secondary) 25%, transparent);
+  }
+
+  @media (max-width: 640px) {
+    .k-hero-gallery img:nth-child(n + 3) { display: none; }
   }
 </style>
