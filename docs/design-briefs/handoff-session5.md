@@ -61,3 +61,5 @@ Wajib untuk Drillvy: (1) halaman "Project structure" dan "File reference": setia
 - Golden: 72 gambar, semua layar di ponsel, ponsel landscape, iPad potret, tablet landscape.
 - Foto layar nyata SM-A507FN gelap dan terang di docs/screenshots/device. Situs docs: Get started, Startup flow, Guides, Features, Concepts, Reference, Contributing, Project structure, Test reference, Screenshots (EN dan ID), build 33 halaman, 0 tautan putus.
 - Masih terbuka: landscape ponsel (satu panel, 2 kolom, nav ringkas), StatefulShellRoute, pecah activity_form_page.dart, Widgetbook, jam yang bisa disuntik. Tema HP sekarang Terang (kembalikan ke Sistem di Pengaturan bila perlu). App lama com.drillvy.app.dev masih di HP.
+
+- 2026-12-10: coverage gate passes at 100% (5222 of 5222 lines). Remaining open items: phone landscape redesign, tablet list-pane ID truncation, form page split, Widgetbook.

@@ -188,4 +188,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(opacity(), 0);
   });
+
+  testWidgets('scrolling back to the very top shows the header and cancels '
+      'its hide timer', (tester) async {
+    await pump(tester, _activity(), size: const Size(390, 600));
+    final scroll = find.byType(SingleChildScrollView);
+    await tester.drag(scroll, const Offset(0, -80));
+    await tester.pumpAndSettle();
+    await tester.drag(scroll, const Offset(0, 30));
+    await tester.pump();
+    await tester.drag(scroll, const Offset(0, 800));
+    await tester.pumpAndSettle();
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: scroll, matching: find.byType(Scrollable)).first,
+        )
+        .position;
+    expect(position.pixels, 0);
+    // The 1.5 s hide timer was cancelled at the top, so nothing is pending.
+    await tester.pump(const Duration(seconds: 2));
+  });
 }

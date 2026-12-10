@@ -177,6 +177,33 @@ void main() {
     expect(tabsTop(tester), tabsShown);
   });
 
+  testWidgets('jumping back to the top shows the title and nav bar', (
+    tester,
+  ) async {
+    await pumpHome(tester, 30);
+    final navShown = navTop(tester);
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(navTop(tester), greaterThanOrEqualTo(800));
+
+    tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(CustomScrollView).first,
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(navTop(tester), navShown);
+  });
+
   testWidgets('short list never hides the title or the nav bar', (
     tester,
   ) async {

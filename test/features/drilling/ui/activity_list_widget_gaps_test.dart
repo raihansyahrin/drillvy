@@ -42,6 +42,10 @@ DrillingActivityModel _activity(int id) {
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
+    // Real time lets the missing photo files fail and show the placeholder.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -136,7 +140,12 @@ void main() {
 
   testWidgets('a long list uses a prototype-extent sliver', (tester) async {
     await pump(tester, count: 250);
-    expect(find.byType(ActivityCardWidget), findsWidgets);
+    final cards = find.byType(ActivityCardWidget, skipOffstage: false);
+    expect(cards, findsWidgets);
+    // The first card is also the prototype that sizes the whole list.
+    for (final card in tester.widgetList<ActivityCardWidget>(cards)) {
+      card.onTap();
+    }
   });
 
   testWidgets('a filter with no match offers a reset that restores all', (

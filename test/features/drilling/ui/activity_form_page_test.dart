@@ -70,12 +70,13 @@ void main() {
     RecordStatus recordStatus = RecordStatus.draft,
     String? photoPath = '/tmp/existing.jpg',
     bool withPhoto = true,
+    bool withDate = true,
   }) {
     return DrillingActivityModel(
       id: id,
       uuid: 'uuid-$id',
       holeId: holeId,
-      activityDate: today,
+      activityDate: withDate ? today : null,
       workStatus: WorkStatus.complete,
       photoPath: withPhoto ? photoPath : null,
       accelerometer: accelReading,
@@ -461,6 +462,24 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(en.required), findsAtLeastNWidgets(3));
+      verifyNever(() => repo.submit(any()));
+    });
+
+    testWidgets('a forced submit flags a draft that has no date', (
+      tester,
+    ) async {
+      when(
+        () => repo.getById(7),
+      ).thenAnswer((_) async => DataSuccess(makeActivity(withDate: false)));
+      await pumpForm(tester, id: 7);
+
+      await tester
+          .element(find.byType(HoleIdFieldWidget))
+          .read<ActivityFormCubit>()
+          .submit();
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.required), findsOneWidget);
       verifyNever(() => repo.submit(any()));
     });
 

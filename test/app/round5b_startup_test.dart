@@ -1,7 +1,6 @@
 import '../support/deps.dart';
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:drillvy/core/database/app_database.dart';
@@ -9,6 +8,7 @@ import 'package:drillvy/core/resources/data_state.dart';
 import 'package:drillvy/core/services/image_service.dart';
 import 'package:drillvy/core/services/sensor_service.dart';
 import 'package:drillvy/core/services/settings_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:image_picker/image_picker.dart';
@@ -36,6 +36,7 @@ class _FakeImages extends ImageService {
       );
 
   final sweeps = <Duration>[];
+  bool failSweep = false;
 
   @override
   Future<DataState<String?>> recoverLostPhoto() async =>
@@ -47,6 +48,7 @@ class _FakeImages extends ImageService {
     Duration minAge = Duration.zero,
   }) {
     sweeps.add(minAge);
+    if (failSweep) throw StateError('disk gone');
     return Completer<void>().future; // never completes
   }
 }
@@ -95,6 +97,40 @@ void main() {
     }
     expect(images.sweeps, [const Duration(seconds: 60)]);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a failing orphan sweep is logged and does not crash the app', (
+    tester,
+  ) async {
+    images.failSweep = true;
+    final logged = <String?>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logged.add(message);
+
+    final app = await tester.runAsync(
+      () => bootstrap(
+        db: db,
+        settings: SettingsService(SharedPreferencesAsync()),
+        sensors: SensorService(
+          accelerometer: () => const Stream.empty(),
+          gyroscope: () => const Stream.empty(),
+        ),
+        images: images,
+      ),
+    );
+    await tester.pumpWidget(app!);
+    await tester.pump();
+    for (var i = 0; i < 20 && images.sweeps.isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    await tester.pump();
+
+    debugPrint = original;
+    expect(logged, contains('Orphan sweep failed: StateError'));
+    expect(tester.takeException(), isNull);
   });
 
   test(

@@ -33,11 +33,14 @@ class DrillingActivities extends Table {
 
 class SensorReadings extends Table {
   IntColumn get id => integer().autoIncrement()();
+  // coverage:ignore-start
+  // Drift DSL: read by the code generator only, it throws if run.
   IntColumn get activityId => integer().references(
     DrillingActivities,
     #id,
     onDelete: KeyAction.cascade,
   )();
+  // coverage:ignore-end
   TextColumn get sensor => text()();
   RealColumn get x => real()();
   RealColumn get y => real()();
@@ -45,9 +48,8 @@ class SensorReadings extends Table {
   RealColumn get stdDev => real()();
   IntColumn get capturedAt => integer()();
 
-  @override
   // coverage:ignore-start
-  // Drift DSL: read by the code generator only, it throws if run.
+  @override
   List<Set<Column>> get uniqueKeys => [
     {activityId, sensor},
   ];

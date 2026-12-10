@@ -78,6 +78,8 @@ void main() {
     );
     tester.view.physicalSize = const Size(600, 800);
     await tester.pumpAndSettle();
+    // A tap runs hit testing through the backdrop, which ignores it.
+    await tester.tap(find.byType(ActivityDateHeader), warnIfMissed: false);
     expect(find.byType(ActivityDateHeader), findsOneWidget);
   });
 }

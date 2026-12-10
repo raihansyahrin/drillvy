@@ -158,7 +158,7 @@ flutter build ios
 
 `flutter drive` reinstalls the app and clears its data on the phone.
 
-**Coverage:** line coverage of `lib/` is 95.29% (4992 of 5239 lines, measured 2026-12-09, generated code and `main.dart` excluded). The gate `dart run tool/check_coverage.dart coverage/lcov.info` asks for no uncovered line, so it does not pass yet. See the Test reference page for the folder table.
+**Coverage:** line coverage of `lib/` is 100% (5222 of 5222 lines, measured 2026-12-10, generated code, `main.dart`, `injection_container.dart` and `sample_assets.dart` excluded). The gate `dart run tool/check_coverage.dart coverage/lcov.info` asks for no uncovered line and passes. Two spots that cannot run by design (the drift table DSL and one dead painter branch) carry a `coverage:ignore` comment. See the Test reference page for the folder table.
 
 The suite has 1121 tests, including 72 golden images (phone, small phone, tablet portrait and landscape, phone landscape, light and dark) and a screen size matrix.
 
