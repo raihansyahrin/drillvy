@@ -26,6 +26,12 @@ class DrillingRepository {
   final DateTime Function() _clock;
   final String Function() _newUuid;
   late final Future<Object?> _opened;
+
+  /// Completes once the initial database open attempt finishes.
+  Future<void> get ready async {
+    await _opened;
+  }
+
   final Map<ActivityDraftModel, Future<DataState<int>>> _pendingSubmits =
       Map.identity();
 
@@ -38,6 +44,22 @@ class DrillingRepository {
       )
       .watch()
       .asyncMap(_withReadings);
+
+  Future<String?> latestHoleId() async {
+    try {
+      final rows = await _db
+          .customSelect(
+            'SELECT hole_id FROM drilling_activities '
+            'ORDER BY created_at DESC, id DESC LIMIT 1',
+          )
+          .get();
+      if (rows.isEmpty) return null;
+      final value = rows.single.read<String>('hole_id').trim();
+      return value.isEmpty ? null : value;
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<DataState<DrillingActivityModel>> getById(int id) async {
     try {
@@ -77,7 +99,9 @@ class DrillingRepository {
       if (openingError != null) {
         return DataFailed(AppFailure(FailureCode.database, openingError));
       }
-      return await _db.transaction(() => _saveInTransaction(draft, submit: submit));
+      return await _db.transaction(
+        () => _saveInTransaction(draft, submit: submit),
+      );
     } catch (error) {
       return DataFailed(AppFailure(FailureCode.database, error));
     }
@@ -106,7 +130,9 @@ class DrillingRepository {
           Variable<String>(date),
           Variable<String>(draft.workStatus?.dbValue),
           Variable.withString(
-            submit ? RecordStatus.submitted.dbValue : RecordStatus.draft.dbValue,
+            submit
+                ? RecordStatus.submitted.dbValue
+                : RecordStatus.draft.dbValue,
           ),
           Variable<String>(draft.photoPath),
           Variable.withInt(now),
@@ -128,7 +154,9 @@ class DrillingRepository {
           Variable<String>(draft.photoPath),
           Variable.withInt(now),
           Variable.withString(
-            submit ? RecordStatus.submitted.dbValue : RecordStatus.draft.dbValue,
+            submit
+                ? RecordStatus.submitted.dbValue
+                : RecordStatus.draft.dbValue,
           ),
           Variable<int>(submit ? now : null),
           Variable.withInt(id),
@@ -140,7 +168,11 @@ class DrillingRepository {
       }
       savedId = id;
     }
-    await _upsertReading(savedId, SensorType.accelerometer, draft.accelerometer);
+    await _upsertReading(
+      savedId,
+      SensorType.accelerometer,
+      draft.accelerometer,
+    );
     await _upsertReading(savedId, SensorType.gyroscope, draft.gyroscope);
     return DataSuccess(savedId);
   }
@@ -261,6 +293,27 @@ class DrillingRepository {
       }
     });
   }
+
+  /// Deletes every activity whose uuid starts with `sample-` (drafts and
+  /// submitted) and their sensor readings. Returns the number of activities.
+  /// Removes seeded rows: the 'sample-' uuid prefix, or a photo named
+  /// 'sample_...' (rows seeded before the prefix existed).
+  Future<int> deleteSampleActivities() => _db.transaction(() async {
+    const sampleIds =
+        r"SELECT id FROM drilling_activities WHERE "
+        r"substr(uuid, 1, 7) = 'sample-' OR "
+        r"photo_path LIKE '%/sample\_%' ESCAPE '\'";
+    await _db.customUpdate(
+      'DELETE FROM sensor_readings WHERE activity_id IN ($sampleIds)',
+      updates: {_db.sensorReadings},
+      updateKind: UpdateKind.delete,
+    );
+    return _db.customUpdate(
+      'DELETE FROM drilling_activities WHERE id IN ($sampleIds)',
+      updates: {_db.drillingActivities},
+      updateKind: UpdateKind.delete,
+    );
+  });
 
   Future<void> _upsertReading(
     int activityId,

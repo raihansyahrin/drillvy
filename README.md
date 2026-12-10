@@ -1,238 +1,186 @@
 # Drillvy
 
-Offline-first mobile drilling activity logger for field crews, built with Flutter. Field operators record hole IDs, activity dates, accelerometer and gyroscope readings, core photos, and work status offline, then manage drafts and submitted records locally before future cloud synchronization.
+## 1. About the project
 
-> Ringkasan Bahasa Indonesia: Aplikasi pencatatan aktivitas pengeboran berbasis offline-first untuk tim lapangan. Tab Offline menampilkan draf lokal yang masih dapat diubah, sedangkan tab Online menampilkan catatan lokal yang sudah dikirim dan bersifat baca-saja.
+Drillvy is an offline-first mobile app for field crews. Crews record drilling activity, including hole IDs, activity dates, accelerometer and gyroscope readings, core photos, and work status. All records are stored locally in SQLite. Sync to a server is planned for a later release.
 
----
+### Features
 
-## 1. Project Overview
+- **Offline tab**: Lists local draft records. Drafts can be created, autosaved, edited, deleted (with undo), or submitted.
+- **Online tab**: Lists local submitted records. Submitted records open read-only.
+- **Sensor capture**: Averages accelerometer and gyroscope readings over a 1-second window and flags unsteady readings.
+- **Photo compression**: Compresses core photos to JPEG under 100,000 bytes and strips EXIF metadata, including GPS coordinates.
+- **Autosave**: Saves draft edits 800 ms after the last change, when the Hole ID is valid.
+- **Delete with undo**: Draft deletion has a 4-second undo window.
+- **Localization**: English (`en`) and Indonesian (`id`) through `flutter_localizations` and ARB files.
+- **Themes**: Light, Dark, and System.
 
-Drillvy is designed for field environments with unreliable or absent network connectivity. All records are persisted locally in SQLite so crews can capture, edit, and finalize drilling logs without waiting for a server connection.
+Validation rules:
 
-- **Offline tab**: Lists local `draft` records that can be created, autosaved, edited, deleted (with undo), or submitted.
-- **Online tab**: Lists local `submitted` records ready for future sync, opened in read-only mode to preserve data integrity.
-- **Bilingual UI**: Supports English (`en`) and Indonesian (`id`) via Flutter localization (`flutter_localizations` + ARB files), plus Light, Dark, and System themes.
+- Hole ID: up to 50 characters, trimmed before saving. Duplicate Hole IDs show a warning but do not block saving.
+- Save as Draft: requires a non-empty Hole ID.
+- Submit: requires all six fields: activity date, Hole ID, accelerometer reading, gyroscope reading, compressed photo, and work status (`complete` or `not_complete`).
 
-> Ringkasan: Semua data disimpan di SQLite lokal agar kru lapangan tetap dapat mencatat aktivitas tanpa koneksi internet. Tab Offline memuat draf yang dapat diedit, sedangkan tab Online memuat catatan terkirim yang terkunci baca-saja.
+### Screenshots
 
----
+| Home (grid) | Home (list) | Form | Detail |
+| --- | --- | --- | --- |
+| ![Home grid](docs/screenshots/device/dark-home-grid.png) | ![Home list](docs/screenshots/device/light-home-list.png) | ![Form](docs/screenshots/device/dark-form-middle.png) | ![Detail](docs/screenshots/device/light-detail.png) |
 
-## 2. Flutter Version
+Tablet size (the same phone with its window set to a tablet size, two panels):
+
+| Portrait, dark | Portrait, light | Landscape, dark |
+| --- | --- | --- |
+| ![Tablet portrait dark](docs/screenshots/device/dark-tablet-draft-form.png) | ![Tablet portrait light](docs/screenshots/device/light-tablet-detail.png) | ![Tablet landscape dark](docs/screenshots/device/dark-tabletland-draft-form.png) |
+
+More images (dark, light, landscape, tablet, golden renders) are on the Screenshots page of the docs site.
+
+## 2. Flutter version
+
+- Flutter 3.44.6 (stable channel)
+- Dart 3.12.2 (SDK constraint `>=3.12.2 <4.0.0`)
+
+Package versions are pinned in `pubspec.yaml`.
+
+## 3. Project structure and architecture
+
+The code follows a feature-first MVVM architecture with no separate use-case layer:
 
 ```text
-Flutter 3.44.6 • channel stable • https://github.com/flutter/flutter.git
-Framework • revision ee80f08bbf (5 months ago) • 2026-07-08 15:02:06 -0700
-Engine • hash d3a3293399556a85388faf8c6f0723a7a5597aa8 (revision 83675ed276) (5 months ago) • 2026-06-30 16:59:03.000Z
-Tools • Dart 3.12.2 • DevTools 2.57.0
+Page / Widget  ->  Cubit (state)  ->  Repository / Service  ->  Drift SQLite, sensors, camera, files
+   (View)          (ViewModel)              (data layer)
 ```
 
-> Ringkasan: Proyek ini dibangun dan diverifikasi menggunakan Flutter 3.44.6 (stable) dan Dart 3.12.2 dengan versi paket terkunci di `pubspec.yaml`.
+- Pages and widgets show state and send user actions. They hold no business rules.
+- Cubits (flutter_bloc) hold the state and the rules.
+- The repository is the only code that reads and writes the database. Services wrap the camera, the sensors, settings and the error log.
+- get_it (`sl<Type>()`) wires the services and cubits together (see ADR-018).
 
----
-
-## 3. Project Structure and Architecture
-
-The codebase follows a feature-first MVVM architecture without an extra use-case layer. UI pages and widgets observe Cubit states, Cubits coordinate repositories and core services, and repositories/services talk to Drift SQLite and platform adapters.
+### Folders
 
 ```text
 lib/
-├── main.dart
-├── app/
-│   ├── app.dart
-│   ├── bootstrap.dart
-│   ├── platform_adapters.dart
-│   └── router.dart
+├── main.dart                  Starts the app
+├── injection_container.dart   get_it setup: sl<Type>()
+├── app/            App shell: DrillingApp, buildApp, nav bar, router
 ├── core/
-│   ├── constants/
-│   │   └── app_limits.dart
-│   ├── database/
-│   │   ├── app_database.dart
-│   │   └── app_database.g.dart
-│   ├── layout/                    # Adaptive layout layer for phones, tablets, and foldables
-│   │   └── window_size_helper.dart
-│   ├── resources/
-│   │   ├── app_failure.dart
-│   │   └── data_state.dart
-│   ├── services/
-│   │   ├── image_service.dart
-│   │   ├── sensor_service.dart
-│   │   └── settings_service.dart
-│   └── theme/
-│       ├── app_colors.dart
-│       ├── app_theme.dart
-│       └── app_tokens.dart
+│   ├── config/     App info and performance switches
+│   ├── constants/  App limits (AppLimits)
+│   ├── database/   Drift database (AppDatabase)
+│   ├── layout/     Phone and tablet size classes
+│   ├── resources/  Failure and data state types
+│   ├── services/   Image, sensor, settings, and error log services
+│   ├── theme/      Colors, theme, and design tokens
+│   ├── utils/      Date formatting
+│   └── widgets/    Shared UI parts
 ├── features/
-│   ├── drilling/
-│   │   ├── data/
-│   │   │   ├── models/
-│   │   │   │   ├── activity_draft_model.dart
-│   │   │   │   ├── drilling_activity_model.dart
-│   │   │   │   └── sensor_reading_model.dart
-│   │   │   └── repositories/
-│   │   │       └── drilling_repository.dart
-│   │   └── ui/
-│   │       ├── cubit/
-│   │       │   ├── activity_form_cubit.dart
-│   │       │   ├── activity_form_state.dart
-│   │       │   ├── activity_list_cubit.dart
-│   │       │   ├── activity_list_state.dart
-│   │       │   ├── activity_workspace_cubit.dart
-│   │       │   └── activity_workspace_state.dart
-│   │       ├── helper/
-│   │       │   └── activity_validator_helper.dart
-│   │       ├── pages/
-│   │       │   ├── activity_form_page.dart
-│   │       │   ├── activity_workspace_page.dart
-│   │       │   ├── camera_permission_page.dart
-│   │       │   └── home_page.dart
-│   │       └── widgets/           # Modular form, sensor, photo, and dialog widgets
-│   └── settings/
-│       ├── data/
-│       │   └── sample_data_seeder.dart
-│       └── ui/
-│           ├── cubit/
-│           │   ├── sample_data_cubit.dart
-│           │   ├── sample_data_state.dart
-│           │   ├── settings_cubit.dart
-│           │   └── settings_state.dart
-│           ├── pages/
-│           │   └── settings_page.dart
-│           └── widgets/
-└── l10n/
-    ├── app_en.arb
-    ├── app_id.arb
-    └── generated/
+│   ├── drilling/   Models, repository, Cubits, pages, widgets
+│   └── settings/   Settings page, sample data seeder, Cubits
+└── l10n/           ARB files (app_en.arb, app_id.arb) and generated code
+test/               Unit, widget, golden, screen size matrix
+integration_test/   Device flow and performance tests
+docs/               ADRs, runbook, design briefs
+docs-site/          Documentation website (Astro Starlight)
 ```
 
-### MVVM Architecture
+Every folder and file is explained on the Project structure page of the docs site.
 
-```mermaid
-flowchart LR
-    subgraph View["View (Pages & Widgets)"]
-        HomePage["HomePage"]
-        WorkspacePage["ActivityWorkspacePage"]
-        FormPage["ActivityFormPage & Widgets"]
-        SettingsPage["SettingsPage"]
-    end
+### Tech stack
 
-    subgraph ViewModel["ViewModel (Cubits)"]
-        ListCubit["ActivityListCubit"]
-        WorkspaceCubit["ActivityWorkspaceCubit"]
-        FormCubit["ActivityFormCubit"]
-        SettingsCubit["SettingsCubit"]
-        SampleCubit["SampleDataCubit"]
-    end
+| Package | What it does | Why Drillvy needs it |
+| --- | --- | --- |
+| Flutter 3.44.6 | UI for Android and iOS | One code base, same look on every phone |
+| flutter_bloc (Cubit) | State holders | Rules stay out of widgets and are easy to test |
+| get_it | Service locator `sl<Type>()` | One place wires services; tests swap in fakes |
+| go_router | Routes and deep links | Reopen a form from a recovered photo; links for later features |
+| drift + sqlite3 | Type-safe local SQLite | Offline storage, reactive lists, CHECK constraints, migrations |
+| sensors_plus | Accelerometer and gyroscope | The core capture feature |
+| image_picker, flutter_image_compress, permission_handler | Camera, gallery, JPEG under 100,000 bytes, camera permission | Core photo without GPS data, recovered if Android kills the app |
+| shared_preferences | Key-value storage | Theme, language, grid choice |
+| uuid | UUID v4 | Stable key per activity for a future sync |
+| intl, flutter_localizations | Translations and dates | English and Indonesian |
+| mocktail, bloc_test, fake_async | Test tools | Fakes, state order checks, fake clock |
 
-    subgraph Model["Model (Repositories & Services)"]
-        Repo["DrillingRepository"]
-        SensorSvc["SensorService"]
-        ImageSvc["ImageService"]
-        SettingsSvc["SettingsService"]
-    end
+The full list (every package, version, reason and rejected alternative) is on the Tech stack page of the docs site.
 
-    subgraph Data["Persistence & Platform"]
-        DriftDB["Drift SQLite (AppDatabase)"]
-        Adapters["Platform Adapters (sensors_plus, image_picker, SharedPreferences)"]
-    end
+## 4. App flow
 
-    HomePage --> ListCubit
-    ListCubit --> Repo
-    WorkspacePage --> WorkspaceCubit
-    FormPage --> FormCubit
-    SettingsPage --> SettingsCubit
-    SettingsPage --> SampleCubit
+When the app starts:
 
-    FormCubit --> Repo
-    FormCubit --> SensorSvc
-    FormCubit --> ImageSvc
-    SettingsCubit --> SettingsSvc
-    SampleCubit --> Repo
+1. `main()` loads date data, registers every service and cubit in get_it (`lib/injection_container.dart`), and hooks errors to the local error log.
+2. `buildApp()` loads settings, opens the database and looks for a photo lost to an Android process kill, all at once.
+3. If a lost photo exists, the app opens the form it belongs to. Otherwise it opens Home.
+4. After the first frame, the app deletes photo files that no record uses.
 
-    Repo --> DriftDB
-    SensorSvc --> Adapters
-    ImageSvc --> Adapters
-    SettingsSvc --> Adapters
-```
+What the user does:
 
-> Ringkasan: Arsitektur memakai pola MVVM sederhana tanpa lapisan use-case terpisah. Pages/Widgets membaca state dari Cubit, Cubit memanggil Repository dan Service, lalu diteruskan ke Drift SQLite serta adapter platform.
+1. **Home**: two tabs. **Offline** shows drafts and **Online** shows submitted records. The list can be a list or a grid, and can be filtered and sorted.
+2. **New activity**: tap **+** to open the form. Fill the date and Hole ID. A draft is created and autosaved 800 ms after each change once the Hole ID exists.
+3. **Capture**: tap **Capture** for the accelerometer and the gyroscope (about one second each). Take or pick a photo (compressed under 100,000 bytes). Choose the work status.
+4. **Save or submit**: **Save as draft** keeps the draft on the Offline tab. **Submit** needs all six fields and moves the record to the Online tab, where it is read-only.
+5. **Delete**: a draft can be deleted, with 4 seconds to undo.
+6. **Settings**: theme (system, light, dark) and language (English, Indonesian). Debug and profile builds also have the sample data buttons.
 
----
+On a tablet (shortest side 600 dp or more) Home and the form or detail sit side by side in two panels. Diagrams of these flows are on the User flows and Startup flow pages of the docs site.
 
-## 4. Application Flow
+## 5. Additional notes
 
-```mermaid
-flowchart TD
-    Launch["Launch / Native Splash"] --> Home["Home (Offline & Online tabs)"]
-    Home -->|"Tap + or tap draft"| Form["Activity Form (Editable Draft)"]
-    Home -->|"Tap submitted record"| ReadOnly["Activity Form (Read-Only Submitted View)"]
-    Home -->|"Tap Settings icon"| Settings["Settings (Theme, Language, Sample Data)"]
-    Form -->|"800 ms debounce / Save as Draft"| DraftSaved["Saved in SQLite (record_status = draft) -> Offline tab"]
-    Form -->|"All 6 fields valid -> Submit"| Submitted["Saved in SQLite (record_status = submitted) -> Online tab"]
-    Submitted -->|"Reopen from Online tab"| ReadOnly
-```
-
-> Ringkasan: Aplikasi dibuka pada halaman Home dengan tab Offline dan Online. Pengguna dapat membuat atau membuka draf di Activity Form, menyimpannya sebagai draf ke tab Offline, atau mengirimkannya ke tab Online dalam mode baca-saja.
-
----
-
-## 5. Additional Notes
-
-### 2-Minute Quick-Start Guide
-
-1. Launch the app to land on **Home** (Offline and Online tabs).
-2. Tap the **Settings** icon in the top-right app bar.
-3. Tap **Fill sample data** (or **Isi data contoh** in Indonesian) to seed representative draft and submitted records with bundled sample core photos.
-4. Return to **Home** to inspect drafts on the **Offline** tab and submitted records on the **Online** tab.
-5. Open a draft to test sensor capture, photo compression, 800 ms autosave, or **Submit** to move it to the **Online** tab as read-only.
-
-### Key Design and Scope Choices
-
-- **Hole ID validation**: Maximum 50 characters (`AppLimits.maxHoleIdLength`), trimmed before saving. Duplicate Hole IDs trigger a case-insensitive warning notice/dialog without blocking submission so crews can log re-drills or multi-shift entries on the same hole.
-- **Draft vs. Submit validation**: **Save as Draft** requires only a non-empty Hole ID so crews can save partial records quickly in the field. **Submit** requires all 6 fields: activity date, Hole ID, accelerometer reading, gyroscope reading, compressed photo, and work status (`complete` or `not_complete`).
-- **Photo compression (< 100,000 bytes)**: `ImageService` iteratively downscales and compresses picked images into JPEG under `100,000` bytes (`AppLimits.maxPhotoBytes`), applies EXIF orientation correction, and strips EXIF metadata (including GPS coordinates) by default.
-- **Sensor capture (1-second average)**: `SensorService` averages samples over a 1-second window (`AppLimits.sensorWindow`) with a 3-second availability timeout (`AppLimits.sensorTimeout`). It records raw device X/Y/Z axes regardless of screen rotation (important for natural-landscape tablets) and flags unsteady readings when standard deviation exceeds `0.5` m/s² (accelerometer) or `0.1` rad/s (gyroscope). On emulators without live hardware sensors, use the emulator virtual sensor controls or sample data seeder.
-- **Visible delete with 8-second Undo**: Drafts expose an explicit delete action backed by an 8-second (`AppLimits.undoDuration`) undo window before permanent removal.
-- **800 ms autosave**: Active form edits debounce for `800 ms` (`AppLimits.autosaveDebounce`) and persist automatically when a valid Hole ID is present.
-
-### How to Run and Verify
+### Setup and run
 
 ```bash
-# Install dependencies
 flutter pub get
-
-# Optional: copy local environment templates (no secrets)
-cp env/dev.json.example env/dev.json
-cp env/staging.json.example env/staging.json
-cp env/prod.json.example env/prod.json
-
-# Run the application
-flutter run
-
-# Select another environment on Android or iOS
-flutter run --flavor staging --dart-define-from-file=env/staging.json
-flutter run --flavor prod --dart-define-from-file=env/prod.json
-
-# Run all unit and widget tests
-flutter test
-
-# Run full verification (codegen, l10n, analyze, tests, coverage, secret scan)
-bash tool/verify.sh
+dart run build_runner build --delete-conflicting-outputs   # drift code
+flutter gen-l10n                                           # translations
+flutter run --profile -d DEVICE_ID                         # no flavors, no env files
 ```
 
-Plain `flutter run` uses the `dev` flavor on Android and iOS. Dart defaults to dev when no environment file is supplied. Local error logs are stored in the app documents directory and can be viewed from Settings in dev or staging. The templates contain no secrets; `tool/verify.sh` copies missing local files automatically.
+Replace `DEVICE_ID` with the ID from `flutter devices`. Sensors need a real phone.
 
-### Architecture Decision Records (ADRs)
+In debug and profile builds, Settings shows **Fill sample data** and **Remove all sample data**. They add sample drafts and submitted records with bundled core photos. A release build hides them (`AppInfo.showSampleData` is `!kReleaseMode`).
 
-- [ADR-001: MVVM Without Use Cases](docs/adr/ADR-001-mvvm-without-use-cases.md)
-- [ADR-002: Cubit with Five-State Status](docs/adr/ADR-002-cubit-five-state-status.md)
-- [ADR-004: Drift and 3NF Schema](docs/adr/ADR-004-drift-3nf-schema.md)
-- [ADR-005: Draft-to-Submitted Lifecycle](docs/adr/ADR-005-draft-to-submitted-lifecycle.md)
-- [ADR-007: Photo Compression Under 100,000 Bytes](docs/adr/ADR-007-photo-under-100000-bytes.md)
-- [ADR-011: Security Now and AI Backend Later](docs/adr/ADR-011-security-now-and-ai-backend-later.md)
+Release builds:
 
-### Roadmap
+```bash
+flutter build apk --release
+flutter build ios
+```
 
-Future releases will add background synchronization with Supabase (using each record's `uuid` idempotency key and normalized status values to sync local `submitted` records and photo objects when connectivity returns) alongside Firebase observability (Crashlytics for offline-queued crash reports, Analytics for field workflow metrics, and Remote Config for minimum-version update prompts). On-device iOS testing uses personal free provisioning (7-day expiry), and a distributable signed IPA requires a paid Apple Developer account.
+### Tests
 
-> Ringkasan: Panduan cepat 2 menit tersedia melalui menu Settings -> Isi data contoh. Keputusan desain utama mencakup batas Hole ID 50 karakter dengan peringatan duplikat tanpa memblokir, validasi bertahap antara Save as Draft dan Submit, kompresi foto JPEG di bawah 100.000 byte tanpa EXIF GPS, rata-rata sensor 1 detik pada sumbu mentah perangkat, tombol hapus dengan Undo 8 detik, serta autosave 800 ms.
+| What | Command |
+| --- | --- |
+| Static analysis | `flutter analyze --fatal-infos` |
+| Unit, widget, golden and screen size tests | `flutter test` |
+| Update golden images | `bash tool/update_goldens.sh` |
+| Integration flow (device) | `flutter test integration_test/app_flow_test.dart -d DEVICE_ID` |
+| Scroll performance (device, profile) | `flutter drive --profile -d DEVICE_ID --driver=test_driver/perf_driver.dart --target=integration_test/perf_scroll_test.dart` |
+| Everything (codegen, analyze, tests, coverage, secret scan) | `bash tool/verify.sh` |
+
+`flutter drive` reinstalls the app and clears its data on the phone.
+
+**Coverage:** line coverage of `lib/` is 100% (5222 of 5222 lines, measured 2026-12-10, generated code, `main.dart`, `injection_container.dart` and `sample_assets.dart` excluded). The gate `dart run tool/check_coverage.dart coverage/lcov.info` asks for no uncovered line and passes. Two spots that cannot run by design (the drift table DSL and one dead painter branch) carry a `coverage:ignore` comment. See the Test reference page for the folder table.
+
+The suite has 1121 tests, including 72 golden images (phone, small phone, tablet portrait and landscape, phone landscape, light and dark) and a screen size matrix.
+
+### Documentation
+
+The documentation website lives in `docs-site/`:
+
+```bash
+cd docs-site
+npm install
+npm run build        # also regenerates the file reference, test reference, coverage and screenshots pages
+npm run dev          # local preview
+npm run security:scan
+```
+
+Pages (English, with an Indonesian mirror under `/id/`): Get started, Tech stack, Product requirements (PRD), User flows, Data model (ERD), Startup flow, Guides, Features, Concepts, Reference, Contributing, Project structure, Architecture, Testing, Test reference (with coverage), Performance, Runbook, Decisions, Screenshots.
+
+Also in the repo:
+
+- Architecture decision records: [docs/adr](docs/adr). Start with [ADR-001](docs/adr/ADR-001-mvvm-without-use-cases.md). [ADR-017](docs/adr/ADR-017-single-build-no-flavors.md) removed flavors and [ADR-018](docs/adr/ADR-018-get-it-service-locator.md) added get_it.
+- Runbooks: [docs/runbook](docs/runbook).
+
+### License
+
+The repository is private and has no license file, so all rights are reserved.

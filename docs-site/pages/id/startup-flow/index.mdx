@@ -1,0 +1,30 @@
+---
+title: Alur startup aplikasi
+description: Apa yang terjadi dari main() sampai layar pertama.
+---
+
+```mermaid
+flowchart TD
+  A[main] --> B[Muat data tanggal dan mode edge-to-edge]
+  B --> C[initializeDependencies: daftarkan layanan di get_it]
+  C --> D[Sambungkan error Flutter dan platform ke log error]
+  D --> E[buildApp]
+  E --> F[Paralel: muat pengaturan, pulihkan foto hilang, buka database]
+  F --> G{Foto hilang ditemukan?}
+  G -- ya --> H[Mulai di form milik foto itu]
+  G -- tidak --> I[Mulai di Home]
+  H --> J[runApp]
+  I --> J
+  J --> K[Setelah frame pertama: panaskan aset contoh, bersihkan foto yatim]
+```
+
+## Langkah
+
+1. `main()` di `lib/main.dart` memuat data tanggal Indonesia dan mengatur mode edge-to-edge. Ia tidak menunggu panggilan mode.
+2. `initializeDependencies()` di `lib/injection_container.dart` mendaftarkan database, layanan, repository dan cubit di `sl`.
+3. `main()` menyambungkan `FlutterError.onError` dan `PlatformDispatcher.onError` ke `ErrorLogService`.
+4. `buildApp()` di `lib/app/app.dart` menjalankan tiga pekerjaan sekaligus: memuat pengaturan, meminta `ImageService` mencari foto yang hilang karena proses Android dimatikan, dan menunggu database.
+5. Kalau ada foto hilang, router mulai di form yang tadi terbuka. Form menampilkan foto yang dipulihkan.
+6. Setelah frame pertama, aplikasi menyalin gambar contoh ke memori dan menghapus berkas foto yang tidak dipakai rekaman. Berkas yang lebih muda dari 60 detik tetap ada, jadi foto yang baru ditambah aman.
+
+Sumber: `lib/main.dart`; `lib/injection_container.dart`; `lib/app/app.dart`

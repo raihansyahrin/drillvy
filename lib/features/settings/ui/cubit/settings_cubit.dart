@@ -24,6 +24,4 @@ class SettingsCubit extends Cubit<SettingsState> {
     await _service.setLocale(locale);
     emit(state.copyWith(locale: () => locale));
   }
-
-  Future<void> replayCoachmarks() => _service.resetCoachmarks();
 }

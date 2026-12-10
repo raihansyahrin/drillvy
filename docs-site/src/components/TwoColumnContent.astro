@@ -1,0 +1,91 @@
+---
+const { toc } = Astro.locals.starlightRoute;
+
+function countTocEntries(items: any[]): number {
+  let count = 0;
+  for (const item of items || []) {
+    if (item.slug !== '_top') count++;
+    if (item.children?.length) count += countTocEntries(item.children);
+  }
+  return count;
+}
+
+const hasToc = Boolean(toc && countTocEntries(toc.items) >= 2);
+---
+
+{!toc && <slot />}
+
+{
+  toc && hasToc && (
+    <main class="container-main">
+      <div class="main">
+        <slot />
+      </div>
+
+      <div class="toc">
+        <slot name="right-sidebar" />
+      </div>
+    </main>
+  )
+}
+
+{
+  toc && !hasToc && (
+    <main class="container-main container-main--no-toc" data-no-toc="true">
+      <div class="main main--wide">
+        <slot />
+      </div>
+    </main>
+  )
+}
+
+<style>
+  .container-main {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+    position: relative;
+  }
+
+  @media (min-width: 1280px) {
+    .container-main:not(.container-main--no-toc) {
+      grid-template-columns: 1fr 300px;
+      display: grid;
+    }
+
+    .container-main--no-toc {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-main {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+      gap: 2.5rem;
+    }
+  }
+
+  .main {
+    max-width: 42rem;
+    min-width: 0;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .main--wide {
+    max-width: 60rem;
+  }
+
+  .toc {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    display: none;
+  }
+
+  @media (min-width: 1280px) {
+    .toc {
+      display: block;
+    }
+  }
+</style>

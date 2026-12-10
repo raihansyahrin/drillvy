@@ -1,7 +1,8 @@
+import 'package:drillvy/core/utils/app_date_format.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class DuplicateDialogWidget extends StatelessWidget {
   const DuplicateDialogWidget({
@@ -20,19 +21,23 @@ class DuplicateDialogWidget extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final dateText = duplicate.activityDate == null
         ? ''
-        : DateFormat.yMMMd(l10n.localeName).format(duplicate.activityDate!);
+        : AppDateFormat.date(duplicate.activityDate!, l10n.localeName);
 
-    return AlertDialog(
-      title: Text(l10n.duplicateTitle),
-      content: Text(l10n.duplicateBody(duplicate.holeId, dateText)),
+    return AppDialog(
+      title: l10n.duplicateTitle,
+      message: l10n.duplicateBody(duplicate.holeId, dateText),
       actions: [
-        TextButton(
-          onPressed: onOpenExisting,
-          child: Text(l10n.openExisting),
-        ),
-        FilledButton(
+        AppButton(
+          label: l10n.saveAnyway,
+          variant: AppButtonVariant.primary,
+          fullWidth: true,
           onPressed: onSaveAnyway,
-          child: Text(l10n.saveAnyway),
+        ),
+        AppButton(
+          label: l10n.openExisting,
+          variant: AppButtonVariant.text,
+          fullWidth: true,
+          onPressed: onOpenExisting,
         ),
       ],
     );

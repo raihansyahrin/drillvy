@@ -1,0 +1,72 @@
+---
+title: Data model (ERD)
+description: The two database tables, their constraints and indexes, and the record life cycle.
+---
+
+## Entity relationship diagram
+
+```mermaid
+erDiagram
+  DRILLING_ACTIVITIES ||--o{ SENSOR_READINGS : "has up to 2"
+  DRILLING_ACTIVITIES {
+    int id PK
+    text uuid UK
+    text hole_id
+    text activity_date "YYYY-MM-DD, nullable"
+    text work_status "complete or not_complete, nullable"
+    text record_status "draft or submitted"
+    text photo_path "nullable"
+    int created_at
+    int updated_at
+    int submitted_at "nullable"
+  }
+  SENSOR_READINGS {
+    int id PK
+    int activity_id FK
+    text sensor "accelerometer or gyroscope"
+    real x
+    real y
+    real z
+    real std_dev
+    int captured_at
+  }
+```
+
+One activity has at most one accelerometer reading and one gyroscope reading. The pair `(activity_id, sensor)` is unique. Deleting an activity deletes its readings (`ON DELETE CASCADE`).
+
+## Rules the database enforces
+
+| Rule | How |
+| --- | --- |
+| Hole ID is not empty after trim | `CHECK (length(trim(hole_id)) >= 1)` |
+| Work status is `complete` or `not_complete` | `CHECK (work_status IN (...))` |
+| Record status is `draft` or `submitted` | `CHECK (record_status IN (...))` |
+| Sensor is `accelerometer` or `gyroscope` | `CHECK (sensor IN (...))` |
+| `uuid` never repeats | `UNIQUE` |
+| No orphan readings | foreign key with cascade, `PRAGMA foreign_keys = ON` |
+
+## Indexes
+
+| Index | Columns | Used for |
+| --- | --- | --- |
+| `idx_activity_status_updated` | `record_status`, `updated_at` | The Offline and Online lists |
+| `idx_activity_hole_date` | `lower(hole_id)`, `activity_date` | Duplicate hole ID check |
+
+## Not in the database
+
+Photos are files. `photo_path` points to a file in the `photos/` folder. The activity date is plain text, so it does not move with the time zone.
+
+## Record life cycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft: Save as draft or autosave
+  Draft --> Draft: Edit
+  Draft --> [*]: Delete (Undo for 4 s)
+  Draft --> Submitted: Submit (all 6 fields)
+  Submitted --> [*]
+```
+
+A submitted record keeps its `id` and `uuid`. It is read-only. Nothing moves it back to draft.
+
+Source: `lib/core/database/app_database.dart`; `drift_schemas/`; ADR-004, ADR-005

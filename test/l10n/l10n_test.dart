@@ -27,10 +27,8 @@ void main() {
     expect(enFile.existsSync(), isTrue);
     expect(idFile.existsSync(), isTrue);
 
-    final enMap =
-        jsonDecode(enFile.readAsStringSync()) as Map<String, dynamic>;
-    final idMap =
-        jsonDecode(idFile.readAsStringSync()) as Map<String, dynamic>;
+    final enMap = jsonDecode(enFile.readAsStringSync()) as Map<String, dynamic>;
+    final idMap = jsonDecode(idFile.readAsStringSync()) as Map<String, dynamic>;
 
     final enKeys = _translationKeys(enMap);
     final idKeys = _translationKeys(idMap);

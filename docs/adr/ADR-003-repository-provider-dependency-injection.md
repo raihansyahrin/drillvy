@@ -1,6 +1,6 @@
 # ADR-003: Dependency Injection with RepositoryProvider
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-018
 - **Date:** 2026-12-08
 
 ## Context

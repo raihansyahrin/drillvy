@@ -1,0 +1,58 @@
+---
+import siteConfig from '../site.config.mjs';
+const isId = Astro.currentLocale === 'id' || Astro.url.pathname.startsWith('/id/') || Astro.url.pathname === '/id';
+const homeHref = isId ? '/id/' : '/';
+---
+
+<a href={homeHref} class="site-title k-site-title">
+  <img
+    class="k-lockup-img k-lockup-dark"
+    src={siteConfig.logo.lockup}
+    srcset={`${siteConfig.logo.lockup} 1x, ${siteConfig.logo.lockup2x} 2x`}
+    width="147"
+    height="40"
+    alt={siteConfig.logo.alt}
+  />
+  <img
+    class="k-lockup-img k-lockup-light"
+    src={siteConfig.logo.lockupLight}
+    srcset={`${siteConfig.logo.lockupLight} 1x, ${siteConfig.logo.lockupLight2x} 2x`}
+    width="147"
+    height="40"
+    alt={siteConfig.logo.alt}
+  />
+</a>
+
+<style>
+  .k-site-title {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    text-decoration: none !important;
+    color: inherit;
+    flex-shrink: 0;
+  }
+
+  .k-lockup-img {
+    display: block;
+    width: auto;
+    height: 36px;
+    max-height: 36px;
+    flex-shrink: 0;
+  }
+
+  :global(:root[data-theme='light']) .k-lockup-dark {
+    display: none;
+  }
+
+  :global(:root:not([data-theme='light'])) .k-lockup-light {
+    display: none;
+  }
+
+  @media (max-width: 460px) {
+    .k-lockup-img {
+      height: 32px;
+      max-height: 32px;
+    }
+  }
+</style>

@@ -1,11 +1,10 @@
+import '../../support/deps.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
-import 'package:drillvy/app/bootstrap.dart';
 import 'package:drillvy/app/app_bloc_observer.dart';
-import 'package:drillvy/core/config/app_env.dart';
 import 'package:drillvy/core/database/app_database.dart';
 import 'package:drillvy/core/resources/app_failure.dart';
 import 'package:drillvy/core/services/error_log_service.dart';
@@ -38,11 +37,6 @@ class _FailingCubit extends Cubit<int> {
 void main() {
   late Directory tempRoot;
   late Directory logsDir;
-  const devEnv = AppEnv(
-    name: 'dev',
-    appNameSuffix: ' DEV',
-    showDebugTools: true,
-  );
 
   setUp(() async {
     tempRoot = await Directory.systemTemp.createTemp('error_log_test_');
@@ -57,7 +51,6 @@ void main() {
 
   ErrorLogService createService() => ErrorLogService(
     logsDir: () async => logsDir,
-    env: devEnv,
     appVersion: '1.0.0+1',
     clock: () => DateTime.utc(2026, 12, 8, 12, 0, 0),
   );
@@ -76,7 +69,6 @@ void main() {
 
     final entry = jsonDecode(lines.single) as Map<String, dynamic>;
     expect(entry['time'], '2026-12-08T12:00:00.000Z');
-    expect(entry['env'], 'dev');
     expect(entry['appVersion'], '1.0.0+1');
     expect(entry['type'], isNotEmpty);
     expect(entry['message'], 'database');
@@ -156,7 +148,6 @@ void main() {
     Bloc.observer = AppBlocObserver(
       ErrorLogService(
         logsDir: () async => throw FileSystemException('logs unavailable'),
-        env: devEnv,
         appVersion: '1.0.0+1',
       ),
     );

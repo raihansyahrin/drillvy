@@ -1,0 +1,29 @@
+---
+title: Mulai
+description: Menyiapkan Drillvy, menjalankannya di perangkat, dan menjalankan tes.
+---
+
+Drillvy adalah aplikasi Flutter offline. Pengebor mencatat satu aktivitas pengeboran: tanggal, ID lubang, bacaan akselerometer dan giroskop, foto, dan status kerja. Rekaman tetap di perangkat dalam database SQLite.
+
+## Kebutuhan
+
+- Flutter 3.44.6 di channel stable.
+- Dart 3.12.2 atau lebih baru.
+- Ponsel Android atau simulator iOS. Sensor hanya bekerja di ponsel nyata.
+
+## Persiapan
+
+1. Jalankan `flutter pub get`.
+2. Jalankan `dart run build_runner build --delete-conflicting-outputs` untuk membuat kode database.
+3. Jalankan `flutter gen-l10n` untuk membuat terjemahan.
+4. Jalankan `flutter run --profile -d ID_PERANGKAT`. Tidak ada flavor dan tidak ada berkas environment.
+
+## Coba aplikasi dengan data contoh
+
+Buka Pengaturan, lalu ketuk **Isi data contoh**. Kembali ke Home untuk melihat rekaman draf dan terkirim. Tombol ini hanya ada di build debug dan profile. Build release menyembunyikannya.
+
+## Menjalankan tes
+
+Jalankan `flutter test`. Lihat [Pengujian](/id/testing/) dan [Referensi tes](/id/test-reference/).
+
+Sumber: `pubspec.yaml`; `README.md`; `lib/core/config/app_info.dart`

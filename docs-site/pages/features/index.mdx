@@ -1,0 +1,42 @@
+---
+title: Features
+description: What Drillvy does on the Offline and Online tabs, in the activity form, and in settings.
+---
+
+## Offline and Online tabs
+
+- **Offline** shows local draft records. Tap **+** to create a draft, or tap a draft to edit it.
+- **Online** shows local submitted records. Tap a submitted record to open it in read-only mode.
+- Drafts autosave 800 ms after the last edit, when the hole ID is valid.
+- Deleting a draft shows a 4-second undo window before the draft is removed.
+
+## Drafts and submitted records
+
+- **Save as Draft** needs only a non-empty hole ID. Field crews can save partial records quickly.
+- **Submit** needs all six fields: activity date, hole ID, accelerometer reading, gyroscope reading, core photo, and work status.
+- A submitted record cannot be edited on the device.
+- A duplicate hole ID shows a warning. The warning does not block submission, so crews can log re-drills.
+
+## Sensor capture
+
+- The app averages accelerometer and gyroscope samples over 1 second.
+- If no sample arrives within 3 seconds, the capture fails.
+- The app stores the raw device axes. Screen rotation does not change the stored values.
+- A reading is marked unsteady when its standard deviation is above 0.5 m/s² for the accelerometer or above 0.1 rad/s for the gyroscope.
+- On an emulator without sensors, use the emulator virtual sensor controls or the sample data.
+
+## Core photos
+
+- The app compresses each photo to JPEG under 100,000 bytes.
+- The app corrects the photo orientation.
+- The app removes EXIF metadata, including GPS coordinates.
+- If even the smallest version is over the limit, the app returns a photo-too-large failure and does not save the file.
+
+## Language, themes, and startup
+
+- The UI supports English and Indonesian.
+- Themes are Light, Dark, and System. The app saves the language and theme choice.
+- The app shows a native splash screen when it starts.
+- Settings can fill the app with sample draft and submitted records.
+
+Source: `lib/core/constants/app_limits.dart`; `lib/core/services/sensor_service.dart`; `lib/core/services/image_service.dart`

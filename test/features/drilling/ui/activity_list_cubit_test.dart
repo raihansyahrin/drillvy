@@ -218,4 +218,35 @@ void main() {
       verifyNever(() => images.delete(any()));
     });
   });
+
+  blocTest<ActivityListCubit, ActivityListState>(
+    'does not emit loading when start is called again after loaded',
+    build: () {
+      controller = StreamController<List<DrillingActivityModel>>.broadcast();
+      when(
+        () => repo.watchByStatus(RecordStatus.draft),
+      ).thenAnswer((_) => controller.stream);
+      return buildCubit();
+    },
+    act: (cubit) async {
+      cubit.start();
+      controller.add([first]);
+      await pumpEventQueue();
+      cubit.start();
+      controller.add([first, second]);
+    },
+    expect: () => [
+      isA<ActivityListState>().having(
+        (s) => s.status,
+        'status',
+        ActivityListStatus.loading,
+      ),
+      isA<ActivityListState>()
+          .having((s) => s.status, 'status', ActivityListStatus.loaded)
+          .having((s) => s.items, 'items', [first]),
+      isA<ActivityListState>()
+          .having((s) => s.status, 'status', ActivityListStatus.loaded)
+          .having((s) => s.items, 'items', [first, second]),
+    ],
+  );
 }

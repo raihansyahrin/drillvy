@@ -10,10 +10,7 @@ void main() {
         AppFailure(FailureCode.database),
       );
 
-      expect(
-        (state as DataFailed<int>).failure.code,
-        FailureCode.database,
-      );
+      expect((state as DataFailed<int>).failure.code, FailureCode.database);
     });
 
     test('DataSuccess carries the data value', () {
@@ -47,7 +44,7 @@ void main() {
       expect(AppLimits.accelUnsteadyStdDev, 0.5);
       expect(AppLimits.gyroUnsteadyStdDev, 0.1);
       expect(AppLimits.autosaveDebounce, const Duration(milliseconds: 800));
-      expect(AppLimits.undoDuration, const Duration(seconds: 8));
+      expect(AppLimits.undoDuration, const Duration(seconds: 4));
     });
   });
 }

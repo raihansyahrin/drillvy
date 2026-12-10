@@ -60,47 +60,56 @@ void main() {
     return cubit;
   }
 
-  test('a failed delete keeps the item in the list and shows the failure', () async {
-    const failure = AppFailure(FailureCode.database);
-    when(
-      () => repo.deleteDraft(1),
-    ).thenAnswer((_) async => const DataFailed<String?>(failure));
-    final cubit = await loadedCubit();
+  test(
+    'a failed delete keeps the item in the list and shows the failure',
+    () async {
+      const failure = AppFailure(FailureCode.database);
+      when(
+        () => repo.deleteDraft(1),
+      ).thenAnswer((_) async => const DataFailed<String?>(failure));
+      final cubit = await loadedCubit();
 
-    await cubit.delete(first);
+      await cubit.delete(first);
 
-    expect(cubit.state.items, [first, second]);
-    expect(cubit.state.failure, failure);
-    expect(cubit.state.lastDeleted, isNull);
-  });
+      expect(cubit.state.items, [first, second]);
+      expect(cubit.state.failure, failure);
+      expect(cubit.state.lastDeleted, isNull);
+    },
+  );
 
-  test('a failed undo keeps the deleted item gone and shows the failure', () async {
-    const failure = AppFailure(FailureCode.database);
-    when(
-      () => repo.deleteDraft(1),
-    ).thenAnswer((_) async => const DataSuccess<String?>('/photos/one.jpg'));
-    when(
-      () => repo.restoreDraft(first),
-    ).thenAnswer((_) async => const DataFailed<int>(failure));
-    final cubit = await loadedCubit();
-    await cubit.delete(first);
+  test(
+    'a failed undo keeps the deleted item gone and shows the failure',
+    () async {
+      const failure = AppFailure(FailureCode.database);
+      when(
+        () => repo.deleteDraft(1),
+      ).thenAnswer((_) async => const DataSuccess<String?>('/photos/one.jpg'));
+      when(
+        () => repo.restoreDraft(first),
+      ).thenAnswer((_) async => const DataFailed<int>(failure));
+      final cubit = await loadedCubit();
+      await cubit.delete(first);
 
-    await cubit.undoDelete();
+      await cubit.undoDelete();
 
-    expect(cubit.state.failure, failure);
-    expect(cubit.state.lastDeleted, first);
-  });
+      expect(cubit.state.failure, failure);
+      expect(cubit.state.lastDeleted, first);
+    },
+  );
 
-  test('deleting a second draft removes the first draft photo for good', () async {
-    when(
-      () => repo.deleteDraft(any()),
-    ).thenAnswer((_) async => const DataSuccess<String?>(null));
-    final cubit = await loadedCubit();
-    await cubit.delete(first);
-    verifyNever(() => images.delete(any()));
+  test(
+    'deleting a second draft removes the first draft photo for good',
+    () async {
+      when(
+        () => repo.deleteDraft(any()),
+      ).thenAnswer((_) async => const DataSuccess<String?>(null));
+      final cubit = await loadedCubit();
+      await cubit.delete(first);
+      verifyNever(() => images.delete(any()));
 
-    await cubit.delete(second);
+      await cubit.delete(second);
 
-    verify(() => images.delete('/photos/one.jpg')).called(1);
-  });
+      verify(() => images.delete('/photos/one.jpg')).called(1);
+    },
+  );
 }

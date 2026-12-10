@@ -1,0 +1,229 @@
+---
+import SixSidebar from '@six-tech/starlight-theme-six/overrides/Sidebar.astro';
+
+const currentPath = Astro.url.pathname;
+const isId = Astro.currentLocale === 'id' || currentPath.startsWith('/id/') || currentPath === '/id';
+const collapseLabel = isId ? 'Tutup semua bagian' : 'Collapse all sections';
+const collapseTitle = isId ? 'Tutup semua' : 'Collapse all';
+const expandLabel = isId ? 'Buka semua bagian' : 'Expand all sections';
+const expandTitle = isId ? 'Buka semua' : 'Expand all';
+---
+
+<div class="k-sidebar-toolbar" data-sidebar-toolbar>
+  <button
+    type="button"
+    class="k-toolbar-btn"
+    data-collapse-all
+    aria-label={collapseLabel}
+    title={collapseTitle}
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m7 4 5 5 5-5" />
+      <path d="m7 20 5-5 5 5" />
+    </svg>
+    <span class="k-toolbar-label">{collapseTitle}</span>
+  </button>
+  <button
+    type="button"
+    class="k-toolbar-btn"
+    data-expand-all
+    aria-label={expandLabel}
+    title={expandTitle}
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m7 9 5-5 5 5" />
+      <path d="m7 15 5 5 5-5" />
+    </svg>
+    <span class="k-toolbar-label">{expandTitle}</span>
+  </button>
+</div>
+
+<SixSidebar {...Astro.props} />
+
+<script is:inline>
+  (() => {
+    const SCROLL_KEY = 'sl-sidebar-scroll';
+    const GROUPS_KEY = 'sl-sidebar-groups';
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+
+    const toolbar = document.querySelector('[data-sidebar-toolbar]');
+    if (toolbar && toolbar.parentElement !== sidebar) {
+      sidebar.prepend(toolbar);
+    }
+
+    const collapseAllBtn = toolbar?.querySelector('[data-collapse-all]');
+    const expandAllBtn = toolbar?.querySelector('[data-expand-all]');
+
+    const readGroups = () => {
+      try {
+        const raw = sessionStorage.getItem(GROUPS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    };
+
+    const writeGroups = (state) => {
+      try {
+        sessionStorage.setItem(GROUPS_KEY, JSON.stringify(state));
+      } catch {}
+    };
+
+    // Key by full ancestor path (e.g. "Features/Daily experience") so duplicate labels never collide.
+    const getGroupPath = (btn) => {
+      const parts = [];
+      let entry = btn.closest('.container-sidebar-entry');
+      while (entry && sidebar.contains(entry)) {
+        const title = entry.querySelector(':scope > [data-group-toggle] .entry-title')?.textContent?.trim();
+        if (title) parts.unshift(title);
+        entry = entry.parentElement ? entry.parentElement.closest('.container-sidebar-entry') : null;
+      }
+      return parts.join('/');
+    };
+
+    const setExpanded = (entry, btn, expanded) => {
+      entry.classList.toggle('is-expanded', expanded);
+      entry.classList.toggle('collapsed', !expanded);
+      btn.setAttribute('aria-expanded', String(expanded));
+    };
+
+    const updateToolbarState = () => {
+      const buttons = Array.from(sidebar.querySelectorAll('[data-group-toggle]'));
+      const total = buttons.length;
+      const openCount = buttons.filter((btn) =>
+        btn.closest('.container-sidebar-entry')?.classList.contains('is-expanded')
+      ).length;
+      if (collapseAllBtn) collapseAllBtn.disabled = total === 0 || openCount === 0;
+      if (expandAllBtn) expandAllBtn.disabled = total === 0 || openCount === total;
+    };
+
+    const applyInitialStates = () => {
+      const saved = readGroups();
+      const buttons = sidebar.querySelectorAll('[data-group-toggle]');
+      buttons.forEach((btn, idx) => {
+        const entry = btn.closest('.container-sidebar-entry');
+        if (!entry) return;
+        const key = getGroupPath(btn) || `group-${idx}`;
+        const expanded = Object.prototype.hasOwnProperty.call(saved, key)
+          ? Boolean(saved[key])
+          : false;
+        setExpanded(entry, btn, expanded);
+      });
+    };
+
+    const saveScroll = () => {
+      sessionStorage.setItem(SCROLL_KEY, String(sidebar.scrollTop));
+    };
+
+    const restoreScroll = () => {
+      const savedScroll = sessionStorage.getItem(SCROLL_KEY);
+      if (savedScroll !== null) {
+        const top = Number(savedScroll);
+        if (Number.isFinite(top) && top > 0) {
+          sidebar.scrollTop = top;
+        }
+      }
+    };
+
+    const ensureActiveVisible = () => {
+      const active = sidebar.querySelector('a[aria-current="page"]');
+      if (!active) return;
+
+      let entry = active.closest('.container-sidebar-entry');
+      while (entry && sidebar.contains(entry)) {
+        const btn = entry.querySelector(':scope > [data-group-toggle]');
+        if (btn) setExpanded(entry, btn, true);
+        entry = entry.parentElement ? entry.parentElement.closest('.container-sidebar-entry') : null;
+      }
+
+      const sRect = sidebar.getBoundingClientRect();
+      const aRect = active.getBoundingClientRect();
+      if (aRect.height <= 0) return;
+
+      const toolbarH = toolbar ? toolbar.getBoundingClientRect().height : 0;
+      const visibleTop = sRect.top + toolbarH;
+      const isVisible = aRect.top >= visibleTop && aRect.bottom <= sRect.bottom;
+      if (!isVisible) {
+        const activeOffsetTop = sidebar.scrollTop + (aRect.top - sRect.top);
+        const targetTop = Math.max(
+          0,
+          activeOffsetTop - toolbarH - (sidebar.clientHeight - toolbarH - aRect.height) / 2
+        );
+        sidebar.scrollTo({ top: targetTop, behavior: 'instant' });
+        saveScroll();
+      }
+    };
+
+    const setAll = (expanded) => {
+      const state = readGroups();
+      sidebar.querySelectorAll('[data-group-toggle]').forEach((btn, idx) => {
+        const entry = btn.closest('.container-sidebar-entry');
+        if (!entry) return;
+        setExpanded(entry, btn, expanded);
+        const key = getGroupPath(btn) || `group-${idx}`;
+        state[key] = expanded;
+      });
+      writeGroups(state);
+      updateToolbarState();
+    };
+
+    if (collapseAllBtn) collapseAllBtn.addEventListener('click', () => setAll(false));
+    if (expandAllBtn) expandAllBtn.addEventListener('click', () => setAll(true));
+
+    applyInitialStates();
+    ensureActiveVisible();
+    updateToolbarState();
+    restoreScroll();
+
+    // Promote top-level sidebar links (e.g. Releases) out of .entry-link so Six theme's
+    // layered !important muted color does not override group-heading styling.
+    sidebar.querySelectorAll('.container-sidebar > a.entry-link').forEach((a) => {
+      a.classList.remove('entry-link');
+      a.classList.add('sidebar-top-link');
+    });
+
+    // Re-apply after Six theme's document-level DOMContentLoaded listener (which reads localStorage).
+    window.addEventListener('DOMContentLoaded', () => {
+      applyInitialStates();
+      ensureActiveVisible();
+      updateToolbarState();
+      restoreScroll();
+    });
+
+    // Intercept in capture phase before Six theme's bubble listener on [data-group-toggle].
+    sidebar.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target;
+        if (!target || !target.closest) return;
+        const btn = target.closest('[data-group-toggle]');
+        if (!btn || !sidebar.contains(btn)) return;
+
+        e.stopPropagation();
+        const entry = btn.closest('.container-sidebar-entry');
+        if (!entry) return;
+
+        const key = getGroupPath(btn);
+        const nextExpanded = entry.classList.contains('collapsed');
+
+        setExpanded(entry, btn, nextExpanded);
+        if (key) {
+          const state = readGroups();
+          state[key] = nextExpanded;
+          writeGroups(state);
+        }
+        updateToolbarState();
+      },
+      true
+    );
+
+    sidebar.addEventListener('scroll', saveScroll, { passive: true });
+    sidebar.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('a[href]')) {
+        saveScroll();
+      }
+    });
+    window.addEventListener('pagehide', saveScroll);
+  })();
+</script>

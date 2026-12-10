@@ -37,7 +37,7 @@
   "photoTooLarge": "Photo could not be reduced under 100 KB. Try another photo.",
   "photoPermissionDenied": "Allow camera or photo access in Settings.",
   "required": "Required",
-  "savedOnDevice": "Saved on device {time}",
+  "savedOnDevice": "Saved {time}",
   "@savedOnDevice": {
     "placeholders": {
       "time": { "type": "String" }
@@ -60,16 +60,16 @@
   },
   "openExisting": "Open existing",
   "saveAnyway": "Save anyway",
-  "discardTitle": "Discard changes?",
+  "discardTitle": "Save changes?",
   "discard": "Discard",
-  "keepEditing": "Keep editing",
+  "keepEditing": "Continue editing",
   "settings": "Settings",
+  "navHome": "Home",
   "language": "Language",
   "theme": "Theme",
   "system": "System",
   "light": "Light",
   "dark": "Dark",
-  "replayGuide": "Show guide again",
   "coachTabs": "Switch between Offline drafts and Online submitted activities.",
   "coachFab": "Tap + to record a new drilling activity.",
   "coachSettings": "Open Settings to change language, theme, or replay this guide.",
@@ -84,6 +84,174 @@
   "openSettings": "Open Settings",
   "errorGeneric": "Something went wrong. Try again.",
   "retry": "Retry",
-  "errorLogs": "Error logs",
-  "noErrorLogs": "No errors recorded"
+  "activitiesTitle": "Activities",
+  "badgeDraft": "Draft",
+  "badgeSubmitted": "Submitted",
+  "fieldsCompleteCount": "{count}/6 done",
+  "@fieldsCompleteCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "captureData": "Capture",
+  "photoLabel": "Photo",
+  "replacePhoto": "Replace",
+  "removePhoto": "Remove",
+  "sensorUnitMps2": "meters per second squared",
+  "sensorUnitRadPerSec": "radians per second",
+  "sensorCardSemantics": "{title} X {x}, Y {y}, Z {z} {unit}",
+  "@sensorCardSemantics": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "x": { "type": "String" },
+      "y": { "type": "String" },
+      "z": { "type": "String" },
+      "unit": { "type": "String" }
+    }
+  },
+  "infoButtonLabel": "Info",
+  "offlineInfoTitle": "Saved on device",
+  "offlineInfoBody": "Drafts are saved on this device and can still be edited. Submitted records are also saved on this device and are read-only. There is no server sync yet.",
+  "understood": "Got it",
+  "pickDateTitle": "Select date",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "cancelAction": "Cancel",
+  "selectAction": "Select",
+  "datePickerDaySelected": "{date}, selected",
+  "@datePickerDaySelected": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "statusHint": "Select status",
+  "holeIdHint": "e.g. BH-07",
+  "dateHint": "Select date",
+  "draftSavedSnackbar": "Draft saved to Offline",
+  "submittedSnackbar": "Submitted. View in Online",
+  "saveDraftSemantics": "Save as Draft, you can finish it later",
+  "submitSemantics": "Submit, record becomes read-only",
+  "unsavedChangesBody": "Unsaved data will be lost if you leave.",
+  "unsavedNeedHoleIdBody": "Enter a Hole ID first to save a draft.",
+  "saveAsDraftAction": "Save as draft",
+  "loading": "Loading",
+  "changePhoto": "Change photo",
+  "removePhotoLabel": "Remove photo",
+  "photoRemovedSnackbar": "Photo removed",
+  "closeAction": "Close",
+  "deleteDraftConfirmTitle": "Delete draft {holeId}?",
+  "@deleteDraftConfirmTitle": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  },
+  "deleteDraftConfirmBody": "This draft will be removed from this device.",
+  "deletePhotoConfirmTitle": "Remove photo?",
+  "deletePhotoConfirmBody": "This photo will be removed from the draft.",
+  "editAction": "Edit",
+  "deleteAction": "Delete",
+  "suggestionCaption": "Suggested from your last entry",
+  "useSuggestionSemantics": "Use suggested Hole ID {holeId}",
+  "@useSuggestionSemantics": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  },
+  "useSuggestion": "Use {holeId}",
+  "@useSuggestion": {
+    "placeholders": {
+      "holeId": { "type": "String" }
+    }
+  },
+  "duplicateInlineWarning": "{holeId} on {date} already exists.",
+  "@duplicateInlineWarning": {
+    "placeholders": {
+      "holeId": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "viewAction": "View",
+  "editDraftTitle": "Edit draft",
+  "recordDetailTitle": "Record detail",
+  "submittedAtLine": "Submitted {dateTime}",
+  "@submittedAtLine": {
+    "placeholders": {
+      "dateTime": { "type": "String" }
+    }
+  },
+  "draftEditedChipWithTime": "Draft · edited {dateTime}",
+  "@draftEditedChipWithTime": {
+    "placeholders": {
+      "dateTime": { "type": "String" }
+    }
+  },
+  "draftChip": "Draft",
+  "scrollToBottom": "Scroll to bottom",
+  "goToMissingField": "Go to the missing field",
+  "listCaptionDraft": "Drafts",
+  "listCaptionSubmitted": "Submitted",
+  "submittedInfoBody": "Submitted records are saved on this device and are read-only. There is no server sync yet.",
+  "filterTitle": "Filter & Sort",
+  "filterStatusSection": "Status",
+  "filterDateSection": "Date",
+  "filterAll": "All",
+  "filterToday": "Today",
+  "filterLast7": "7 days",
+  "filterLast30": "30 days",
+  "filterPickDate": "Pick date",
+  "filterReset": "Reset",
+  "filterApply": "Apply",
+  "filterNoResults": "No results",
+  "filterResetAction": "Reset filter",
+  "filterButtonLabel": "Filter",
+  "sensorAverageCaption": "Average of the last 1 second",
+  "sensorAxesCaption": "Arrow: measured acceleration. At rest it points up.",
+  "sensorGyroCaption": "Bars show rotation speed from -{scale} to +{scale} rad/s",
+  "@sensorGyroCaption": {
+    "placeholders": {
+      "scale": { "type": "String" }
+    }
+  },
+  "sensorTiltLabel": "Tilt {degrees}°",
+  "@sensorTiltLabel": {
+    "placeholders": {
+      "degrees": { "type": "String" }
+    }
+  },
+  "sensorTotalLabel": "Total",
+  "sensorTotalSemantics": "Total {value}",
+  "@sensorTotalSemantics": {"placeholders": {"value": {"type": "String"}}},
+  "emptyPhoto": "No photo yet",
+  "emptySensor": "Not captured yet",
+  "emptyStatus": "No status yet",
+  "emptyDate": "No date yet",
+  "emptyHoleId": "No hole ID yet",
+  "filterSortSection": "Sort",
+  "sortCompleteFirst": "Status: Complete",
+  "sortNotCompleteFirst": "Status: Not Complete",
+  "sortNewest": "Newest",
+  "sortOldest": "Oldest",
+  "sortHoleIdAsc": "Hole ID A-Z",
+  "progressMissing": "Missing: {fields}",
+  "@progressMissing": {"placeholders": {"fields": {"type": "String"}}},
+  "progressAllFilled": "All filled",
+  "progressSegmentFilled": "{field}, filled",
+  "@progressSegmentFilled": {"placeholders": {"field": {"type": "String"}}},
+  "progressSegmentMissing": "{field}, not filled",
+  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}},
+  "showAsGrid": "Show as grid",
+  "showAsList": "Show as list",
+  "settingsTagline": "Offline drilling activity logger",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
+  "settingsSectionAppearance": "Appearance",
+  "settingsSectionDeveloper": "Developer",
+  "removeSamples": "Remove all sample data",
+  "removeSamplesConfirmTitle": "Remove sample data?",
+  "removeSamplesConfirmBody": "Sample records will be deleted. Records you added yourself stay.",
+  "removeSamplesDone": "Sample data removed",
+  "groupToday": "Today",
+  "groupYesterday": "Yesterday",
+  "groupLast7": "Last 7 days",
+  "groupLast30": "Last 30 days"
 }

@@ -1,39 +1,37 @@
+import 'package:drillvy/injection_container.dart';
+// Activity form page: this file is wiring only (lifecycle, cubit, handlers).
+// Sections live in widgets/form/*, scroll state in form_scroll_controller.dart,
+// and all form logic in ActivityFormCubit.
 import 'dart:async';
 
 import 'package:drillvy/core/layout/window_size_helper.dart';
 import 'package:drillvy/core/resources/app_failure.dart';
-import 'package:drillvy/core/services/image_service.dart';
-import 'package:drillvy/core/services/sensor_service.dart';
-import 'package:drillvy/core/services/settings_service.dart';
+import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/theme/header_fade_background.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/data/models/sensor_reading_model.dart';
-import 'package:drillvy/features/drilling/data/repositories/drilling_repository.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_cubit.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_state.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_workspace_cubit.dart';
 import 'package:drillvy/features/drilling/ui/helper/activity_validator_helper.dart';
-import 'package:drillvy/features/drilling/ui/pages/camera_permission_page.dart';
-import 'package:drillvy/features/drilling/ui/widgets/constrained_body_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/date_field_widget.dart';
+import 'package:drillvy/features/drilling/ui/pages/form_scroll_controller.dart';
 import 'package:drillvy/features/drilling/ui/widgets/discard_dialog_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/draft_detail_actions_widget.dart';
 import 'package:drillvy/features/drilling/ui/widgets/duplicate_dialog_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/duplicate_notice_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/form_actions_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/hole_id_field_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/photo_picker_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/save_status_label_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/sensor_capture_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/work_status_dropdown_widget.dart';
+import 'package:drillvy/features/drilling/ui/widgets/form/form_app_bar.dart';
+import 'package:drillvy/features/drilling/ui/widgets/form/form_body.dart';
+import 'package:drillvy/features/drilling/ui/widgets/form/form_photo_flow.dart';
+import 'package:drillvy/features/drilling/ui/widgets/form/form_pop_scope.dart';
+import 'package:drillvy/features/drilling/ui/widgets/form/form_status_views.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class ActivityFormPage extends StatefulWidget {
   const ActivityFormPage({super.key, this.id, this.recoveredPhotoPath});
@@ -51,7 +49,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   ActivityWorkspaceCubit? _workspaceCubit;
   late final TextEditingController _holeIdController;
   late final FocusNode _holeIdFocus;
-  late final ScrollController _scrollController;
+  late final FormScrollController _scroll;
   late final AppLifecycleListener _lifecycleListener;
   final Map<ActivityField, GlobalKey> _fieldKeys = {
     for (final field in ActivityField.values) field: GlobalKey(),
@@ -59,6 +57,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   late ActivityFormState _previousState;
   bool _pendingSubmit = false;
   bool _showingDuplicateDialog = false;
+  // Route-based: /activity/:id opens the read-only detail, /edit the form.
+  bool _started = false;
+  bool _detailRoute = false;
 
   T? _maybeRead<T>(BuildContext context) {
     try {
@@ -77,31 +78,51 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       _cubit = provided;
       _ownsCubit = false;
     } else {
-      _cubit = ActivityFormCubit(
-        context.read<DrillingRepository>(),
-        context.read<SensorService>(),
-        context.read<ImageService>(),
-      );
+      _cubit = sl<ActivityFormCubit>();
       _ownsCubit = true;
     }
     _previousState = _cubit.state;
-    _holeIdController = TextEditingController(text: _cubit.state.draft.holeId);
+    _holeIdController = TextEditingController(
+      text: widget.id == null ? '' : _cubit.state.draft.holeId,
+    );
     _holeIdFocus = FocusNode();
-    _scrollController = ScrollController();
+    _scroll = FormScrollController(context);
     _lifecycleListener = AppLifecycleListener(
       onPause: () => unawaited(_cubit.flushAutosave()),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _detailRoute = _isDetailRoute();
     unawaited(_initForm());
+  }
+
+  bool _isDetailRoute() {
+    try {
+      final segments = GoRouterState.of(context).uri.pathSegments;
+      return segments.length == 2 &&
+          segments.first == 'activity' &&
+          segments.last != 'new';
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> _initForm() async {
     final workspace = _workspaceCubit;
     if (!_ownsCubit && workspace != null) {
-      final alreadyActive = widget.id == null
-          ? workspace.state.creatingNew && !_cubit.state.status.isInitial
-          : !workspace.state.creatingNew &&
-                workspace.state.selectedId == widget.id &&
-                !_cubit.state.status.isInitial;
+      final alreadyActive =
+          widget.id != null &&
+          !workspace.state.creatingNew &&
+          workspace.state.selectedId == widget.id &&
+          !_cubit.state.status.isInitial &&
+          // The shared cubit keeps the mode of the last route; reload when
+          // detail <-> edit changed (root cause of the dead Edit button).
+          _cubit.state.readOnly == _detailRoute;
       if (alreadyActive) {
         return;
       }
@@ -111,7 +132,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
         workspace.selectActivity(widget.id!);
       }
     }
-    await _cubit.load(widget.id);
+    await _cubit.load(widget.id, detail: _detailRoute);
     if (!mounted) return;
     if (widget.recoveredPhotoPath != null) {
       _cubit.restoreLostPhoto(widget.recoveredPhotoPath!);
@@ -123,6 +144,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.id != widget.id) {
       if (widget.id == null) {
+        _holeIdController.clear();
         _workspaceCubit?.createNew();
       } else {
         _workspaceCubit?.selectActivity(widget.id!);
@@ -134,7 +156,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   @override
   void dispose() {
     _lifecycleListener.dispose();
-    _scrollController.dispose();
+    _scroll.dispose();
     _holeIdFocus.dispose();
     _holeIdController.dispose();
     if (_ownsCubit) {
@@ -143,62 +165,65 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     super.dispose();
   }
 
-  Future<void> _handlePop(ActivityFormState state) async {
-    if (state.isDirty && state.draft.holeId.trim().isEmpty) {
-      final discard = await showDialog<bool>(
+  Future<void> _confirmDelete(String holeId) async {
+    final confirmed = await showAppDialog<bool>(
+      context: context,
+      builder: (_) => DeleteDraftDialogWidget(holeId: holeId),
+    );
+    if (confirmed != true || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final removed = await _cubit.deleteDraft();
+    if (!removed || !mounted) return;
+    _workspaceCubit?.clearSelection();
+    // Announce before closing: the context is gone once the route pops.
+    _announce('${l10n.deleted}. ${l10n.undo}');
+    // Always land on the Home list, also when the detail was pushed.
+    context.go('/?tab=offline');
+    AppSnackbar.showWithOverlay(
+      overlay,
+      tokens: tokens,
+      message: l10n.deleted,
+      actionLabel: l10n.undo,
+      onAction: () => unawaited(_cubit.undoDelete()),
+    );
+  }
+
+  void _closeRoute() {
+    _workspaceCubit?.clearSelection();
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      // Back from edit shows the detail underneath: put the shared cubit back
+      // in read-only mode with the saved record.
+      if (!_detailRoute && !_ownsCubit && widget.id != null) {
+        unawaited(_cubit.load(widget.id, detail: true));
+      }
+      navigator.pop();
+    } else if (GoRouter.maybeOf(context) != null) {
+      context.go('/');
+    }
+  }
+
+  Future<void> _handleClosePressed(ActivityFormState state) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (state.needsDiscardConfirm) {
+      final action = await showAppDialog<DiscardAction>(
         context: context,
-        builder: (_) => const DiscardDialogWidget(),
+        builder: (_) => DiscardDialogWidget(hasHoleId: state.hasHoleId),
       );
-      if (discard == true && mounted) {
-        _workspaceCubit?.clearSelection();
-        Navigator.of(context).pop();
+      if (!mounted) return;
+      if (action == DiscardAction.saveDraft && state.hasHoleId) {
+        _onSaveDraft();
+      } else if (action == DiscardAction.discard) {
+        // Restore the database before the route closes, so the detail reloads the original.
+        await _cubit.discardChanges();
+        if (mounted) _closeRoute();
       }
       return;
     }
-    await _cubit.flushAutosave();
     if (mounted) {
-      _workspaceCubit?.clearSelection();
-      Navigator.of(context).pop();
-    }
-  }
-
-  Future<void> _pickPhoto(ImageSource source, int? draftId) async {
-    if (source == ImageSource.camera) {
-      final images = context.read<ImageService>();
-      var status = await images.cameraStatus();
-      if (!mounted) return;
-      if (!status.isGranted && !status.isLimited) {
-        final wasBlocked = status.isPermanentlyDenied;
-        status =
-            await Navigator.of(context).push<PermissionStatus>(
-              MaterialPageRoute<PermissionStatus>(
-                builder: (_) =>
-                    CameraPermissionPage(permanentlyDenied: wasBlocked),
-              ),
-            ) ??
-            status;
-        if (mounted && !wasBlocked && status.isPermanentlyDenied) {
-          await Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  const CameraPermissionPage(permanentlyDenied: true),
-            ),
-          );
-          return;
-        }
-        if (!mounted || (!status.isGranted && !status.isLimited)) return;
-      }
-      _setPendingPhotoTarget(draftId);
-    }
-    await _cubit.pickPhoto(source);
-  }
-
-  void _setPendingPhotoTarget(int? draftId) {
-    try {
-      final settings = context.read<SettingsService>();
-      unawaited(settings.setPendingPhotoTarget(draftId));
-    } catch (_) {
-      // Optional in isolated widget tests without SettingsService.
+      _closeRoute();
     }
   }
 
@@ -230,47 +255,25 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
         _ => l10n.errorGeneric,
       };
 
-  void _focusFirstInvalid(Set<ActivityField> invalid) {
-    if (invalid.isEmpty) return;
-    const order = [
-      ActivityField.activityDate,
-      ActivityField.holeId,
-      ActivityField.accelerometer,
-      ActivityField.gyroscope,
-      ActivityField.photo,
-      ActivityField.workStatus,
-    ];
-    for (final field in order) {
-      if (!invalid.contains(field)) continue;
-      if (field == ActivityField.holeId) {
-        _holeIdFocus.requestFocus();
-      }
-      final targetContext = _fieldKeys[field]?.currentContext;
-      if (targetContext != null) {
-        final disableAnimations =
-            MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (targetContext.mounted) {
-            unawaited(
-              Scrollable.ensureVisible(
-                targetContext,
-                duration: disableAnimations
-                    ? Duration.zero
-                    : const Duration(milliseconds: 250),
-                alignment: 0.1,
-              ),
-            );
-          }
-        });
-      }
-      break;
+  /// Scrolls the card of [field] into view and focuses it when it is a text field.
+  void _jumpToField(ActivityField field) {
+    if (field == ActivityField.holeId) {
+      _holeIdFocus.requestFocus();
     }
+    final targetContext = _fieldKeys[field]?.currentContext;
+    if (targetContext == null) return;
+    _scroll.revealField(targetContext);
+  }
+
+  void _goToFirstMissingField() {
+    final first = _cubit.state.firstMissingField;
+    if (first != null) _jumpToField(first);
   }
 
   Future<void> _showDuplicateDialog(DrillingActivityModel duplicate) async {
     if (_showingDuplicateDialog) return;
     _showingDuplicateDialog = true;
-    final action = await showDialog<String>(
+    final action = await showAppDialog<String>(
       context: context,
       builder: (dialogContext) => DuplicateDialogWidget(
         duplicate: duplicate,
@@ -331,13 +334,12 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     if (current.failure != null && current.failure != previous.failure) {
       final message = _failureMessage(l10n, current.failure!.code);
       _announce(message);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message)));
+      AppSnackbar.show(context, message: message);
     }
 
     if (current.invalid.isNotEmpty && current.invalid != previous.invalid) {
-      _focusFirstInvalid(current.invalid);
+      final first = current.firstInvalidField;
+      if (first != null) _jumpToField(first);
     }
 
     if (current.duplicate != null && current.duplicate != previous.duplicate) {
@@ -351,10 +353,12 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
           l10n.localeName,
         ).format(current.lastSavedAt ?? DateTime.now());
         _announce(l10n.savedOnDevice(time));
+        AppSnackbar.showConfirmation(context, message: l10n.draftSavedSnackbar);
         _workspaceCubit?.clearSelection();
         context.go('/?tab=offline');
       } else if (current.outcome == FormOutcome.submitted) {
         unawaited(HapticFeedback.mediumImpact());
+        AppSnackbar.showConfirmation(context, message: l10n.submittedSnackbar);
         _workspaceCubit?.clearSelection();
         context.go('/?tab=online');
       }
@@ -363,225 +367,71 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = Theme.of(context).extension<AppTokens>()!;
-    final sensors = context.read<SensorService>();
-
-    return BlocProvider<ActivityFormCubit>.value(
-      value: _cubit,
-      child: BlocConsumer<ActivityFormCubit, ActivityFormState>(
-        listener: (context, state) {
-          _onStateChanged(context, _previousState, state);
-          _previousState = state;
-        },
-        builder: (context, state) {
-          final status = state.status;
-          final canSaveInBar = status.isLoaded && !state.readOnly;
-          final accel = state.draft.accelerometer;
-          final gyro = state.draft.gyroscope;
-
-          return PopScope(
-            canPop: state.readOnly || !state.isDirty,
-            onPopInvokedWithResult: (didPop, result) {
-              if (didPop) {
-                _workspaceCubit?.clearSelection();
-              } else {
-                unawaited(_handlePop(state));
-              }
-            },
-            child: Scaffold(
-              appBar: AppBar(
-                automaticallyImplyLeading:
-                    context.windowSize != WindowSize.expanded,
-                title: Text(l10n.newActivity),
-                actions: [
-                  if (canSaveInBar)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: MediaQuery.sizeOf(context).width * 0.55,
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: TextButton(
-                          onPressed: state.isSaving ? null : _onSaveDraft,
-                          child: Text(l10n.saveAsDraft),
-                        ),
-                      ),
+    final showLeadingClose = !context.useTwoPane;
+    // R7-10: the bottom fade and scroll-down arrow sit above the keyboard.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final scaffold = Scaffold(
+      extendBody: true,
+      extendBodyBehindAppBar: true,
+      appBar: FormAppBar(
+        id: widget.id,
+        showLeadingClose: showLeadingClose,
+        onClose: () => unawaited(_handleClosePressed(_cubit.state)),
+        onDelete: (holeId) => unawaited(_confirmDelete(holeId)),
+      ),
+      body: HeaderFadeBackground(
+        child: SafeArea(
+          top: true,
+          bottom: false,
+          child:
+              BlocSelector<
+                ActivityFormCubit,
+                ActivityFormState,
+                ActivityFormStatus
+              >(
+                selector: (state) => state.status,
+                builder: (context, status) => switch (status) {
+                  ActivityFormStatus.initial ||
+                  ActivityFormStatus.loading => const FormSkeleton(),
+                  ActivityFormStatus.empty => const FormStatusMessage(),
+                  ActivityFormStatus.error => FormStatusMessage(
+                    onRetry: () =>
+                        unawaited(_cubit.load(widget.id, detail: _detailRoute)),
+                  ),
+                  ActivityFormStatus.loaded => FormBody(
+                    scroll: _scroll,
+                    keyboardOpen: keyboardOpen,
+                    fieldKeys: _fieldKeys,
+                    holeIdController: _holeIdController,
+                    holeIdFocus: _holeIdFocus,
+                    onPickPhoto: (source, draftId) => unawaited(
+                      pickFormPhoto(context, _cubit, source, draftId),
                     ),
-                ],
+                    onGoToMissing: _goToFirstMissingField,
+                    onSubmit: _onSubmit,
+                    onSaveDraft: _onSaveDraft,
+                  ),
+                },
               ),
-              body: switch (status) {
-                ActivityFormStatus.initial || ActivityFormStatus.loading =>
-                  const Center(child: CircularProgressIndicator()),
-                ActivityFormStatus.empty => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      l10n.errorGeneric,
-                      style: TextStyle(color: tokens.textPrimary),
-                    ),
-                  ),
-                ),
-                ActivityFormStatus.error => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.errorGeneric,
-                          style: TextStyle(color: tokens.textPrimary),
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: () => unawaited(_cubit.load(widget.id)),
-                          child: Text(l10n.retry),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                ActivityFormStatus.loaded => SingleChildScrollView(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.all(16),
-                  child: ConstrainedBodyWidget(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (state.readOnly) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: tokens.surfaceRaised,
-                            border: Border.all(color: tokens.border),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            l10n.readOnlySubmitted,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: tokens.textPrimary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      DateFieldWidget(
-                        key: _fieldKeys[ActivityField.activityDate],
-                        date: state.draft.activityDate,
-                        readOnly: state.readOnly,
-                        errorText: state.invalid.contains(
-                          ActivityField.activityDate,
-                        )
-                            ? l10n.required
-                            : null,
-                        onChanged: _cubit.setDate,
-                      ),
-                      const SizedBox(height: 16),
-                      HoleIdFieldWidget(
-                        key: _fieldKeys[ActivityField.holeId],
-                        controller: _holeIdController,
-                        focusNode: _holeIdFocus,
-                        readOnly: state.readOnly,
-                        errorText: state.invalid.contains(ActivityField.holeId)
-                            ? l10n.required
-                            : null,
-                        onChanged: _cubit.setHoleId,
-                      ),
-                      if (state.duplicateNotice != null) ...[
-                        const SizedBox(height: 8),
-                        DuplicateNoticeWidget(
-                          duplicate: state.duplicateNotice!,
-                          onOpenExisting: () => context.go(
-                            '/activity/${state.duplicateNotice!.id}',
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      SensorCaptureWidget(
-                        key: _fieldKeys[ActivityField.accelerometer],
-                        title: l10n.accelerometer,
-                        unit: 'm/s²',
-                        reading: accel,
-                        isCapturing: state.capturing.contains(
-                          SensorType.accelerometer,
-                        ),
-                        isUnsteady:
-                            accel != null &&
-                            sensors.isUnsteady(
-                              SensorType.accelerometer,
-                              accel,
-                            ),
-                        tilt: accel == null ? null : sensors.tilt(accel),
-                        readOnly: state.readOnly,
-                        errorText:
-                            state.invalid.contains(ActivityField.accelerometer)
-                            ? l10n.required
-                            : null,
-                        onCapture: () =>
-                            unawaited(_cubit.capture(SensorType.accelerometer)),
-                      ),
-                      const SizedBox(height: 16),
-                      SensorCaptureWidget(
-                        key: _fieldKeys[ActivityField.gyroscope],
-                        title: l10n.gyroscope,
-                        unit: 'rad/s',
-                        reading: gyro,
-                        isCapturing: state.capturing.contains(
-                          SensorType.gyroscope,
-                        ),
-                        isUnsteady:
-                            gyro != null &&
-                            sensors.isUnsteady(SensorType.gyroscope, gyro),
-                        readOnly: state.readOnly,
-                        errorText:
-                            state.invalid.contains(ActivityField.gyroscope)
-                            ? l10n.required
-                            : null,
-                        onCapture: () =>
-                            unawaited(_cubit.capture(SensorType.gyroscope)),
-                      ),
-                      const SizedBox(height: 16),
-                      PhotoPickerWidget(
-                        key: _fieldKeys[ActivityField.photo],
-                        photoPath: state.draft.photoPath,
-                        pickingPhoto: state.pickingPhoto,
-                        readOnly: state.readOnly,
-                        errorText: state.invalid.contains(ActivityField.photo)
-                            ? l10n.required
-                            : null,
-                        onPickSource: (source) =>
-                            unawaited(_pickPhoto(source, state.draft.id)),
-                      ),
-                      const SizedBox(height: 16),
-                      WorkStatusDropdownWidget(
-                        key: _fieldKeys[ActivityField.workStatus],
-                        value: state.draft.workStatus,
-                        readOnly: state.readOnly,
-                        errorText:
-                            state.invalid.contains(ActivityField.workStatus)
-                            ? l10n.required
-                            : null,
-                        onChanged: _cubit.setWorkStatus,
-                      ),
-                      const SizedBox(height: 16),
-                      SaveStatusLabelWidget(lastSavedAt: state.lastSavedAt),
-                      if (!state.readOnly) ...[
-                        const SizedBox(height: 16),
-                        FormActionsWidget(
-                          isSaving: state.isSaving,
-                          onSaveDraft: _onSaveDraft,
-                          onSubmit: _onSubmit,
-                        ),
-                      ],
-                    ],
-                  ),
-                  ),
-                ),
-              },
-            ),
-          );
-        },
+        ),
+      ),
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlayStyleFor(Theme.of(context).brightness),
+      child: BlocProvider<ActivityFormCubit>.value(
+        value: _cubit,
+        child: BlocListener<ActivityFormCubit, ActivityFormState>(
+          listener: (context, state) {
+            _onStateChanged(context, _previousState, state);
+            _previousState = state;
+          },
+          child: FormPopScope(
+            onHandlePop: () => unawaited(_handleClosePressed(_cubit.state)),
+            onClearSelection: () => _workspaceCubit?.clearSelection(),
+            child: scaffold,
+          ),
+        ),
       ),
     );
   }

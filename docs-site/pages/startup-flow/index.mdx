@@ -1,0 +1,30 @@
+---
+title: App startup flow
+description: What happens from main() to the first screen.
+---
+
+```mermaid
+flowchart TD
+  A[main] --> B[Load date data and edge-to-edge mode]
+  B --> C[initializeDependencies: register services in get_it]
+  C --> D[Hook Flutter and platform errors to the error log]
+  D --> E[buildApp]
+  E --> F[In parallel: load settings, recover a lost photo, open the database]
+  F --> G{Lost photo found?}
+  G -- yes --> H[Start on the form that the photo belongs to]
+  G -- no --> I[Start on Home]
+  H --> J[runApp]
+  I --> J
+  J --> K[After the first frame: warm sample assets, sweep orphan photos]
+```
+
+## Steps
+
+1. `main()` in `lib/main.dart` loads the Indonesian date data and sets edge-to-edge mode. It does not wait for the mode call.
+2. `initializeDependencies()` in `lib/injection_container.dart` registers the database, services, repository and cubits in `sl`.
+3. `main()` hooks `FlutterError.onError` and `PlatformDispatcher.onError` to `ErrorLogService`.
+4. `buildApp()` in `lib/app/app.dart` runs three jobs at once: load settings, ask `ImageService` for a photo lost to an Android process kill, and wait for the database.
+5. If a photo was lost, the router starts on the form that was open. The form shows the recovered photo.
+6. After the first frame, the app copies sample images into memory and deletes photo files that no record uses. Files younger than 60 seconds stay, so a photo being added now is safe.
+
+Source: `lib/main.dart`; `lib/injection_container.dart`; `lib/app/app.dart`

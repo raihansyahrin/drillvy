@@ -1,0 +1,64 @@
+---
+title: Alur pengguna
+description: Jalur utama pengguna, dalam bentuk diagram.
+---
+
+## Mencatat dan mengirim aktivitas
+
+```mermaid
+flowchart TD
+  A[Home, tab Offline] --> B[Ketuk +]
+  B --> C[Form terbuka]
+  C --> D[Isi ID lubang]
+  D --> E[Simpan otomatis membuat draf setelah 800 ms]
+  E --> F[Pilih tanggal, tangkap sensor, ambil foto, pilih status]
+  F --> G{6 field lengkap?}
+  G -- belum --> H[Simpan draf: kembali ke tab Offline]
+  G -- sudah --> I[Kirim]
+  I --> J[Rekaman pindah ke tab Online, hanya baca]
+```
+
+## Mengambil foto
+
+```mermaid
+flowchart TD
+  A[Ketuk Ambil foto] --> B{Izin kamera?}
+  B -- diberikan --> C[Kamera atau galeri]
+  B -- belum ditanya --> D[Sheet izin] --> B
+  B -- ditolak --> E[Sheet menjelaskan dan membuka pengaturan sistem]
+  C --> F[Kompres ke JPEG di bawah 100.000 byte, hapus EXIF]
+  F -- berhasil --> G[Foto tampil di form]
+  F -- terlalu besar --> H[Foto lama tetap, error tampil]
+```
+
+Kalau Android mematikan aplikasi saat kamera terbuka, start berikutnya memulihkan foto dan membuka form yang sama.
+
+## Keluar dari form yang berubah
+
+```mermaid
+flowchart TD
+  A[Tekan Back] --> B{ID lubang terisi?}
+  B -- ya --> C[Simpan otomatis sudah menyimpan: keluar]
+  B -- tidak --> D{Ada perubahan?}
+  D -- tidak --> C
+  D -- ya --> E[Dialog: buang atau tetap]
+```
+
+## Menghapus draf
+
+```mermaid
+sequenceDiagram
+  participant U as Pengguna
+  participant L as Daftar
+  participant R as Repository
+  U->>L: Ketuk hapus di kartu draf
+  L->>L: Sembunyikan kartu, tampilkan Batalkan 4 detik
+  alt Batalkan diketuk
+    U->>L: Batalkan
+    L->>L: Tampilkan kartu lagi
+  else Waktu habis
+    L->>R: Hapus baris dan berkas foto
+  end
+```
+
+Sumber: `lib/features/drilling/ui/`; `docs/tugas/drilling-activity-mvp.md`

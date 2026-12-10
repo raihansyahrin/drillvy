@@ -46,4 +46,42 @@ void main() {
 
     expect(seen, equals(WindowSize.medium));
   });
+
+  group('useTwoPaneOf', () {
+    test('phone portrait is single pane', () {
+      expect(useTwoPaneOf(const Size(393, 852)), isFalse);
+    });
+
+    test('phone landscape is single pane', () {
+      expect(useTwoPaneOf(const Size(914, 411)), isFalse);
+      expect(useTwoPaneOf(const Size(852, 393)), isFalse);
+    });
+
+    test('tablet portrait under 840 wide is single pane', () {
+      expect(useTwoPaneOf(const Size(834, 1194)), isFalse);
+    });
+
+    test('tablet portrait 840 wide or more is two pane', () {
+      expect(useTwoPaneOf(const Size(1024, 1366)), isTrue);
+    });
+
+    test('tablet landscape is two pane', () {
+      expect(useTwoPaneOf(const Size(1194, 834)), isTrue);
+      expect(useTwoPaneOf(const Size(1366, 1024)), isTrue);
+    });
+  });
+
+  group('listPaneWidthOf', () {
+    test('clamps to 360 at small widths', () {
+      expect(listPaneWidthOf(840), equals(360));
+    });
+
+    test('is 35% of the width in between', () {
+      expect(listPaneWidthOf(1194), closeTo(417.9, 0.01));
+    });
+
+    test('clamps to 440 at large widths', () {
+      expect(listPaneWidthOf(1366), equals(440));
+    });
+  });
 }

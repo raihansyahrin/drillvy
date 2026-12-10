@@ -56,10 +56,7 @@ void main() {
         equals({ActivityField.photo}),
       );
 
-      expect(
-        ActivityValidatorHelper.forSubmit(completeDraft),
-        isEmpty,
-      );
+      expect(ActivityValidatorHelper.forSubmit(completeDraft), isEmpty);
     });
   });
 }

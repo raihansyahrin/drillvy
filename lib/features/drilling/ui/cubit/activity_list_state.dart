@@ -14,31 +14,83 @@ extension ActivityListStatusX on ActivityListStatus {
   bool get isError => this == ActivityListStatus.error;
 }
 
+/// Work status filter. `all` means no status filter.
+enum StatusFilter { all, complete, notComplete }
+
+/// Order of the list. `newest` is the stored order (updated_at DESC, L06).
+enum ListSort { newest, oldest, holeIdAsc, completeFirst, notCompleteFirst }
+
+/// Activity date filter. `picked` uses [ActivityListFilter.pickedDate].
+enum DateFilter { all, today, last7, last30, picked }
+
+class ActivityListFilter extends Equatable {
+  const ActivityListFilter({
+    this.status = StatusFilter.all,
+    this.date = DateFilter.all,
+    this.pickedDate,
+    this.sort = ListSort.newest,
+  });
+
+  static const none = ActivityListFilter();
+
+  final StatusFilter status;
+  final DateFilter date;
+  final DateTime? pickedDate;
+  final ListSort sort;
+
+  bool get isActive =>
+      status != StatusFilter.all ||
+      date != DateFilter.all ||
+      sort != ListSort.newest;
+
+  @override
+  List<Object?> get props => [status, date, pickedDate, sort];
+}
+
 class ActivityListState extends Equatable {
   const ActivityListState({
     this.status = ActivityListStatus.initial,
     this.items = const [],
+    this.visible = const [],
+    this.filter = ActivityListFilter.none,
     this.failure,
     this.lastDeleted,
   });
 
   final ActivityListStatus status;
+
+  /// All records of this tab (unfiltered). Tab counts use this list.
   final List<DrillingActivityModel> items;
+
+  /// Records after [filter]. The list shows this list.
+  final List<DrillingActivityModel> visible;
+  final ActivityListFilter filter;
   final AppFailure? failure;
   final DrillingActivityModel? lastDeleted;
 
   ActivityListState copyWith({
     ActivityListStatus? status,
     List<DrillingActivityModel>? items,
+    List<DrillingActivityModel>? visible,
+    ActivityListFilter? filter,
     ValueGetter<AppFailure?>? failure,
     ValueGetter<DrillingActivityModel?>? lastDeleted,
   }) => ActivityListState(
     status: status ?? this.status,
     items: items ?? this.items,
+    visible: visible ?? this.visible,
+    filter: filter ?? this.filter,
     failure: failure != null ? failure() : this.failure,
     lastDeleted: lastDeleted != null ? lastDeleted() : this.lastDeleted,
   );
 
   @override
-  List<Object?> get props => [status, items, failure, lastDeleted];
+  List<Object?> get props => [
+    status,
+    items,
+    visible,
+    filter,
+    failure,
+    lastDeleted,
+  ];
 }

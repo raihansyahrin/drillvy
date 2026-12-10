@@ -1,0 +1,29 @@
+---
+title: Get started
+description: Set up Drillvy, run it on a device, and run the tests.
+---
+
+Drillvy is an offline Flutter app. A driller records a drilling activity: date, hole ID, accelerometer and gyroscope readings, a photo, and the work status. Records stay on the device in a SQLite database.
+
+## Requirements
+
+- Flutter 3.44.6 on the stable channel.
+- Dart 3.12.2 or later.
+- An Android phone or an iOS simulator. Sensors only work on a real phone.
+
+## Set up
+
+1. Run `flutter pub get`.
+2. Run `dart run build_runner build --delete-conflicting-outputs` to generate the database code.
+3. Run `flutter gen-l10n` to generate the translations.
+4. Run `flutter run --profile -d DEVICE_ID`. There are no flavors and no environment files.
+
+## Try the app with sample data
+
+Open Settings, then tap **Fill sample data**. Return to Home to see draft and submitted records. These buttons exist in debug and profile builds only. A release build hides them.
+
+## Run the tests
+
+Run `flutter test`. See [Testing](/testing/) and the [Test reference](/test-reference/).
+
+Source: `pubspec.yaml`; `README.md`; `lib/core/config/app_info.dart`

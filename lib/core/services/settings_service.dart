@@ -11,6 +11,7 @@ class SettingsService {
   static const _coachmarkPrefix = 'coachmark.';
   static const _languageChosenKey = 'languageChosen';
   static const _pendingPhotoTargetKey = 'pendingPhotoTarget';
+  static const _gridLayoutKey = 'homeGridLayout';
 
   Future<ThemeMode> themeMode() async {
     final value = await _prefs.getString(_themeKey);
@@ -38,17 +39,15 @@ class SettingsService {
   Future<void> markCoachmarkSeen(String key) =>
       _prefs.setBool('$_coachmarkPrefix$key', true);
 
-  Future<void> resetCoachmarks() async {
-    final keys = await _prefs.getKeys();
-    await _prefs.clear(
-      allowList: keys.where((key) => key.startsWith(_coachmarkPrefix)).toSet(),
-    );
-  }
-
   Future<bool> languageChosen() async =>
       await _prefs.getBool(_languageChosenKey) ?? false;
 
   Future<void> markLanguageChosen() => _prefs.setBool(_languageChosenKey, true);
+
+  Future<bool> gridLayout() async =>
+      await _prefs.getBool(_gridLayoutKey) ?? false;
+
+  Future<void> setGridLayout(bool grid) => _prefs.setBool(_gridLayoutKey, grid);
 
   Future<int?> pendingPhotoTarget() => _prefs.getInt(_pendingPhotoTargetKey);
 

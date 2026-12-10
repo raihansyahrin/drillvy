@@ -70,8 +70,9 @@ void main() {
   }
 
   test('saves the first compression attempt under 100000 bytes', () async {
-    when(() => picker.pickImage(source: ImageSource.camera))
-        .thenAnswer((_) async => XFile(sourceFile.path));
+    when(
+      () => picker.pickImage(source: ImageSource.camera),
+    ).thenAnswer((_) async => XFile(sourceFile.path));
     var calls = 0;
     final service = createService(
       compress: (_, {required int maxSide, required int quality}) async {
@@ -90,8 +91,9 @@ void main() {
   });
 
   test('never saves a file of exactly 100000 bytes', () async {
-    when(() => picker.pickImage(source: ImageSource.camera))
-        .thenAnswer((_) async => XFile(sourceFile.path));
+    when(
+      () => picker.pickImage(source: ImageSource.camera),
+    ).thenAnswer((_) async => XFile(sourceFile.path));
     var calls = 0;
     final service = createService(
       compress: (_, {required int maxSide, required int quality}) async {
@@ -112,8 +114,9 @@ void main() {
   });
 
   test('returns null and saves nothing when the user cancels', () async {
-    when(() => picker.pickImage(source: ImageSource.camera))
-        .thenAnswer((_) async => null);
+    when(
+      () => picker.pickImage(source: ImageSource.camera),
+    ).thenAnswer((_) async => null);
     var calls = 0;
     final service = createService(
       compress: (_, {required int maxSide, required int quality}) async {
@@ -131,8 +134,9 @@ void main() {
   });
 
   test('fails with photoTooLarge when no attempt fits', () async {
-    when(() => picker.pickImage(source: ImageSource.camera))
-        .thenAnswer((_) async => XFile(sourceFile.path));
+    when(
+      () => picker.pickImage(source: ImageSource.camera),
+    ).thenAnswer((_) async => XFile(sourceFile.path));
     final service = createService(
       compress: (_, {required int maxSide, required int quality}) async {
         return Uint8List(AppLimits.maxPhotoBytes);
@@ -150,9 +154,9 @@ void main() {
   });
 
   test('maps camera permission denial to photoPermissionDenied', () async {
-    when(() => picker.pickImage(source: ImageSource.camera)).thenThrow(
-      PlatformException(code: 'camera_access_denied'),
-    );
+    when(
+      () => picker.pickImage(source: ImageSource.camera),
+    ).thenThrow(PlatformException(code: 'camera_access_denied'));
     final service = createService(
       compress: (_, {required int maxSide, required int quality}) async {
         return Uint8List(1000);
@@ -190,8 +194,9 @@ void main() {
   });
 
   test('recoverLostPhoto returns null when nothing was lost', () async {
-    when(() => picker.retrieveLostData())
-        .thenAnswer((_) async => LostDataResponse());
+    when(
+      () => picker.retrieveLostData(),
+    ).thenAnswer((_) async => LostDataResponse());
     final service = createService(
       compress: (_, {required int maxSide, required int quality}) async {
         return Uint8List(80000);

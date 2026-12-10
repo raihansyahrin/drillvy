@@ -1,0 +1,40 @@
+---
+title: Guides
+description: Run on a device, add a feature, run the checks, and release a version.
+---
+
+## Run on a device
+
+1. Connect an Android phone with USB debugging on.
+2. Run `flutter devices` and copy the device ID.
+3. Run `flutter run --profile -d DEVICE_ID`. Use profile mode to judge speed. Debug mode is slower.
+4. Do not run `flutter drive` on a phone that holds data you need. It reinstalls the app and clears the data. Fill it again with **Fill sample data**.
+
+## Create a feature
+
+1. Add a folder `lib/features/<name>/` with `data/` (models, repository) and `ui/` (`cubit/`, `pages/`, `widgets/`).
+2. Put the database table in `lib/core/database/app_database.dart`, raise `schemaVersion`, and write a migration. Run `dart run build_runner build --delete-conflicting-outputs`.
+3. Register the repository and the cubits in `lib/injection_container.dart`. Cubits are factories. Services are singletons.
+4. Add the route in `lib/app/router.dart`.
+5. Add strings to `lib/l10n/app_en.arb` and `app_id.arb`. Run `flutter gen-l10n`.
+6. Write the tests first. Put them in the matching folder under `test/`.
+
+## Run tests and checks
+
+| Goal | Command |
+| --- | --- |
+| Static analysis | `flutter analyze --fatal-infos` |
+| All tests | `flutter test` |
+| Golden images | `flutter test test/golden`, update with `tool/update_goldens.sh` |
+| Everything, with coverage and secret scan | `bash tool/verify.sh` |
+| Docs site | `cd docs-site && npm run build && npm run security:scan` |
+
+## Release an app version
+
+1. Change `version:` in `pubspec.yaml` (for example `1.1.0+2`). The number after `+` must go up for every Android upload.
+2. Run `bash tool/verify.sh`.
+3. Run `flutter build apk --release` for Android, or `flutter build ios` for iOS. There are no flavors.
+4. Install the release build on a phone and check that the sample data buttons are gone.
+5. Roll out in stages and watch crash and data-loss signals. See the [Runbook](/runbook/).
+
+Source: `tool/verify.sh`; `pubspec.yaml`; `lib/injection_container.dart`

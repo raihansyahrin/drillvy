@@ -255,10 +255,7 @@ void main() {
     'deleteDraft returns the photo path and restoreDraft brings back the same uuid',
     () async {
       final saved = await repo.saveDraft(
-        const ActivityDraftModel(
-          holeId: 'DH-001',
-          photoPath: '/tmp/draft.jpg',
-        ),
+        const ActivityDraftModel(holeId: 'DH-001', photoPath: '/tmp/draft.jpg'),
       );
       final id = (saved as DataSuccess<int>).data;
       final original =
@@ -317,8 +314,7 @@ void main() {
     final restoredId = (restored as DataSuccess<int>).data;
 
     final loaded =
-        ((await repo.getById(restoredId))
-                as DataSuccess<DrillingActivityModel>)
+        ((await repo.getById(restoredId)) as DataSuccess<DrillingActivityModel>)
             .data;
     expect(loaded.accelerometer, accel);
     expect(loaded.gyroscope, gyro);
@@ -346,10 +342,7 @@ void main() {
 
   test('findDuplicate ignores the activity being edited', () async {
     final saved = await repo.saveDraft(
-      ActivityDraftModel(
-        holeId: 'DH-001',
-        activityDate: DateTime(2026, 12, 8),
-      ),
+      ActivityDraftModel(holeId: 'DH-001', activityDate: DateTime(2026, 12, 8)),
     );
     final id = (saved as DataSuccess<int>).data;
 
@@ -364,10 +357,7 @@ void main() {
 
   test('different date is not a duplicate', () async {
     await repo.saveDraft(
-      ActivityDraftModel(
-        holeId: 'DH-001',
-        activityDate: DateTime(2026, 12, 8),
-      ),
+      ActivityDraftModel(holeId: 'DH-001', activityDate: DateTime(2026, 12, 8)),
     );
 
     final match = await repo.findDuplicate(
@@ -380,10 +370,7 @@ void main() {
 
   test('stores activity date as YYYY-MM-DD text', () async {
     final saved = await repo.saveDraft(
-      ActivityDraftModel(
-        holeId: 'DH-001',
-        activityDate: DateTime(2026, 12, 8),
-      ),
+      ActivityDraftModel(holeId: 'DH-001', activityDate: DateTime(2026, 12, 8)),
     );
     final id = (saved as DataSuccess<int>).data;
 
@@ -410,4 +397,43 @@ void main() {
     expect(result, isA<DataFailed<int>>());
     expect((result as DataFailed<int>).failure.code, FailureCode.database);
   });
+
+  test(
+    'removes sample rows by uuid or sample_ photo, keeps other rows',
+    () async {
+      await repo.insertSamples([
+        ActivityDraftModel(
+          uuid: 'sample-1',
+          holeId: 'SEED-1',
+          activityDate: DateTime(2026, 12, 1),
+        ),
+        ActivityDraftModel(
+          uuid: 'legacy-random-uuid',
+          holeId: 'LEGACY-1',
+          activityDate: DateTime(2026, 12, 1),
+          photoPath: '/docs/photos/sample_1700000000_a.jpg',
+        ),
+        ActivityDraftModel(
+          uuid: 'manual-with-photo',
+          holeId: 'MANUAL-PHOTO',
+          activityDate: DateTime(2026, 12, 1),
+          photoPath: '/docs/photos/IMG_1.jpg',
+        ),
+        ActivityDraftModel(
+          uuid: 'manual-no-photo',
+          holeId: 'MANUAL-NONE',
+          activityDate: DateTime(2026, 12, 1),
+        ),
+      ], submitCount: 0);
+
+      final removed = await repo.deleteSampleActivities();
+
+      expect(removed, 2);
+      final left = await repo.watchByStatus(RecordStatus.draft).first;
+      expect(
+        left.map((activity) => activity.holeId),
+        unorderedEquals(['MANUAL-PHOTO', 'MANUAL-NONE']),
+      );
+    },
+  );
 }

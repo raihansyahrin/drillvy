@@ -58,14 +58,17 @@ void main() {
     expect(cubit.state.draft.id, isNull);
   });
 
-  test('a failed explicit save keeps the form open and shows the failure', () async {
-    final cubit = await loadedCubit();
+  test(
+    'a failed explicit save keeps the form open and shows the failure',
+    () async {
+      final cubit = await loadedCubit();
 
-    await cubit.saveDraft();
+      await cubit.saveDraft();
 
-    expect(cubit.state.isSaving, isFalse);
-    expect(cubit.state.failure, failure);
-    expect(cubit.state.outcome, FormOutcome.none);
-    expect(cubit.state.readOnly, isFalse);
-  });
+      expect(cubit.state.isSaving, isFalse);
+      expect(cubit.state.failure, failure);
+      expect(cubit.state.outcome, FormOutcome.none);
+      expect(cubit.state.readOnly, isFalse);
+    },
+  );
 }

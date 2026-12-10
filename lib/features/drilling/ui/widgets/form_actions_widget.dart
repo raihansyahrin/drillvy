@@ -1,3 +1,5 @@
+import 'package:drillvy/core/theme/app_tokens.dart';
+import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -5,49 +7,65 @@ class FormActionsWidget extends StatelessWidget {
   const FormActionsWidget({
     super.key,
     required this.isSaving,
-    required this.onSaveDraft,
+    required this.remainingCount,
     required this.onSubmit,
+    required this.onSaveDraft,
+    this.sideBySide = false,
   });
 
   final bool isSaving;
-  final VoidCallback onSaveDraft;
+  final int remainingCount;
   final VoidCallback onSubmit;
+  final VoidCallback onSaveDraft;
+
+  /// Wide layout: draft and submit share one row, each half width.
+  final bool sideBySide;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const minActionSize = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(double.infinity, 64)),
+    final incomplete = remainingCount > 0;
+
+    final draftButton = AppButton(
+      label: l10n.saveAsDraft,
+      variant: AppButtonVariant.outline,
+      fullWidth: true,
+      minHeight: 56,
+      fontSize: 15,
+      fontWeight: FontWeight.bold,
+      isLoading: isSaving,
+      semanticsLabel: l10n.saveDraftSemantics,
+      onPressed: onSaveDraft,
+    );
+    final submitButton = AppButton(
+      label: l10n.submit,
+      variant: AppButtonVariant.primary,
+      fullWidth: true,
+      minHeight: 64,
+      fontSize: 15,
+      isLoading: isSaving,
+      visualDisabled: incomplete,
+      semanticsLabel: l10n.submitSemantics,
+      // Truly disabled until all required data is filled.
+      onPressed: incomplete ? null : onSubmit,
     );
 
+    if (sideBySide) {
+      return Row(
+        children: [
+          Expanded(child: draftButton),
+          const SizedBox(width: AppTokens.space8),
+          Expanded(child: submitButton),
+        ],
+      );
+    }
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          label: l10n.saveAsDraft,
-          button: true,
-          child: OutlinedButton(
-            style: minActionSize,
-            onPressed: isSaving ? null : onSaveDraft,
-            child: Text(l10n.saveAsDraft),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Semantics(
-          label: l10n.submit,
-          button: true,
-          child: FilledButton(
-            style: minActionSize,
-            onPressed: isSaving ? null : onSubmit,
-            child: isSaving
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.submit),
-          ),
-        ),
+        draftButton,
+        const SizedBox(height: AppTokens.space8),
+        submitButton,
       ],
     );
   }

@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import siteConfig from '../site.config.mjs';
+import { Icon } from '@astrojs/starlight/components';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, image, actions = [] } = data.hero || {};
+const isId = Astro.currentLocale === 'id' || Astro.url.pathname.startsWith('/id/') || Astro.url.pathname === '/id';
+
+const imageAttrs = {
+  loading: 'eager' as const,
+  decoding: 'async' as const,
+  width: 400,
+  height: 400,
+  alt: image?.alt || '',
+};
+
+let darkImage: ImageMetadata | undefined;
+let lightImage: ImageMetadata | undefined;
+let rawHtml: string | undefined;
+
+if (image) {
+  if ('file' in image) {
+    darkImage = image.file;
+  } else if ('dark' in image) {
+    darkImage = image.dark;
+    lightImage = image.light;
+  } else {
+    rawHtml = image.html;
+  }
+}
+
+const isLandingTitle = title === siteConfig.hero.title.en || title === siteConfig.hero.title.id;
+---
+
+<div class="container">
+  <div class="hero">
+    {darkImage && <Image src={darkImage} {...imageAttrs} class:list={{ 'light:sl-hidden': Boolean(lightImage) }} />}
+    {lightImage && <Image src={lightImage} {...imageAttrs} class="dark:sl-hidden" />}
+    {rawHtml && <div class="hero-html sl-flex" set:html={rawHtml} />}
+
+    <div class="k-hero-heading-group">
+      {isLandingTitle ? (
+        <h1 class="title" id="_top" data-page-title>
+          {isId ? (
+            <>
+              <span class="k-hero-muted">{siteConfig.docsWord.id}</span> {siteConfig.name}
+            </>
+          ) : (
+            <>
+              {siteConfig.name} <span class="k-hero-muted">{siteConfig.docsWord.en}</span>
+            </>
+          )}
+        </h1>
+      ) : (
+        <h1 class="title" id="_top" data-page-title set:html={title} />
+      )}
+      {isLandingTitle && (
+        <p class="k-hero-sub">
+          {siteConfig.subtitle[isId ? 'id' : 'en']}
+        </p>
+      )}
+    </div>
+
+    {tagline && <div class="tagline" set:html={tagline} />}
+    {
+      actions.length > 0 && (
+        <div class="actions">
+          {actions.map(({ attrs: { class: className, ...attrs } = {}, icon, link: href, text, variant = 'primary' }) => (
+            <a {href} class:list={[variant, className]} {...attrs}>
+              {text}
+              {icon?.name && <Icon name={icon.name} size="1rem" />}
+              {icon?.html && <Fragment set:html={icon.html} />}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .k-hero-heading-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .k-hero-muted {
+    color: var(--k-secondary);
+    font-weight: 400;
+  }
+
+  .k-hero-sub {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--k-tertiary);
+    font-weight: 400;
+  }
+</style>

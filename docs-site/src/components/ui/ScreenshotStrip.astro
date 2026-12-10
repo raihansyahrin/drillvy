@@ -1,0 +1,121 @@
+---
+export interface ScreenshotItem {
+  src: string;
+  alt: string;
+}
+
+interface Props {
+  items: ScreenshotItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<section class="k-stage not-content">
+  <div class="k-dither-frame">
+    <div class="k-dither-dots" aria-hidden="true"></div>
+    <div class="k-phone-row">
+      {items.map((item) => (
+        <figure class="k-phone">
+          <div class="k-phone-bezel">
+            <img src={item.src} alt={item.alt} loading="eager" decoding="async" />
+          </div>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .k-stage {
+    margin: 0.5rem 0 3.25rem;
+  }
+
+  .k-dither-frame {
+    position: relative;
+    border-radius: var(--k-radius-xl, 24px);
+    border: 1px solid var(--k-line-3);
+    background-color: var(--k-card);
+    padding: clamp(1.5rem, 3.5vw, 2.75rem) clamp(1rem, 3vw, 2.25rem) 0;
+    overflow: visible;
+  }
+
+  .k-dither-dots {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: radial-gradient(var(--k-dither-dot) 1.15px, transparent 1.15px);
+    background-size: 7px 7px;
+    mask-image: radial-gradient(ellipse 88% 84% at 50% 48%, #000 42%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 48%, #000 42%, transparent 100%);
+  }
+
+  .k-phone-row {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 248px));
+    justify-content: center;
+    gap: clamp(0.85rem, 2vw, 1.5rem);
+    margin-bottom: -1.5rem;
+  }
+
+  .k-phone {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .k-phone:nth-child(2),
+  .k-phone:nth-child(4) {
+    transform: translateY(0.65rem);
+  }
+
+  .k-phone-bezel {
+    width: 100%;
+    padding: 0.35rem;
+    border-radius: 20px;
+    background-color: var(--k-paper);
+    border: 1px solid var(--k-line-3);
+    transition: transform 0.24s var(--k-ease-hover), border-color 0.24s var(--k-ease-hover);
+  }
+
+  .k-phone:hover .k-phone-bezel {
+    transform: translateY(-4px);
+    border-color: var(--k-faint);
+  }
+
+  .k-phone-bezel img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 15px;
+  }
+
+  @media (max-width: 900px) {
+    .k-dither-frame {
+      padding: 1.25rem 1rem 1.25rem;
+    }
+
+    .k-phone-row {
+      grid-template-columns: repeat(2, minmax(0, 200px));
+      gap: 0.85rem;
+      margin-bottom: 0;
+    }
+
+    .k-phone:nth-child(2),
+    .k-phone:nth-child(4) {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-phone-bezel {
+      transition: none;
+    }
+    .k-phone:hover .k-phone-bezel {
+      transform: none;
+    }
+  }
+</style>
