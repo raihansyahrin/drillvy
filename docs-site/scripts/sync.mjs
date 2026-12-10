@@ -48,6 +48,7 @@ for (const lang of ['en', 'id']) {
   const text = readFileSync(landing, 'utf8')
     .replaceAll('__SITE_HERO_TITLE__', siteConfig.hero.title[lang])
     .replaceAll('__SITE_TAGLINE__', siteConfig.tagline[lang])
+    .replaceAll('__SITE_DOWNLOAD__', lang === 'id' ? 'Unduh APK' : 'Download APK')
     .replaceAll('__SITE_BUTTON__', siteConfig.hero.primaryButton[lang])
     .replaceAll('__SITE_BUTTON_TARGET__', lang === 'id' ? `/id${siteConfig.hero.primaryButton.target}` : siteConfig.hero.primaryButton.target);
   writeFileSync(landing, text);

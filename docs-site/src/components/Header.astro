@@ -80,8 +80,9 @@ const buildPanelData = (sectionPath: string) => {
 const navTabs = siteConfig.nav.filter((item) => !item.more && (!item.releases || siteConfig.repo.releases.enabled)).map((item) => {
   const href = /^https?:\/\//.test(item.path) ? item.path : localize(item.path);
   const label = isId ? item.labelId : item.label;
-  const isActive = currentPath === href || (href !== '/' && href !== '/id/' && currentPath.startsWith(href));
   const panel = buildPanelData(item.path);
+  const inGroup = panel.flat.some((l) => l.isCurrent) || panel.groups.some((g) => g.links.some((l) => l.isCurrent));
+  const isActive = inGroup || currentPath === href || (href !== '/' && href !== '/id/' && currentPath.startsWith(href));
   const totalLinks = panel.isGrouped
     ? panel.groups.reduce((acc, g) => acc + g.links.length, 0)
     : panel.flat.length;
@@ -193,7 +194,7 @@ const isMoreActive = moreLinks.some((item) => item.active);
       )
     }
 
-    <div class="k-nav-item" data-nav-dropdown>
+    {moreLinks.length > 0 && <div class="k-nav-item" data-nav-dropdown>
       <button
         type="button"
         class:list={['k-more-btn', { active: isMoreActive }]}
@@ -221,7 +222,7 @@ const isMoreActive = moreLinks.some((item) => item.active);
           }
         </ul>
       </div>
-    </div>
+    </div>}
   </nav>
 </div>
 
