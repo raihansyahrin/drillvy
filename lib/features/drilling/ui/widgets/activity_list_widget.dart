@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/app_nav_bar.dart';
 import '../../../../core/config/app_info.dart';
-import '../../../../core/layout/window_size_helper.dart';
+import '../../../../core/layout/open_route.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -264,12 +264,7 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
   }
 
   void _openActivity(BuildContext context, DrillingActivityModel item) {
-    final route = '/activity/${item.id}';
-    if (context.useTwoPane) {
-      context.go(route);
-    } else {
-      unawaited(context.push(route));
-    }
+    context.openRoute('/activity/${item.id}');
   }
 
   Widget _buildCard(BuildContext context, DrillingActivityModel item) {
