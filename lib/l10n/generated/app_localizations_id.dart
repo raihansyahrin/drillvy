@@ -438,6 +438,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get filterResetAction => 'Reset filter';
 
   @override
+  String get searchButtonLabel => 'Cari';
+
+  @override
+  String get searchHint => 'Cari ID, tanggal, status, sensor';
+
+  @override
+  String get searchCloseLabel => 'Tutup pencarian';
+
+  @override
   String get filterButtonLabel => 'Filter';
 
   @override

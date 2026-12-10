@@ -439,6 +439,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterResetAction => 'Reset filter';
 
   @override
+  String get searchButtonLabel => 'Search';
+
+  @override
+  String get searchHint => 'Search ID, date, status, sensor';
+
+  @override
+  String get searchCloseLabel => 'Close search';
+
+  @override
   String get filterButtonLabel => 'Filter';
 
   @override

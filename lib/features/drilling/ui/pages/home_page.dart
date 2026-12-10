@@ -12,6 +12,7 @@ import '../../../../app/app_nav_bar.dart';
 import '../../../../core/layout/window_size_helper.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/header_fade_background.dart';
 import '../../../../core/widgets/app_widgets.dart';
@@ -38,6 +39,9 @@ class _HomePageState extends State<HomePage>
   ActivityWorkspaceCubit? _workspaceCubit;
   // List or grid, shared by both tabs and saved in SettingsService.
   bool _gridView = false;
+  // Search field in the title row. One query for both tabs.
+  bool _searching = false;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -58,6 +62,28 @@ class _HomePageState extends State<HomePage>
   Future<void> _loadGridLayout() async {
     final grid = await _maybeReadSettings()?.gridLayout() ?? false;
     if (mounted && grid != _gridView) setState(() => _gridView = grid);
+  }
+
+  void _setQuery(String query, AppLocalizations l10n) {
+    final needle = query.trim().toLowerCase();
+    final statuses = <WorkStatus>{
+      if (needle.isNotEmpty) ...[
+        if (l10n.statusComplete.toLowerCase().contains(needle))
+          WorkStatus.complete,
+        if (l10n.statusNotComplete.toLowerCase().contains(needle))
+          WorkStatus.notComplete,
+      ],
+    };
+    String dateText(DateTime d) => AppDateFormat.date(d, l10n.localeName);
+    _draftCubit.setQuery(query, statuses: statuses, dateText: dateText);
+    _submittedCubit.setQuery(query, statuses: statuses, dateText: dateText);
+  }
+
+  void _closeSearch() {
+    _searchController.clear();
+    _draftCubit.setQuery('');
+    _submittedCubit.setQuery('');
+    setState(() => _searching = false);
   }
 
   void _toggleGridView() {
@@ -144,6 +170,7 @@ class _HomePageState extends State<HomePage>
     _tabController?.removeListener(_onTabChanged);
     _tabController?.dispose();
     _chromeHidden.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -176,37 +203,73 @@ class _HomePageState extends State<HomePage>
                 children: [
                   _Collapsible(
                     hidden: _chromeHidden,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppTokens.space20,
-                        AppTokens.space12,
-                        AppTokens.space8,
-                        AppTokens.space4,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                l10n.activitiesTitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: -0.5,
-                                  color: tokens.textPrimary,
-                                  height: 1.15,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // The 48 dp search button sets the row height, so the
+                        // top padding is 8 dp less than the title alone needs.
+                        // Right padding 16 + 4 dp clear hit area puts the
+                        // visible box on the same 20 dp edge as the tabs.
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTokens.space20,
+                            AppTokens.space4,
+                            AppTokens.space16,
+                            0,
+                          ),
+                          child: SizedBox(
+                            height: 48,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      l10n.activitiesTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: -0.5,
+                                        color: tokens.textPrimary,
+                                        height: 1.15,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                if (!_searching)
+                                  HeaderIconButton(
+                                    icon: AppIcons.search,
+                                    label: l10n.searchButtonLabel,
+                                    onTap: () =>
+                                        setState(() => _searching = true),
+                                  ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
+                  // Outside _Collapsible: the search field stays when the
+                  // title row slides away on scroll.
+                  if (_searching)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.space20,
+                        AppTokens.space8,
+                        AppTokens.space20,
+                        AppTokens.space12,
+                      ),
+                      child: _SearchField(
+                        controller: _searchController,
+                        hint: l10n.searchHint,
+                        closeLabel: l10n.searchCloseLabel,
+                        onChanged: (q) => _setQuery(q, l10n),
+                        onClose: _closeSearch,
+                      ),
+                    ),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppTokens.space20,
@@ -360,6 +423,85 @@ class _Collapsible extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Search field under the title. Takes focus when shown. The X inside it
+/// clears the text and closes the search.
+class _SearchField extends StatelessWidget {
+  const _SearchField({
+    required this.controller,
+    required this.hint,
+    required this.closeLabel,
+    required this.onChanged,
+    required this.onClose,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final String closeLabel;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppTokens.radius12),
+      borderSide: BorderSide(color: color, width: width),
+    );
+    return TextField(
+      controller: controller,
+      autofocus: true,
+      onChanged: onChanged,
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      textInputAction: TextInputAction.search,
+      style: TextStyle(fontSize: 16, color: tokens.textPrimary),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintMaxLines: 1,
+        hintStyle: TextStyle(
+          fontSize: 16,
+          color: tokens.textSecondary,
+          overflow: TextOverflow.ellipsis,
+        ),
+        filled: true,
+        fillColor: tokens.surface,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
+          child: AppIcon(
+            AppIcons.search,
+            size: AppTokens.icon20,
+            color: tokens.textSecondary,
+          ),
+        ),
+        prefixIconConstraints: const BoxConstraints(),
+        suffixIcon: Semantics(
+          button: true,
+          label: closeLabel,
+          child: InkResponse(
+            onTap: onClose,
+            radius: AppTokens.radius24,
+            child: SizedBox.square(
+              dimension: 44,
+              child: Center(
+                child: AppIcon(
+                  AppIcons.xmark,
+                  size: AppTokens.icon20,
+                  color: tokens.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        ),
+        suffixIconConstraints: const BoxConstraints(),
+        border: border(tokens.hairline, 1),
+        enabledBorder: border(tokens.hairline, 1),
+        focusedBorder: border(tokens.primary, 1.5),
       ),
     );
   }

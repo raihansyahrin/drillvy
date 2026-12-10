@@ -872,6 +872,24 @@ abstract class AppLocalizations {
   /// **'Reset filter'**
   String get filterResetAction;
 
+  /// No description provided for @searchButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchButtonLabel;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ID, date, status, sensor'**
+  String get searchHint;
+
+  /// No description provided for @searchCloseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get searchCloseLabel;
+
   /// No description provided for @filterButtonLabel.
   ///
   /// In en, this message translates to:

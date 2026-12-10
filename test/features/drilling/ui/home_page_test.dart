@@ -644,4 +644,138 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('DH-10000'), findsOneWidget);
   });
+
+  group('search', () {
+    testWidgets('icon opens a field, typing filters, X restores the list', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      drafts.add([draftA, draftB]);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Search'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'dh-2');
+      await tester.pumpAndSettle();
+      expect(find.text('DH-2'), findsOneWidget);
+      expect(find.text('DH-1'), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Close search'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('DH-1'), findsOneWidget);
+      expect(find.text('DH-2'), findsOneWidget);
+    });
+
+    testWidgets('matches the work status label and keeps the tab count', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      drafts.add([draftA, draftB]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Search'));
+      await tester.pumpAndSettle();
+      // draftA is Complete, draftB is Not Complete: "not" only fits draftB.
+      await tester.enterText(find.byType(TextField), 'not');
+      await tester.pumpAndSettle();
+      expect(find.text('DH-2'), findsOneWidget);
+      expect(find.text('DH-1'), findsNothing);
+      expect(find.textContaining('2 '), findsWidgets);
+    });
+
+    testWidgets('no match shows No results without a reset button', (
+      tester,
+    ) async {
+      await pumpHome(tester);
+      drafts.add([draftA, draftB]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Search'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text('No results'), findsOneWidget);
+      expect(find.text('Reset filter'), findsNothing);
+      // Same empty-state look as the other states: an icon above the text.
+      expect(
+        find.descendant(
+          of: find.byType(CustomScrollView).first,
+          matching: find.byWidgetPredicate(
+            (w) => w is AppIcon && w.icon == AppIcons.search,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the query follows the user to the Online tab', (tester) async {
+      await pumpHome(tester);
+      drafts.add([draftA]);
+      submitted.add([sent]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Search'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+      await openOnlineTab(tester);
+      expect(find.text('No results'), findsOneWidget);
+      expect(find.text('DH-3'), findsNothing);
+    });
+
+    testWidgets('matches the date as the cards show it', (tester) async {
+      await pumpHome(tester);
+      drafts.add([draftA, draftB]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Search'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '8 dec');
+      await tester.pumpAndSettle();
+      expect(find.text('DH-1'), findsOneWidget);
+      expect(find.text('DH-2'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'nov');
+      await tester.pumpAndSettle();
+      expect(find.text('No results'), findsOneWidget);
+    });
+
+    testWidgets(
+      'tapping outside the field closes the keyboard, not the search',
+      (tester) async {
+        await pumpHome(tester);
+        drafts.add([draftA, draftB]);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.bySemanticsLabel('Search'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'dh');
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+
+        await tester.tap(find.text('Activities'));
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isFalse);
+        expect(find.byType(TextField), findsOneWidget);
+        expect(find.text('DH-1'), findsOneWidget);
+      },
+    );
+
+    testWidgets('works in Indonesian', (tester) async {
+      await pumpHome(tester, locale: const Locale('id'));
+      drafts.add([draftA, draftB]);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Cari'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'belum');
+      await tester.pumpAndSettle();
+      expect(find.text('DH-2'), findsOneWidget);
+      expect(find.text('DH-1'), findsNothing);
+    });
+  });
 }

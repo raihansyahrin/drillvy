@@ -53,6 +53,8 @@ class ActivityListState extends Equatable {
     this.items = const [],
     this.visible = const [],
     this.filter = ActivityListFilter.none,
+    this.query = '',
+    this.queryStatuses = const {},
     this.failure,
     this.lastDeleted,
   });
@@ -65,6 +67,13 @@ class ActivityListState extends Equatable {
   /// Records after [filter]. The list shows this list.
   final List<DrillingActivityModel> visible;
   final ActivityListFilter filter;
+
+  /// Search text from the Home search field. Blank means no search.
+  final String query;
+
+  /// Work statuses whose label matches [query]. The UI fills this, because the
+  /// labels depend on the language.
+  final Set<WorkStatus> queryStatuses;
   final AppFailure? failure;
   final DrillingActivityModel? lastDeleted;
 
@@ -73,6 +82,8 @@ class ActivityListState extends Equatable {
     List<DrillingActivityModel>? items,
     List<DrillingActivityModel>? visible,
     ActivityListFilter? filter,
+    String? query,
+    Set<WorkStatus>? queryStatuses,
     ValueGetter<AppFailure?>? failure,
     ValueGetter<DrillingActivityModel?>? lastDeleted,
   }) => ActivityListState(
@@ -80,6 +91,8 @@ class ActivityListState extends Equatable {
     items: items ?? this.items,
     visible: visible ?? this.visible,
     filter: filter ?? this.filter,
+    query: query ?? this.query,
+    queryStatuses: queryStatuses ?? this.queryStatuses,
     failure: failure != null ? failure() : this.failure,
     lastDeleted: lastDeleted != null ? lastDeleted() : this.lastDeleted,
   );
@@ -90,6 +103,8 @@ class ActivityListState extends Equatable {
     items,
     visible,
     filter,
+    query,
+    queryStatuses,
     failure,
     lastDeleted,
   ];
