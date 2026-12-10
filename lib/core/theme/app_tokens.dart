@@ -14,7 +14,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const double icon24 = 24;
   static const double icon28 = 28;
   static const double icon48 = 48;
-  static const double icon64 = 64;
   static const double radius8 = 8;
   static const double radius12 = 12;
   static const double radius16 = 16;

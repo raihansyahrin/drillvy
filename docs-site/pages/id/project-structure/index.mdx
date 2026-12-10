@@ -24,7 +24,7 @@ Kerangka aplikasi: startup, rute, bilah navigasi, penyambungan platform.
 | `app.dart` | Widget akar (MaterialApp.router) dan buildApp: memuat pengaturan, memulihkan foto hilang, menambah cubit. | `main` |
 | `app_bloc_observer.dart` | Mencatat error Cubit ke log error lokal. | `app` |
 | `app_nav_bar.dart` | Bilah navigasi bawah (Aktivitas dan Pengaturan). | `home_page`, `activity_list_widget`, `empty_state_widget` +1 |
-| `router.dart` | Tabel rute go_router: Home, form, detail, Pengaturan. | `app`, `app_nav_bar`, `activity_form_page` +4 |
+| `router.dart` | Tabel rute go_router: Home, form, detail, Pengaturan. | `app`, `app_nav_bar`, `open_route` +4 |
 
 ## `lib/core/config/`
 
@@ -58,7 +58,8 @@ Kelas ukuran layar (ponsel atau tablet).
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `window_size_helper.dart` | Membedakan ponsel dan tablet. Dua panel hanya di tablet. | `router`, `activity_form_page`, `activity_workspace_page` +3 |
+| `open_route.dart` | Membuka halaman. Ponsel menumpuknya agar back kembali; tablet menukar panel detail. | `activity_list_widget`, `form_app_bar` |
+| `window_size_helper.dart` | Membedakan ponsel dan tablet. Dua panel hanya di tablet. | `router`, `open_route`, `activity_form_page` +3 |
 
 ## `lib/core/resources/`
 
@@ -88,7 +89,7 @@ Warna, token, data tema, gradasi header.
 | --- | --- | --- |
 | `app_colors.dart` | Palet warna terang dan gelap. | `app_nav_bar`, `app_tokens`, `app_card` |
 | `app_theme.dart` | Membuat ThemeData terang dan gelap. | `app`, `activity_form_page`, `home_page` +1 |
-| `app_tokens.dart` | Token jarak, radius dan teks, dibaca lewat context.tokens. | `app_nav_bar`, `app_theme`, `header_fade_background` +44 |
+| `app_tokens.dart` | Token jarak, radius dan teks, dibaca lewat context.tokens. | `app_nav_bar`, `app_theme`, `header_fade_background` +43 |
 | `header_fade_background.dart` | Gradasi di belakang header semua layar. | `activity_form_page`, `home_page`, `activity_date_header` +1 |
 
 ## `lib/core/utils/`
@@ -97,7 +98,7 @@ Pembantu format tanggal.
 
 | Berkas | Fungsi | Dipakai oleh |
 | --- | --- | --- |
-| `app_date_format.dart` | Satu format tanggal aplikasi (Wed, 9 Dec 2026). | `activity_card_widget`, `activity_filter_sheet`, `activity_grid_card_widget` +4 |
+| `app_date_format.dart` | Satu format tanggal aplikasi (Wed, 9 Dec 2026). | `home_page`, `activity_card_widget`, `activity_filter_sheet` +5 |
 | `detail_date_format.dart` | Memilih teks tanggal terpanjang yang muat satu baris. | `read_only_detail_body` |
 
 ## `lib/core/widgets/`
@@ -117,7 +118,7 @@ Bagian UI bersama untuk semua layar.
 | `app_sheet_row.dart` | Baris pilihan untuk bottom sheet. | - |
 | `app_skeleton.dart` | Placeholder shimmer saat memuat. | - |
 | `app_snackbar.dart` | Banner atas dan pill centang singkat setelah Simpan atau Kirim. | - |
-| `app_widgets.dart` | Berkas barrel: satu import untuk semua widget bersama. | `app_nav_bar`, `activity_form_page`, `activity_workspace_page` +26 |
+| `app_widgets.dart` | Berkas barrel: satu import untuk semua widget bersama. | `app_nav_bar`, `activity_form_page`, `activity_workspace_page` +25 |
 
 ## `lib/features/drilling/data/models/`
 
@@ -185,7 +186,6 @@ Bagian dari layar pengeboran.
 | `camera_permission_sheet.dart` | Sheet yang meminta izin kamera dan menjelaskan penolakan. | `form_photo_flow` |
 | `constrained_body_widget.dart` | Membatasi lebar isi dan menentukan satu atau dua kolom form. | `form_body`, `read_only_detail_body` |
 | `date_field_widget.dart` | Field tanggal pada form. | `form_identity_fields` |
-| `delete_draft_button_widget.dart` | Tombol hapus draf. | - |
 | `discard_dialog_widget.dart` | Dialog saat keluar dari form dengan perubahan belum disimpan. | `activity_form_page` |
 | `draft_detail_actions_widget.dart` | Dialog konfirmasi hapus draf. | `activity_form_page` |
 | `duplicate_dialog_widget.dart` | Dialog saat ID lubang sudah ada. | `activity_form_page` |

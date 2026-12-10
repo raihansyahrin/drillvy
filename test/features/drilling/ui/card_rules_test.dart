@@ -2,7 +2,6 @@ import 'package:drillvy/core/theme/app_theme.dart';
 import 'package:drillvy/core/widgets/app_icon.dart';
 import 'package:drillvy/features/drilling/data/models/drilling_activity_model.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,7 +77,6 @@ void main() {
 
   testWidgets('card face has no delete button', (tester) async {
     await _pump(tester, _draft());
-    expect(find.byType(DeleteDraftButtonWidget), findsNothing);
     expect(
       find.byWidgetPredicate((w) => w is AppIcon && w.icon == AppIcons.trash),
       findsNothing,

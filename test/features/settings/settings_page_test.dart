@@ -215,7 +215,7 @@ void main() {
     expect(find.text('Error logs'), findsNothing);
     expect(find.text('Drillvy'), findsOneWidget);
     expect(find.text('Offline drilling activity logger'), findsOneWidget);
-    expect(find.text('Version 1.0.0 (1)'), findsOneWidget);
+    expect(find.text('Version 1.1.0 (5002)'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (w) =>

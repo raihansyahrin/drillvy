@@ -1,3 +1,4 @@
+import 'package:drillvy/core/layout/open_route.dart';
 import 'package:drillvy/core/theme/app_tokens.dart';
 import 'package:drillvy/core/widgets/app_widgets.dart';
 import 'package:drillvy/features/drilling/ui/cubit/activity_form_cubit.dart';
@@ -6,7 +7,6 @@ import 'package:drillvy/features/drilling/ui/widgets/read_only_detail_body.dart'
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 /// Top bar of the form: close or back button, title, and the detail actions
 /// (edit, delete, submitted info).
@@ -134,7 +134,7 @@ class FormAppBar extends StatelessWidget implements PreferredSizeWidget {
                   color: tokens.textPrimary,
                 ),
                 boxColor: tokens.fieldFill,
-                onPressed: () => context.go('/activity/${bar.id}/edit'),
+                onPressed: () => context.openRoute('/activity/${bar.id}/edit'),
               ),
               AppIconButton(
                 tooltip: l10n.deleteAction,

@@ -25,13 +25,6 @@
       "unit": { "type": "String" }
     }
   },
-  "tiltApprox": "Pitch {pitch}° · Roll {roll}° (approximate, not a survey tool)",
-  "@tiltApprox": {
-    "placeholders": {
-      "pitch": { "type": "String" },
-      "roll": { "type": "String" }
-    }
-  },
   "holdStill": "Phone moved. Retake for a steadier value.",
   "sensorUnavailable": "This sensor is not available on this device.",
   "photoTooLarge": "Photo could not be reduced under 100 KB. Try another photo.",
@@ -43,7 +36,6 @@
       "time": { "type": "String" }
     }
   },
-  "offlineNotice": "Drafts are saved locally on this device.",
   "emptyOffline": "No drafts yet. Tap + to record an activity.",
   "emptyOnline": "No submitted activities yet.",
   "loadSamples": "Fill sample data",
@@ -70,14 +62,8 @@
   "system": "System",
   "light": "Light",
   "dark": "Dark",
-  "coachTabs": "Switch between Offline drafts and Online submitted activities.",
   "coachFab": "Tap + to record a new drilling activity.",
-  "coachSettings": "Open Settings to change language, theme, or replay this guide.",
-  "coachSensor": "Tap to capture accelerometer and gyroscope readings.",
-  "coachActions": "Save as a draft anytime, or submit when all fields are complete.",
   "readOnlySubmitted": "Submitted data cannot be edited.",
-  "chooseLanguage": "Choose language",
-  "welcomePrivacy": "Data is stored only on this phone. No account needed.",
   "continueLabel": "Continue",
   "cameraRationale": "The camera takes a photo of the drill hole as activity evidence. Photos stay on this phone.",
   "cameraBlocked": "Camera access is off. Turn it on in Settings to take photos.",
@@ -87,15 +73,8 @@
   "activitiesTitle": "Activities",
   "badgeDraft": "Draft",
   "badgeSubmitted": "Submitted",
-  "fieldsCompleteCount": "{count}/6 done",
-  "@fieldsCompleteCount": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "captureData": "Capture",
   "photoLabel": "Photo",
-  "replacePhoto": "Replace",
   "removePhoto": "Remove",
   "sensorUnitMps2": "meters per second squared",
   "sensorUnitRadPerSec": "radians per second",
@@ -137,7 +116,6 @@
   "loading": "Loading",
   "changePhoto": "Change photo",
   "removePhotoLabel": "Remove photo",
-  "photoRemovedSnackbar": "Photo removed",
   "closeAction": "Close",
   "deleteDraftConfirmTitle": "Delete draft {holeId}?",
   "@deleteDraftConfirmTitle": {
@@ -179,13 +157,6 @@
       "dateTime": { "type": "String" }
     }
   },
-  "draftEditedChipWithTime": "Draft · edited {dateTime}",
-  "@draftEditedChipWithTime": {
-    "placeholders": {
-      "dateTime": { "type": "String" }
-    }
-  },
-  "draftChip": "Draft",
   "scrollToBottom": "Scroll to bottom",
   "goToMissingField": "Go to the missing field",
   "listCaptionDraft": "Drafts",
@@ -203,6 +174,9 @@
   "filterApply": "Apply",
   "filterNoResults": "No results",
   "filterResetAction": "Reset filter",
+  "searchButtonLabel": "Search",
+  "searchHint": "Search ID, date, status, sensor",
+  "searchCloseLabel": "Close search",
   "filterButtonLabel": "Filter",
   "sensorAverageCaption": "Average of the last 1 second",
   "sensorAxesCaption": "Arrow: measured acceleration. At rest it points up.",
@@ -234,11 +208,6 @@
   "sortHoleIdAsc": "Hole ID A-Z",
   "progressMissing": "Missing: {fields}",
   "@progressMissing": {"placeholders": {"fields": {"type": "String"}}},
-  "progressAllFilled": "All filled",
-  "progressSegmentFilled": "{field}, filled",
-  "@progressSegmentFilled": {"placeholders": {"field": {"type": "String"}}},
-  "progressSegmentMissing": "{field}, not filled",
-  "@progressSegmentMissing": {"placeholders": {"field": {"type": "String"}}},
   "showAsGrid": "Show as grid",
   "showAsList": "Show as list",
   "settingsTagline": "Offline drilling activity logger",

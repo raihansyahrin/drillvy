@@ -55,10 +55,6 @@ abstract final class AppColors {
   static const darkGlassBorder = Color(0x17FFFFFF);
   static const darkGlassPill = Color(0x1FFFFFFF);
 
-  static const splashGlowTop = Color(0x73E8541A);
-  static const splashGlowBottom = Color(0x2EE8541A);
-  static const splashGlowClear = Color(0x00E8541A);
   static const glassShadow = Color(0x33000000);
-  static const fabShadow = Color(0x59E8541A);
   static const lightCardShadow = Color(0x0F000000);
 }
