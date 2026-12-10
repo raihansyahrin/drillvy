@@ -361,4 +361,10 @@ void _isoPhysicsTests() {
       expect((g.tip! - g.center).distance, greaterThan(25));
     },
   );
+
+  test('bubbleOffset clamps a large reading to the ring', () {
+    final offset = bubbleOffset(30, 0, 50);
+    expect(offset.dx, closeTo(50, 0.001));
+    expect(offset.dy, closeTo(0, 0.001));
+  });
 }

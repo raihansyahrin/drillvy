@@ -62,4 +62,19 @@ void main() {
       expect(submitted, isEmpty);
     },
   );
+
+  test(
+    'removing sample data ends in error when the database is closed',
+    () async {
+      final cubit = SampleDataCubit(
+        SampleDataSeeder(DrillingRepository(db), (name) async => '/tmp/$name'),
+      );
+      addTearDown(cubit.close);
+      await db.close();
+
+      await cubit.remove();
+
+      expect(cubit.state.status, SampleDataStatus.error);
+    },
+  );
 }

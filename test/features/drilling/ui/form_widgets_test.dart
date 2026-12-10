@@ -127,4 +127,17 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the date field shows its error text', (tester) async {
+    await pump(
+      tester,
+      DateFieldWidget(
+        date: null,
+        readOnly: false,
+        errorText: 'Required',
+        onChanged: (_) {},
+      ),
+    );
+    expect(find.text('Required'), findsOneWidget);
+  });
 }

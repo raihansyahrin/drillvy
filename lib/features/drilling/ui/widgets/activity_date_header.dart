@@ -110,8 +110,7 @@ class _HeaderFadeBackdrop extends LeafRenderObjectWidget {
       ..color = color
       ..linear = linear
       ..radial = radial
-      ..pageWidth = pageWidth
-      ..fadeHeight = fadeHeight;
+      ..pageWidth = pageWidth;
   }
 }
 
@@ -155,12 +154,8 @@ class _RenderHeaderFadeBackdrop extends RenderBox {
     markNeedsPaint();
   }
 
-  double _fadeHeight;
-  set fadeHeight(double value) {
-    if (_fadeHeight == value) return;
-    _fadeHeight = value;
-    markNeedsPaint();
-  }
+  // Constant (HeaderFadeBackground.fadeHeight), so it has no setter.
+  final double _fadeHeight;
 
   @override
   bool get sizedByParent => true;

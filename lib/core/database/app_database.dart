@@ -46,9 +46,12 @@ class SensorReadings extends Table {
   IntColumn get capturedAt => integer()();
 
   @override
+  // coverage:ignore-start
+  // Drift DSL: read by the code generator only, it throws if run.
   List<Set<Column>> get uniqueKeys => [
     {activityId, sensor},
   ];
+  // coverage:ignore-end
 
   @override
   List<String> get customConstraints => [

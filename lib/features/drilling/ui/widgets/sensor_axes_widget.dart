@@ -145,6 +145,8 @@ class _AccelLayout extends StatelessWidget {
                           borderColor: tokens.cardBorder,
                           fontFamily: fontFamily,
                         )
+                      // coverage:ignore-start
+                      // Dead while kPseudo3d is true; painter has its own test.
                       : BubbleLevelPainter(
                           x: current?.x,
                           y: current?.y,
@@ -153,6 +155,7 @@ class _AccelLayout extends StatelessWidget {
                           bubbleColor: tokens.textSecondary,
                           levelColor: tokens.primary,
                         ),
+                      // coverage:ignore-end
                 ),
               ),
             ),

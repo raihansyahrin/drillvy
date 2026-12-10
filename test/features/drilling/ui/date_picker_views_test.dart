@@ -4,7 +4,11 @@ import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<void> _pump(WidgetTester tester, DateTime initial) async {
+Future<void> _pump(
+  WidgetTester tester,
+  DateTime initial, {
+  DateTime? last,
+}) async {
   tester.view.physicalSize = const Size(400, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -19,7 +23,7 @@ Future<void> _pump(WidgetTester tester, DateTime initial) async {
           child: AppDatePickerSheet(
             initialDate: initial,
             firstDate: DateTime(2025, 3, 15),
-            lastDate: DateTime(2026, 12, 9),
+            lastDate: last ?? DateTime(2026, 12, 9),
           ),
         ),
       ),
@@ -89,5 +93,33 @@ void main() {
     await tester.tap(find.byTooltip('Next month'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.text('2026'), findsOneWidget);
+  });
+
+  testWidgets('the header cycles day, month and year views back to day', (
+    tester,
+  ) async {
+    await _pump(tester, DateTime(2026, 1, 10));
+    await tester.tap(find.text('January 2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2025 – 2026'));
+    await tester.pumpAndSettle();
+    expect(find.text('January 2026'), findsOneWidget);
+  });
+
+  testWidgets('picking the last year moves a later month back to the last', (
+    tester,
+  ) async {
+    await _pump(tester, DateTime(2025, 12, 1), last: DateTime(2026, 6, 9));
+    await tester.tap(find.text('December 2025'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2025'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2026').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2026'));
+    await tester.pumpAndSettle();
+    expect(find.text('2025 – 2026'), findsOneWidget);
   });
 }

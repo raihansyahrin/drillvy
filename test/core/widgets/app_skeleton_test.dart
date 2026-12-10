@@ -10,9 +10,7 @@ Widget _app(Widget child, {bool disableAnimations = false}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   builder: (context, home) => MediaQuery(
-    data: MediaQuery.of(
-      context,
-    ).copyWith(disableAnimations: disableAnimations),
+    data: MediaQuery.of(context).copyWith(disableAnimations: disableAnimations),
     child: home!,
   ),
   home: Scaffold(body: child),
@@ -47,5 +45,21 @@ void main() {
     await tester.pumpWidget(_app(body, disableAnimations: true));
     await tester.pump();
     expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('pill and rows take custom sizes', (tester) async {
+    final width = double.parse('30');
+    final rows = int.parse('2');
+    await tester.pumpWidget(
+      _app(
+        Column(
+          children: [
+            AppSkeletonPill(width: width, height: 10),
+            AppSkeletonRows(rowCount: rows),
+          ],
+        ),
+      ),
+    );
+    expect(find.byType(AppSkeleton), findsNWidgets(3));
   });
 }
