@@ -1,6 +1,4 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n';
-import siteConfig from '../site.config.mjs';
 import SixSidebar from '@six-tech/starlight-theme-six/overrides/Sidebar.astro';
 import ThemeSelect from './ThemeSelect.astro';
 import LanguageSelect from './LanguageSelect.astro';
@@ -8,29 +6,10 @@ import SiteTitle from './SiteTitle.astro';
 
 const currentPath = Astro.url.pathname;
 const isId = Astro.currentLocale === 'id' || currentPath.startsWith('/id/') || currentPath === '/id';
-const lang = isId ? 'id' : 'en';
 const collapseLabel = isId ? 'Tutup semua bagian' : 'Collapse all sections';
 const collapseTitle = isId ? 'Tutup semua' : 'Collapse all';
 const expandLabel = isId ? 'Buka semua bagian' : 'Expand all sections';
 const expandTitle = isId ? 'Buka semua' : 'Expand all';
-
-const localize = (path: string) =>
-  Astro.currentLocale ? getRelativeLocaleUrl(Astro.currentLocale, path) : path;
-
-const sectionGroups = [
-  { heading: { en: 'Explore', id: 'Jelajahi' }, items: siteConfig.nav.filter(item => ['/get-started/', '/features/', '/architecture/'].includes(item.path)) },
-  { heading: { en: 'Build and maintain', id: 'Membangun dan merawat' }, items: siteConfig.nav.filter(item => !['/get-started/', '/features/', '/architecture/'].includes(item.path) && (!item.releases || siteConfig.repo.releases.enabled)) },
-].map((group) => ({
-  heading: group.heading[lang],
-  items: group.items.map((item) => {
-    const href = localize(item.path);
-    return {
-      label: isId ? item.labelId : item.label,
-      href,
-      active: currentPath === href || currentPath.startsWith(href),
-    };
-  }),
-}));
 ---
 
 <div
@@ -59,21 +38,6 @@ const sectionGroups = [
     </div>
 
     <div class="k-drawer-scroll" data-drawer-scroll>
-      <nav class="k-drawer-nav" aria-label={isId ? 'Bagian utama' : 'Main sections'}>
-        {
-          sectionGroups.map((group) => (
-            <div class="k-drawer-nav-group">
-              <div class="k-drawer-nav-heading">{group.heading}</div>
-              {group.items.map((item) => (
-                <a class:list={['k-drawer-nav-link', { active: item.active }]} href={item.href}>
-                  <span>{item.label}</span>
-                </a>
-              ))}
-            </div>
-          ))
-        }
-      </nav>
-
       <div class="k-drawer-sidebar">
         <div class="k-sidebar-toolbar k-sidebar-toolbar--drawer" data-drawer-toolbar>
           <button
@@ -498,52 +462,6 @@ const sectionGroups = [
     overflow-y: auto;
     padding: 0.75rem 1rem 1.25rem;
     overscroll-behavior: contain;
-  }
-
-  .k-drawer-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-bottom: 0.85rem;
-    margin-bottom: 0.85rem;
-    border-bottom: 1px solid var(--k-line);
-  }
-
-  .k-drawer-nav-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .k-drawer-nav-heading {
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--k-tertiary);
-    padding: 0.2rem 0.5rem;
-  }
-
-  .k-drawer-nav-link {
-    display: flex;
-    align-items: center;
-    padding: 0.38rem 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 400;
-    color: var(--k-secondary);
-    text-decoration: none;
-    border-left: 2px solid transparent;
-    transition: color 0.18s var(--k-ease-hover);
-  }
-
-  .k-drawer-nav-link:hover,
-  .k-drawer-nav-link.active {
-    color: var(--k-ink);
-  }
-
-  .k-drawer-nav-link.active {
-    font-weight: 500;
-    border-left-color: var(--k-amber);
   }
 
   .k-drawer-sidebar {
