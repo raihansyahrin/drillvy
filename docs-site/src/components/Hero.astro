@@ -116,7 +116,10 @@ const isLandingTitle = title === siteConfig.hero.title.en || title === siteConfi
     margin-top: 3rem;
     padding: clamp(1.25rem, 3vw, 2.5rem);
     border-radius: 2rem;
-    background: color-mix(in srgb, var(--k-secondary) 8%, transparent);
+    background-color: color-mix(in srgb, var(--k-secondary) 8%, transparent);
+    background-image: radial-gradient(color-mix(in srgb, var(--k-secondary) 28%, transparent) 1px, transparent 1.5px);
+    background-size: 14px 14px;
+    border: 1px solid color-mix(in srgb, var(--k-secondary) 18%, transparent);
     overflow: hidden;
   }
 
