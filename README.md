@@ -3,7 +3,7 @@
 <h1 align="center">Drillvy</h1>
 
 <p align="center">
-  <a href="https://github.com/raihansyahrin/drillvy/releases/latest"><b>Download APK</b></a> ·
+  <a href="https://drillvy-docs.vercel.app/downloads/drillvy.apk"><b>Download APK</b></a> ·
   <a href="https://drillvy-docs.vercel.app/">Documentation</a>
 </p>
 
@@ -15,6 +15,7 @@ Drillvy is an offline-first mobile app for field crews. Crews record drilling ac
 
 - **Offline tab**: Lists local draft records. Drafts can be created, autosaved, edited, deleted (with undo), or submitted.
 - **Online tab**: Lists local submitted records. Submitted records open read-only.
+- **Search**: One field on Home searches both tabs by hole ID, date, work status, or an accelerometer or gyroscope value. It works together with the filter.
 - **Sensor capture**: Averages accelerometer and gyroscope readings over a 1-second window and flags unsteady readings.
 - **Photo compression**: Compresses core photos to JPEG under 100,000 bytes and strips EXIF metadata, including GPS coordinates.
 - **Autosave**: Saves draft edits 800 ms after the last change, when the Hole ID is valid.
@@ -121,7 +122,7 @@ When the app starts:
 
 What the user does:
 
-1. **Home**: two tabs. **Offline** shows drafts and **Online** shows submitted records. The list can be a list or a grid, and can be filtered and sorted.
+1. **Home**: two tabs. **Offline** shows drafts and **Online** shows submitted records. The list can be a list or a grid, and can be searched, filtered, and sorted.
 2. **New activity**: tap **+** to open the form. Fill the date and Hole ID. A draft is created and autosaved 800 ms after each change once the Hole ID exists.
 3. **Capture**: tap **Capture** for the accelerometer and the gyroscope (about one second each). Take or pick a photo (compressed under 100,000 bytes). Choose the work status.
 4. **Save or submit**: **Save as draft** keeps the draft on the Offline tab. **Submit** needs all six fields and moves the record to the Online tab, where it is read-only.

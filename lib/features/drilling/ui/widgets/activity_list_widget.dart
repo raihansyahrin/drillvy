@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/app_nav_bar.dart';
 import '../../../../core/config/app_info.dart';
-import '../../../../core/layout/window_size_helper.dart';
+import '../../../../core/layout/open_route.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -154,10 +154,15 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
                           SliverToBoxAdapter(
                             child: _NoResults(
                               message: l10n.filterNoResults,
-                              actionLabel: l10n.filterResetAction,
-                              onAction: () => context
-                                  .read<ActivityListCubit>()
-                                  .setFilter(ActivityListFilter.none),
+                              // Search is cleared with the X in its own field.
+                              actionLabel: state.filter.isActive
+                                  ? l10n.filterResetAction
+                                  : null,
+                              onAction: state.filter.isActive
+                                  ? () => context
+                                        .read<ActivityListCubit>()
+                                        .setFilter(ActivityListFilter.none)
+                                  : null,
                             ),
                           )
                         else
@@ -259,12 +264,7 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
   }
 
   void _openActivity(BuildContext context, DrillingActivityModel item) {
-    final route = '/activity/${item.id}';
-    if (context.useTwoPane) {
-      context.go(route);
-    } else {
-      unawaited(context.push(route));
-    }
+    context.openRoute('/activity/${item.id}');
   }
 
   Widget _buildCard(BuildContext context, DrillingActivityModel item) {
@@ -302,7 +302,7 @@ class _ActivityListWidgetState extends State<ActivityListWidget> {
     );
   }
 
-  // ponytail: grid builds every card at once (no lazy masonry sliver in
+  // Note: grid builds every card at once (no lazy masonry sliver in
   // core Flutter, no new package). Ceiling ~200 drafts; past that, switch to
   // lazy SliverList rows like _buildRowsSliver.
   Widget _buildGrid(
@@ -381,14 +381,14 @@ class _ListHeader extends StatelessWidget {
               ),
             ),
           ),
-          _HeaderIconButton(
+          HeaderIconButton(
             icon: gridView ? AppIcons.tableRows : AppIcons.viewGrid,
             label: gridView ? l10n.showAsList : l10n.showAsGrid,
             onTap: onToggleLayout,
           ),
           // 4 dp here plus 4 dp of clear hit area on each button: 12 dp visible.
           const SizedBox(width: AppTokens.space4),
-          _HeaderIconButton(
+          HeaderIconButton(
             icon: AppIcons.filter,
             label: l10n.filterButtonLabel,
             onTap: () => unawaited(_openFilter(context)),
@@ -400,9 +400,11 @@ class _ListHeader extends StatelessWidget {
   }
 }
 
-/// 40 dp tinted box with a 48 dp hit area. Used by the list header buttons.
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
+/// 40 dp tinted box with a 48 dp hit area. Used by the list header buttons
+/// and the Home search button.
+class HeaderIconButton extends StatelessWidget {
+  const HeaderIconButton({
+    super.key,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -466,15 +468,11 @@ class _HeaderIconButton extends StatelessWidget {
 }
 
 class _NoResults extends StatelessWidget {
-  const _NoResults({
-    required this.message,
-    required this.actionLabel,
-    required this.onAction,
-  });
+  const _NoResults({required this.message, this.actionLabel, this.onAction});
 
   final String message;
-  final String actionLabel;
-  final VoidCallback onAction;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -483,17 +481,26 @@ class _NoResults extends StatelessWidget {
       padding: const EdgeInsets.all(AppTokens.space24),
       child: Column(
         children: [
+          // Same icon size and gap as EmptyStateWidget.
+          AppIcon(
+            AppIcons.search,
+            size: AppTokens.icon48,
+            color: tokens.textSecondary,
+          ),
+          const SizedBox(height: AppTokens.space16),
           Text(
             message,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 16, color: tokens.textSecondary),
           ),
-          const SizedBox(height: AppTokens.space16),
-          AppButton(
-            label: actionLabel,
-            variant: AppButtonVariant.outline,
-            onPressed: onAction,
-          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: AppTokens.space16),
+            AppButton(
+              label: actionLabel!,
+              variant: AppButtonVariant.outline,
+              onPressed: onAction,
+            ),
+          ],
         ],
       ),
     );

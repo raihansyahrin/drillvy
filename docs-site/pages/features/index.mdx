@@ -10,6 +10,14 @@ description: What Drillvy does on the Offline and Online tabs, in the activity f
 - Drafts autosave 800 ms after the last edit, when the hole ID is valid.
 - Deleting a draft shows a 4-second undo window before the draft is removed.
 
+## Search
+
+- Tap the search icon next to the title on Home. A field opens under the title and stays on screen when you scroll.
+- One field searches both tabs. A record matches when the text is part of its hole ID, its date (as shown on the card, or as `2026-12-10`), its work status, or an accelerometer or gyroscope value with 3 decimals. A comma works as the decimal point.
+- Search works together with the filter. Tap the X in the field to clear the text and close the search.
+- Short numbers such as `1` match many records, because dates and sensor values contain digits. "Complete" also matches "Not Complete", because the text is part of it.
+- If nothing matches, the list shows "No results".
+
 ## Drafts and submitted records
 
 - **Save as Draft** needs only a non-empty hole ID. Field crews can save partial records quickly.
@@ -39,4 +47,4 @@ description: What Drillvy does on the Offline and Online tabs, in the activity f
 - The app shows a native splash screen when it starts.
 - Settings can fill the app with sample draft and submitted records.
 
-Source: `lib/core/constants/app_limits.dart`; `lib/core/services/sensor_service.dart`; `lib/core/services/image_service.dart`
+Source: `lib/features/drilling/ui/cubit/activity_list_cubit.dart`; `lib/core/constants/app_limits.dart`; `lib/core/services/sensor_service.dart`; `lib/core/services/image_service.dart`

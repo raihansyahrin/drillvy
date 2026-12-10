@@ -10,6 +10,14 @@ description: Fungsi Drillvy pada tab Offline dan Online, formulir aktivitas, dan
 - Draf disimpan otomatis 800 ms setelah perubahan terakhir, jika ID lubang valid.
 - Saat draf dihapus, ada jeda 4 detik untuk membatalkan.
 
+## Pencarian
+
+- Ketuk ikon cari di sebelah judul di Home. Kolom terbuka di bawah judul dan tetap terlihat saat daftar di-scroll.
+- Satu kolom mencari di kedua tab. Catatan cocok jika teksnya bagian dari ID lubang, tanggal (seperti di kartu, atau `2026-12-10`), status kerja, atau nilai akselerometer atau giroskop dengan 3 desimal. Koma bisa dipakai sebagai tanda desimal.
+- Pencarian bekerja bersama filter. Ketuk X di kolom untuk menghapus teks dan menutup pencarian.
+- Angka pendek seperti `1` cocok dengan banyak catatan, karena tanggal dan nilai sensor memuat angka. "Selesai" juga cocok dengan "Belum Selesai", karena teksnya merupakan bagiannya.
+- Jika tidak ada yang cocok, daftar menampilkan "Tidak ada hasil".
+
 ## Draf dan catatan terkirim
 
 - **Simpan sebagai Draf** hanya memerlukan ID lubang yang tidak kosong.
@@ -34,4 +42,4 @@ description: Fungsi Drillvy pada tab Offline dan Online, formulir aktivitas, dan
 - Tema tersedia dalam mode Light, Dark, dan System.
 - Aplikasi menampilkan layar pembuka native saat dibuka.
 
-Sumber: `lib/core/constants/app_limits.dart`; `lib/core/services/sensor_service.dart`; `lib/core/services/image_service.dart`
+Sumber: `lib/features/drilling/ui/cubit/activity_list_cubit.dart`; `lib/core/constants/app_limits.dart`; `lib/core/services/sensor_service.dart`; `lib/core/services/image_service.dart`

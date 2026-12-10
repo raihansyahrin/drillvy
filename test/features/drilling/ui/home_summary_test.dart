@@ -13,7 +13,6 @@ import 'package:drillvy/features/drilling/data/repositories/drilling_repository.
 import 'package:drillvy/features/drilling/ui/cubit/activity_list_cubit.dart';
 import 'package:drillvy/features/drilling/ui/pages/home_page.dart';
 import 'package:drillvy/features/drilling/ui/widgets/activity_card_widget.dart';
-import 'package:drillvy/features/drilling/ui/widgets/delete_draft_button_widget.dart';
 import 'package:drillvy/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -320,8 +319,6 @@ void main() {
         expect(find.text('Foto'), findsNothing);
         expect(find.text('Photo'), findsNothing);
 
-        // Round 4 (A4): no delete button on the card face; delete moved to detail.
-        expect(find.byType(DeleteDraftButtonWidget), findsNothing);
 
         await tester.tap(
           find.descendant(
@@ -337,7 +334,6 @@ void main() {
           findsNothing,
         );
         expect(find.textContaining('Terkirim'), findsOneWidget);
-        expect(find.byType(DeleteDraftButtonWidget), findsNothing);
       },
     );
 

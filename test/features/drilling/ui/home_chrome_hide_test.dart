@@ -151,6 +151,31 @@ void main() {
     expect(tabsTop(tester), tabsShown);
   });
 
+  testWidgets('search field stays on screen when the title row hides', (
+    tester,
+  ) async {
+    await pumpHome(tester, 30);
+    await tester.tap(find.bySemanticsLabel('Cari'));
+    await tester.pumpAndSettle();
+    final fieldShown = tester.getRect(find.byType(TextField));
+    final tabsShown = tabsTop(tester);
+
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+
+    // The nav bar and the title slid away, so the chrome is hidden ...
+    expect(navTop(tester), greaterThanOrEqualTo(800));
+    expect(tabsTop(tester), lessThan(tabsShown));
+    // ... but the search field is still fully visible below the status bar.
+    final field = tester.getRect(find.byType(TextField));
+    expect(field.top, greaterThanOrEqualTo(0));
+    expect(field.bottom, lessThan(tabsTop(tester)));
+    expect(field.height, fieldShown.height);
+  });
+
   testWidgets('grid mode: long list hides title and nav bar, up shows', (
     tester,
   ) async {

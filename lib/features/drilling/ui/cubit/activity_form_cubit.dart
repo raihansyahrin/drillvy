@@ -253,7 +253,7 @@ class ActivityFormCubit extends Cubit<ActivityFormState> {
         isDirty: true,
       ),
     );
-    // ponytail: the loaded photo stays on disk so discard can restore it; the orphan sweep removes it later.
+    // Note: the loaded photo stays on disk so discard can restore it; the orphan sweep removes it later.
     if (previous != state.loadedDraft?.photoPath) {
       await _images.delete(previous);
     }

@@ -19,6 +19,8 @@ class ActivityListCubit extends Cubit<ActivityListState> {
   final RecordStatus _recordStatus;
   StreamSubscription<List<DrillingActivityModel>>? _subscription;
   Timer? _undoTimer;
+  // Shows a date as the cards do. Set by the UI, because it depends on the language.
+  String Function(DateTime)? _dateText;
 
   void start() {
     unawaited(_subscription?.cancel());
@@ -37,7 +39,12 @@ class ActivityListCubit extends Cubit<ActivityListState> {
                     ? ActivityListStatus.empty
                     : ActivityListStatus.loaded,
                 items: items,
-                visible: _applyFilter(items, state.filter),
+                visible: _applyFilter(
+                  items,
+                  state.filter,
+                  state.query,
+                  state.queryStatuses,
+                ),
                 failure: () => null,
               ),
             );
@@ -62,18 +69,72 @@ class ActivityListCubit extends Cubit<ActivityListState> {
     emit(
       state.copyWith(
         filter: filter,
-        visible: _applyFilter(state.items, filter),
+        visible: _applyFilter(
+          state.items,
+          filter,
+          state.query,
+          state.queryStatuses,
+        ),
       ),
     );
   }
 
+  /// Searches in memory. A record matches when [query] is part of its hole ID,
+  /// its date (as [dateText] shows it, or as `yyyy-MM-dd`), or an
+  /// accelerometer or gyroscope value (3 decimals, comma or dot), or when its
+  /// work status is in [statuses]. A blank [query] shows everything. The tab
+  /// count does not change.
+  void setQuery(
+    String query, {
+    Set<WorkStatus> statuses = const {},
+    String Function(DateTime)? dateText,
+  }) {
+    _dateText = dateText;
+    emit(
+      state.copyWith(
+        query: query,
+        queryStatuses: statuses,
+        visible: _applyFilter(state.items, state.filter, query, statuses),
+      ),
+    );
+  }
+
+  bool _matches(
+    DrillingActivityModel item,
+    String needle,
+    Set<WorkStatus> statuses,
+  ) {
+    if (item.holeId.toLowerCase().contains(needle)) return true;
+    if (statuses.contains(item.workStatus)) return true;
+    final date = item.activityDate;
+    if (date != null) {
+      final iso =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      if (iso.contains(needle)) return true;
+      if (_dateText?.call(date).toLowerCase().contains(needle) ?? false) {
+        return true;
+      }
+    }
+    final number = needle.replaceAll(',', '.');
+    for (final reading in [item.accelerometer, item.gyroscope]) {
+      if (reading == null) continue;
+      for (final v in [reading.x, reading.y, reading.z]) {
+        if (v.toStringAsFixed(3).contains(number)) return true;
+      }
+    }
+    return false;
+  }
+
   static DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  static List<DrillingActivityModel> _applyFilter(
+  List<DrillingActivityModel> _applyFilter(
     List<DrillingActivityModel> items,
     ActivityListFilter filter,
+    String query,
+    Set<WorkStatus> queryStatuses,
   ) {
-    if (!filter.isActive) return items;
+    final needle = query.trim().toLowerCase();
+    if (!filter.isActive && needle.isEmpty) return items;
     final today = _dayOf(DateTime.now());
     final from = switch (filter.date) {
       DateFilter.today => today,
@@ -92,6 +153,7 @@ class ActivityListCubit extends Cubit<ActivityListState> {
     final result = <DrillingActivityModel>[];
     for (final item in items) {
       if (wantStatus != null && item.workStatus != wantStatus) continue;
+      if (needle.isNotEmpty && !_matches(item, needle, queryStatuses)) continue;
       if (filter.date != DateFilter.all) {
         final date = item.activityDate;
         if (date == null) continue;
@@ -175,7 +237,12 @@ class ActivityListCubit extends Cubit<ActivityListState> {
             ? ActivityListStatus.empty
             : ActivityListStatus.loaded,
         items: remaining,
-        visible: _applyFilter(remaining, state.filter),
+        visible: _applyFilter(
+          remaining,
+          state.filter,
+          state.query,
+          state.queryStatuses,
+        ),
         lastDeleted: () => item,
         failure: () => null,
       ),
