@@ -3,7 +3,7 @@
 <h1 align="center">Drillvy</h1>
 
 <p align="center">
-  <a href="https://github.com/raihansyahrin/drillvy/releases/latest"><b>Download APK</b></a> ·
+  <a href="https://drillvy-docs.vercel.app/downloads/drillvy.apk"><b>Download APK</b></a> ·
   <a href="https://drillvy-docs.vercel.app/">Documentation</a>
 </p>
 
