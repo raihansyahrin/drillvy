@@ -1,0 +1,30 @@
+---
+title: Mulai cepat
+description: Pasang Drillvy di ponsel dan lihat dengan data contoh.
+---
+
+## Pasang di ponsel Android
+
+1. Unduh APK dari tombol **Unduh APK** di [beranda](/id/). Satu berkas berjalan di semua ponsel Android.
+2. Buka berkas di ponsel. Jika Android bertanya, izinkan pemasangan dari sumber ini.
+3. Buka Drillvy.
+
+## Jalankan dari sumber
+
+Anda butuh Flutter 3.44.6 (stable) dan ponsel atau simulator.
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n
+flutter run --profile -d ID_PERANGKAT
+```
+
+## Lihat dengan data contoh
+
+Buka Pengaturan dan ketuk **Isi data contoh**. Kembali ke Home untuk melihat rekaman draf dan terkirim. Tombol ini hanya ada di build debug dan profile. Build release menyembunyikannya.
+
+## Berikutnya
+
+- [Mulai](/id/get-started/) memuat persyaratan dan perintah tes.
+- [Fitur](/id/features/) menunjukkan fungsi tiap layar.

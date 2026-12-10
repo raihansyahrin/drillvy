@@ -19,7 +19,7 @@ export default {
     images: ['dark-home-grid', 'dark-home-list', 'dark-form-top', 'dark-detail'].map(n => `/screenshots/device/${n}.png`),
   },
   nav: [
-    { label: 'Get started', labelId: 'Mulai', path: '/get-started/' },
+    { label: 'Get started', labelId: 'Mulai', path: '/overview/' },
     { label: 'Product', labelId: 'Produk', path: '/prd/' },
     { label: 'Architecture', labelId: 'Arsitektur', path: '/architecture/' },
     { label: 'Quality', labelId: 'Kualitas', path: '/testing/' },
