@@ -1,3 +1,5 @@
+import 'package:drillvy/features/drilling/ui/cubit/activity_form_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../support/deps.dart';
 import 'dart:async';
 
@@ -446,6 +448,21 @@ void main() {
         expect(find.text(en.required), findsNothing);
       },
     );
+
+    testWidgets('a forced submit marks every missing field as required', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      final cubit = tester
+          .element(find.byType(HoleIdFieldWidget))
+          .read<ActivityFormCubit>();
+      await cubit.submit();
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.required), findsAtLeastNWidgets(3));
+      verifyNever(() => repo.submit(any()));
+    });
 
     testWidgets('caption scrolls the first missing field into view', (
       tester,
