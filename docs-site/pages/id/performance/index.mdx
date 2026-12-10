@@ -33,4 +33,10 @@ Target yang belum tercapai: startup 800 ms, dan frame p99 20 ms. Frame p99 formu
 
 Tes frame di perangkat dijelaskan di halaman [Pengujian](/id/testing/).
 
+## Data dalam jumlah besar
+
+- Rekaman tetap di perangkat. Aplikasi tidak pernah menghapusnya sendiri, dan belum ada salinan di server.
+- Daftar memuat semua rekaman satu tab sekaligus. Tes di laptop memuat 10.000 draf beserta bacaan sensor dalam sekitar 0,1 detik. Kecepatan di ponsel belum diukur.
+- Pembersihan rekaman lama direncanakan setelah sinkronisasi ada. Saat itu hanya rekaman yang sudah aman di server yang boleh dihapus. Draf tidak pernah dihapus otomatis.
+
 Sumber: `android/app/src/main/AndroidManifest.xml`; `integration_test/perf_scroll_test.dart`
