@@ -1,4 +1,6 @@
-# Drillvy
+<p align="center"><img src="assets/brand/logo.png" alt="Drillvy logo" width="120"></p>
+
+<h1 align="center">Drillvy</h1>
 
 ## 1. About the project
 
@@ -164,6 +166,8 @@ The suite has 1121 tests, including 72 golden images (phone, small phone, tablet
 
 ### Documentation
 
+Live site: <https://drillvy-docs.vercel.app/>
+
 The documentation website lives in `docs-site/`:
 
 ```bash
@@ -180,7 +184,3 @@ Also in the repo:
 
 - Architecture decision records: [docs/adr](docs/adr). Start with [ADR-001](docs/adr/ADR-001-mvvm-without-use-cases.md). [ADR-017](docs/adr/ADR-017-single-build-no-flavors.md) removed flavors and [ADR-018](docs/adr/ADR-018-get-it-service-locator.md) added get_it.
 - Runbooks: [docs/runbook](docs/runbook).
-
-### License
-
-The repository is private and has no license file, so all rights are reserved.
